@@ -193,7 +193,7 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .paper th,.paper td{border:1px solid #d9cbc8;padding:5px 6px;text-align:left;vertical-align:top}
 .paper th{background:var(--blush);font-weight:500}
 .paper hr{border:none;border-top:1.5px dashed #d9cbc8;margin:16px 0}
-.paper strong{color:#2c2221}
+.paper strong{color:#2c2221;background:linear-gradient(transparent 60%,#F9D3DF 0);padding:0 1px}
 .sign{font-family:var(--display);font-size:27px;text-align:right;color:#8b7f7c;margin-top:8px}
 
 /* chat */
@@ -407,6 +407,18 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .more>summary::-webkit-details-marker{display:none}
 .more>summary small{display:block;font-weight:500;font-size:11px;opacity:.8;margin-top:3px}
 .more[open]>summary{border-style:solid}
+.persona{background:#fff;border:1.5px solid var(--cocoa);border-radius:6px;padding:20px 18px 16px;margin:0 0 14px;text-align:center;box-shadow:3px 3px 0 var(--cocoa)}
+.ps-tag{font-size:10px;letter-spacing:.16em;color:var(--cocoa);opacity:.7}
+.ps-name{margin:6px 0 2px;font-size:26px;font-weight:800;letter-spacing:-0.05em;color:#3d2f2c}
+.ps-sub{font-size:12px;color:#8a7a7c;letter-spacing:-0.02em}
+.ps-tags{margin:8px 0 10px;font-size:13px;font-weight:700;color:#B4466F;letter-spacing:-0.03em}
+.ps-one{margin:0 0 6px;font-size:16px;font-weight:800;line-height:1.45;letter-spacing:-0.04em;color:#2c2221}
+.ps-desc{margin:0 0 14px;font-size:13px;line-height:1.65;color:#6b5d62;letter-spacing:-0.03em}
+.ps-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left}
+.ps-box{background:var(--blush);border-radius:6px;padding:12px}
+.ps-box b{display:block;font-size:13px;margin-bottom:6px;color:#B4466F}
+.ps-box span{display:block;font-size:12px;line-height:1.6;color:#3d2f2c;letter-spacing:-0.03em}
+.ask-fab{position:fixed;right:16px;bottom:92px;z-index:40;border:none;border-radius:999px;background:#B4466F;color:#fff;font:inherit;font-weight:800;font-size:14px;padding:13px 18px;box-shadow:0 6px 16px rgba(120,40,70,.3);cursor:pointer;letter-spacing:-0.03em}
 .doors{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}
 .door{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:16px 14px;border:1.5px solid var(--cocoa);background:var(--blush);border-radius:6px;cursor:pointer;color:inherit;font:inherit;box-shadow:3px 3px 0 var(--cocoa)}
 .door .d-tag{font-size:10px;letter-spacing:.16em;opacity:.75}
@@ -1058,6 +1070,8 @@ var PRINCIPLES = [
 '- "좋은 달 2개"처럼 개수를 정한 항목은 정확히 그 개수만큼, 이유와 함께 써라.',
 '- 출생시간을 모르면 시주를 빼고 분석하고, 시주가 필요한 판단(자녀운, 말년운 등)은 확신도를 낮춰 표시하라.',
 '- 개운법이나 건강 관리를 말할 때 생식가루, 건강기능식품, 영양제, 특정 제품·브랜드 구매, 부적, 주파수를 권하지 마라. 일상에서 직접 하는 행동·습관·환경·관계로만 말하라.',
+'- 각 ### 작은 단락의 제목은 그 단락의 결론을 한 문장으로 써라(예: ### 평가받는 공부에 운이 따라요). 단락 첫 줄에서 결론을 먼저 말하고 근거를 뒤에 붙여라.',
+'- 독자가 바로 할 행동은 **굵게** 2~3개만 짚어라(예: **문서로 남기기**, **목표 시험 하나**). 좋은 달과 조심할 달은 "9월엔 ~하기 좋아요, 8월엔 ~하지 말고 하나만"처럼 그 달에 할 일까지 붙여라.',
 '- 출력은 한국어 마크다운. 큰 단락은 ## 소제목(앱에서 접었다 펴는 토글이 됨, 소제목도 재밌게 예: ## 연애할 때 너 이럼), 작은 단락은 ###. 표가 도움이 되면 마크다운 표.'
 ].join('\n');
 
@@ -1169,7 +1183,7 @@ function doorsHTML(mode){
   return '<div class="doors">'+
    '<button class="door" '+att('love')+'><span class="d-tag">LOVE</span><b>연애운 편지</b><span>끌리는 사람 · 반복되는 패턴 · 타이밍</span><i>'+go+'</i></button>'+
    '<button class="door" '+att('reunion')+'><span class="d-tag">BACK TO YOU</span><b>재회운</b><span>다시 연락 올까? 타이밍까지</span><i>'+go+'</i></button>'+
-   '<button class="door wide" '+att('month')+'><span class="d-tag">NOV · DEC</span><b>남은 11·12월 잘 보내는 법</b><span>내 사주로 보는 남은 두 달 사용법</span><i>'+go+'</i></button></div>';
+   '<button class="door wide" '+att('month')+'><span class="d-tag">'+(new Date().getMonth()===11?'DECEMBER':'NOV · DEC')+'</span><b>'+(new Date().getMonth()===11?'남은 12월 잘 보내는 법':'남은 11·12월 잘 보내는 법')+'</b><span>내 사주로 보는 남은 올해 사용법</span><i>'+go+'</i></button></div>';
 }
 function vLand(){
   var L=LANDS[GO];
@@ -1199,6 +1213,8 @@ function renderNav(){
 }
 function render(){
   var navEl=document.querySelector('.nav'); navEl.style.display=state.profiles.length?'':'none';
+  var fab=document.getElementById('askFab'); if(!fab){ fab=document.createElement('button'); fab.id='askFab'; fab.className='ask-fab'; fab.innerHTML='💌 주주에게 묻기'; document.body.appendChild(fab); fab.addEventListener('click',function(){ track('fab'); go('talk'); }); }
+  fab.style.display=(landMode||!state.profiles.length||route==='talk')?'none':'';
   if(landMode){ navEl.style.display='none'; $app.innerHTML = vLand(); return; }
   if(!state.profiles.length){ $app.innerHTML = vWelcome(); return; }
   if(!cur()) state.currentId=state.profiles[0].id;
@@ -1213,6 +1229,31 @@ function header(){
   return '<header class="hello"><div><h1>안녕, '+esc(p.name)+' ♡</h1>'+
     '<div class="date">'+DAYS[d.getDay()]+', '+MONTHS[d.getMonth()]+' '+d.getDate()+' · 음력 '+t.lunar+' · '+t.dayKo+'일</div></div>'+
     '<button class="iconbtn" data-act="switch" aria-label="다른 사람 사주 보기">'+SVG.nav.people+'</button></header>';
+}
+
+/* ============ 일주 페르소나 카드 ============ */
+var BR_MOD={'子':'한밤의','丑':'눈 쌓인','寅':'동트는','卯':'봄날의','辰':'비 갠','巳':'햇살 가득한','午':'한낮의','未':'노을 지는','申':'바람 부는','酉':'별 뜨는','戌':'늦가을의','亥':'겨울 바다의'};
+var STEM_P={
+ '갑':{img:'큰 나무',tags:['곧은 직진','리더십','자존심'],one:'한 번 정하면 끝까지 밀고 가서 결국 해내는 사람이에요.',desc:'남한테 기대기보다 내가 먼저 길을 내는 편이에요. 대신 굽히는 게 세상에서 제일 어려워요.',good:['방향을 정하는 힘','꾸준히 밀어붙이는 끈기','사람을 이끄는 존재감'],care:['고집으로 보이는 순간','혼자 다 짊어지기','지는 걸 못 참는 마음']},
+ '을':{img:'꽃 덩굴',tags:['유연한 생존력','눈치','다정함'],one:'부드럽게 휘는 것 같은데 결국 원하는 건 다 얻는 사람이에요.',desc:'분위기를 빨리 읽고 사람 사이를 잘 엮어요. 겉은 여려 보여도 속은 누구보다 질겨요.',good:['사람을 잇는 감각','상황 적응력','은근한 설득력'],care:['남 눈치 보다 지치기','속마음 숨기기','결정 미루기']},
+ '병':{img:'태양',tags:['분위기 메이커','솔직함','열정'],one:'어딜 가든 공기를 밝게 바꾸는 사람이에요.',desc:'숨기는 게 제일 어려운 투명한 타입이에요. 좋으면 좋다, 싫으면 싫다가 얼굴에 다 써 있어요.',good:['사람을 끄는 에너지','빠른 실행력','숨김없는 솔직함'],care:['말이 먼저 나가는 순간','금방 식는 열정','지출 폭주']},
+ '정':{img:'촛불',tags:['섬세한 집중','온기','깊은 정'],one:'겉은 잔잔한데 한 번 타오르면 오래가는 사람이에요.',desc:'작은 것까지 알아채고 챙겨줘요. 마음을 연 사람한테는 끝까지 따뜻해요.',good:['디테일을 보는 눈','깊은 몰입','사람을 녹이는 다정함'],care:['혼자 서운함 쌓기','예민해지는 컨디션','생각이 많아 잠 못 들기']},
+ '무':{img:'큰 산',tags:['듬직함','신뢰','묵묵함'],one:'다들 기대는데 정작 본인은 잘 안 기대는 사람이에요.',desc:'쉽게 흔들리지 않아서 옆에 있으면 안심이 돼요. 대신 속을 잘 안 보여줘요.',good:['흔들리지 않는 중심','책임감','사람을 품는 그릇'],care:['답답해 보이는 느린 결정','혼자 버티기','변화 거부']},
+ '기':{img:'정원 흙',tags:['실속파','챙김','현실감각'],one:'사람 챙기는 게 습관인 다정한 실속파예요.',desc:'뭘 하든 꼼꼼하게 길러내는 힘이 있어요. 내 사람 일이면 내 일보다 먼저 움직여요.',good:['살림하듯 꼼꼼한 관리','사람을 키우는 힘','현실적인 판단'],care:['걱정이 너무 많음','남 챙기다 나 놓치기','거절 못 하기']},
+ '경':{img:'원석',tags:['단단한 원석','시원한 결단','의리'],one:'돌려 말하는 걸 못 해서 오히려 믿음이 가는 사람이에요.',desc:'내 사람이 억울한 일을 당하면 제일 먼저 나서요. 겉은 차가워 보여도 의리는 누구보다 뜨거워요.',good:['망설이지 않는 결단력','끝까지 지키는 의리','위기에 강한 침착함'],care:['날카롭게 들리는 말투','옳고 그름에 집착','계산 없이 내지르기']},
+ '신':{img:'보석',tags:['완벽주의','감각','기준 높음'],one:'섬세하고 기준이 높아서 뭘 해도 결과물이 예쁜 사람이에요.',desc:'예민한 만큼 감각이 최고예요. 대충은 못 넘어가서 스스로를 자주 다그쳐요.',good:['미적 감각','정확함','나를 다듬는 힘'],care:['자기 비판','작은 말에 상처','비교하는 습관']},
+ '임':{img:'바다',tags:['자유로움','넓은 생각','유연함'],one:'생각이 바다처럼 넓어서 갇혀 있으면 숨 막혀하는 사람이에요.',desc:'새로운 판을 보는 눈이 있어요. 틀에 맞추기보다 흐름을 타면서 길을 찾아요.',good:['큰 그림을 보는 눈','적응력','사람을 편하게 하는 여유'],care:['계획이 흐려지기','감정 기복','한곳에 오래 못 있기']},
+ '계':{img:'비',tags:['공감형','관찰력','조용한 직감'],one:'조용히 다 알아채는, 감정이 비처럼 스며드는 사람이에요.',desc:'말하지 않아도 분위기를 먼저 읽어요. 겉으론 조용해도 머릿속은 늘 바빠요.',good:['남다른 직감','깊은 공감','꼼꼼한 관찰'],care:['혼자 끙끙 앓기','걱정이 꼬리 물기','쉽게 지치는 체력']}
+};
+function personaCard(p){
+  var c=chartOf(p), d=c.pillars[1], P=STEM_P[c.dayGanKo]; if(!P) return '';
+  var name=(BR_MOD[d.zhi]||'')+' '+P.img;
+  var gz=[3,2,1,0].map(function(i){var x=c.pillars[i]; return x&&x.gz?x.gz:'';}).filter(Boolean).join(' ');
+  return '<section class="persona"><div class="ps-tag">MY DAY PILLAR</div><h2 class="ps-name">'+name+'</h2>'+
+   '<div class="ps-sub">'+d.ko+'일주 · '+gz+'</div><div class="ps-tags">'+P.tags.map(function(t){return '#'+t;}).join(' ')+'</div>'+
+   '<p class="ps-one">'+P.one+'</p><p class="ps-desc">'+P.desc+'</p>'+
+   '<div class="ps-grid"><div class="ps-box"><b>잘하는 것</b>'+P.good.map(function(t){return '<span>· '+t+'</span>';}).join('')+'</div>'+
+   '<div class="ps-box"><b>조심할 것</b>'+P.care.map(function(t){return '<span>· '+t+'</span>';}).join('')+'</div></div></section>';
 }
 function idCard(p){
   var c=chartOf(p), ph=state.photos[p.id];
@@ -1261,7 +1302,7 @@ function vHome(){
   var heartPanel='<div class="panel p" style="display:flex;gap:12px;align-items:center"><div style="flex:1"><div class="big">My Saju</div><div class="cap" style="margin-top:8px">'+c.pillars[1].ko+' day · '+c.dayEl+' element<br>'+(du?'daeun '+du.ko+' '+du.startYear+'-'+du.endYear:'')+'<br>born '+p.y+'.'+pad(p.m)+'.'+pad(p.d)+'</div></div>'+pixIcon('heart',7,'#6b6b6b')+'</div>';
   var tags=[c.pillars[1].ko+'일주', c.animal+'띠', ce?'천을귀인':c.dayEl+' 일간', du?du.ko+' 대운':'', E.seun(c,y,y)[0].ko+'년'].filter(Boolean);
   var doors=doorsHTML('go');
-  return header()+doors+'<details class="more"><summary>다른 기능 더 보기 <small>만세력 · 개운 · 궁합 · 추구미 · 편지함</small></summary>'+idCard(p)+pearls()+
+  return header()+personaCard(p)+doors+'<details class="more"><summary>다른 기능 더 보기 <small>만세력 · 개운 · 궁합 · 추구미 · 편지함</small></summary>'+idCard(p)+pearls()+
     win('fortune.exe', bubble)+squadBanner()+luckyKit(p)+lace()+
     '<div class="folders">'+folders.map(function(f,i){return '<button class="folder" data-go="'+f[0]+'">'+SVG.folder(i)+'<span class="f-stk">'+stk(f[3],48)+'</span><span class="lace-tab" aria-hidden="true"></span><span class="lbl"><b>'+f[1]+'</b><small>'+f[2]+'</small></span></button>';}).join('')+'</div>'+
     (function(){ var un=allLetters().filter(function(l){return !isOpened(l.key);}); return un.length?envRow(un[0].key, '안 읽은 편지 '+un.length+'통 · '+un[0].title):''; })()+roster()+'<p style="margin:0 0 6px"><button class="btn" data-act="quickgo">＋ 생년월일로 새 사주 보기</button></p><div class="grid2"><button class="btn ghost" data-act="openLetter" data-ch="s_new'+(new Date().getFullYear()+1)+'">'+(new Date().getFullYear()+1)+' 신년운세</button><button class="btn ghost" data-go="match">♡ 궁합 순위</button></div><div class="grid2" style="margin-top:6px"><button class="btn ghost" data-go="reunion">재회운</button><button class="btn ghost" data-go="ask">요즘 질문</button></div>'+
