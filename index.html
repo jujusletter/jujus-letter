@@ -683,40 +683,68 @@ h1,h2,h3{text-wrap:balance;margin:0}
   function pairIn(list, a, b) { return list.indexOf(a + b) >= 0 || list.indexOf(b + a) >= 0; }
   /* 궁합 점수 (규칙 기반, 100점 만점 근사) */
   function compat(A, B) {
-    var s = 52, why = [];
+    /* v2: 배우자성(성별) · 용신 보완 · 원국 전체 합을 먼저 보고, 충·형·원진은 '조율 포인트'로 작게 감점 */
+    var s = 60, why = [];
     function add(n, t) { s += n; why.push({ n: n, t: t }); }
     var ga = A.dayGan, gb = B.dayGan, ea = ganEl(ga), eb = ganEl(gb);
+    var tAB = tenGod(ga, gb), tBA = tenGod(gb, ga);
+    var gA = A.input && A.input.gender, gB = B.input && B.input.gender, spouse = 0;
+    function spouseStar(g, t) { return g === 'F' ? (t === '정관' ? 12 : t === '편관' ? 7 : 0) : g === 'M' ? (t === '정재' ? 12 : t === '편재' ? 7 : 0) : 0; }
+    if (gA && gB && gA !== gB) {
+      var x = spouseStar(gA, tAB), y = spouseStar(gB, tBA);
+      if (x) add(x, 'B 일간이 A에게 ' + tAB + ' — A 사주에서 배우자 별에 해당');
+      if (y) add(y, 'A 일간이 B에게 ' + tBA + ' — B 사주에서 배우자 별에 해당');
+      spouse = x + y;
+    }
     var GH = ['甲己', '乙庚', '丙辛', '丁壬', '戊癸'];
-    if (pairIn(GH, ga, gb)) add(18, '일간 ' + GAN_KO[gi(ga)] + GAN_KO[gi(gb)] + '합 — 서로 끌어당기는 짝');
-    else if ((ea + 1) % 5 === eb || (eb + 1) % 5 === ea) add(10, '일간 상생 — 한쪽이 다른 쪽을 키워줌');
+    if (pairIn(GH, ga, gb)) add(16, '일간 ' + GAN_KO[gi(ga)] + GAN_KO[gi(gb)] + '합 — 서로 끌어당기는 짝');
+    else if ((ea + 1) % 5 === eb || (eb + 1) % 5 === ea) add(8, '일간 상생 — 한쪽이 다른 쪽을 키워줌');
     else if (ea === eb) add(5, '일간 같은 오행 — 친구 같은 편안함');
-    else add(-4, '일간 상극 — 기질 충돌 가능');
+    else if (!spouse) add(-3, '일간 상극 — 기질 차이, 조율 필요');
     var za = A.pillars[1].zhi, zb = B.pillars[1].zhi;
     var LH = ['子丑', '寅亥', '卯戌', '辰酉', '巳申', '午未'], CH = ['子午', '丑未', '寅申', '卯酉', '辰戌', '巳亥'], HY = ['寅巳', '巳申', '寅申', '丑戌', '戌未', '丑未', '子卯'], WJ = ['子未', '丑午', '寅酉', '卯辰', '巳戌', '亥申'], HAE = ['子未', '丑午', '寅巳', '卯辰', '申亥', '酉戌'];
     var SAM = ['申子辰', '寅午戌', '巳酉丑', '亥卯未'];
     function sam(a, b) { return a !== b && SAM.some(function (g) { return g.indexOf(a) >= 0 && g.indexOf(b) >= 0; }); }
     var zk = ZHI_KO[zi(za)] + ZHI_KO[zi(zb)];
-    if (pairIn(LH, za, zb)) add(14, '일지(배우자 자리) ' + zk + ' 육합 — 생활 궁합 좋음');
-    else if (sam(za, zb)) add(10, '일지 ' + zk + ' 삼합 기운 — 같은 방향을 봄');
+    if (pairIn(LH, za, zb)) add(12, '일지(배우자 자리) ' + zk + ' 육합 — 생활 궁합 좋음');
+    else if (sam(za, zb)) add(8, '일지 ' + zk + ' 삼합 기운 — 같은 방향을 봄');
     else if (za === zb) add(3, '일지 같음 — 생활 리듬 비슷');
-    if (pairIn(CH, za, zb)) add(-14, '일지 ' + zk + ' 충 — 생활 방식 정면충돌');
-    if (pairIn(HY, za, zb)) add(-8, '일지 ' + zk + ' 형 — 사소한 마찰 반복');
-    if (pairIn(WJ, za, zb)) add(-10, '일지 ' + zk + ' 원진 — 애증, 서운함 누적');
-    else if (pairIn(HAE, za, zb)) add(-5, '일지 ' + zk + ' 해 — 은근한 신경전');
+    if (pairIn(CH, za, zb)) add(-8, '일지 ' + zk + ' 충 — 생활 방식 차이 (조율 포인트)');
+    if (pairIn(HY, za, zb)) add(-4, '일지 ' + zk + ' 형 — 사소한 마찰 (조율 포인트)');
+    if (pairIn(WJ, za, zb)) add(-5, '일지 ' + zk + ' 원진 — 서운함이 쌓이기 쉬움 (조율 포인트)');
+    else if (pairIn(HAE, za, zb)) add(-3, '일지 ' + zk + ' 해 — 은근한 신경전 (조율 포인트)');
     var ya = A.pillars[3].zhi, yb = B.pillars[3].zhi, yk = ZHI_KO[zi(ya)] + ZHI_KO[zi(yb)];
-    if (pairIn(LH, ya, yb) || sam(ya, yb)) add(5, '띠 ' + yk + ' 합 — 집안·배경 분위기 맞음');
-    if (pairIn(CH, ya, yb)) add(-5, '띠 ' + yk + ' 충');
+    if (pairIn(LH, ya, yb) || sam(ya, yb)) add(4, '띠 ' + yk + ' 합 — 집안·배경 분위기 맞음');
+    if (pairIn(CH, ya, yb)) add(-3, '띠 ' + yk + ' 충');
+    // 원국 전체 교차 합·충 (일주끼리는 위에서 봤으니 제외)
+    var hap = 0, chung = 0, hapT = [];
+    A.pillars.forEach(function (pa, i) { if (!pa || !pa.gz) return; B.pillars.forEach(function (pb, j) {
+      if (!pb || !pb.gz || (i === 1 && j === 1)) return;
+      if (pairIn(GH, pa.gan, pb.gan)) { hap++; hapT.push(GAN_KO[gi(pa.gan)] + GAN_KO[gi(pb.gan)] + '합'); }
+      if (pairIn(LH, pa.zhi, pb.zhi) || sam(pa.zhi, pb.zhi)) { hap++; hapT.push(ZHI_KO[zi(pa.zhi)] + ZHI_KO[zi(pb.zhi)] + '합'); }
+      if (pairIn(CH, pa.zhi, pb.zhi)) chung++;
+    }); });
+    if (hap) add(Math.min(hap * 3, 12), '두 원국 사이 합 ' + hap + '개 — ' + hapT.slice(0, 4).join(', ') + (hapT.length > 4 ? ' 외' : '') + ' (자꾸 엮이는 인연)');
+    if (chung) add(-Math.min(chung * 2, 6), '두 원국 사이 충 ' + chung + '개 — 부딪히는 지점 (조율 포인트)');
     var EL5 = ['목', '화', '토', '금', '수'], comp = 0, compT = [];
     EL5.forEach(function (k) {
       if (A.elements[k] === 0 && B.elements[k] >= 2) { comp += 4; compT.push('B가 A의 ' + k + ' 채움'); }
       if (B.elements[k] === 0 && A.elements[k] >= 2) { comp += 4; compT.push('A가 B의 ' + k + ' 채움'); }
     });
-    if (comp) add(Math.min(comp, 16), '오행 보완 — ' + compT.join(', '));
+    if (comp) add(Math.min(comp, 12), '오행 보완 — ' + compT.join(', '));
+    // 용신 보완: 상대가 내게 필요한 기운을 갖고 있는지
+    try {
+      var uA = gaeun(A).main, uB = gaeun(B).main;
+      if (uA && B.elements[uA] >= 2) add(8, 'B가 A에게 필요한 ' + uA + ' 기운을 넉넉히 가짐 — 같이 있으면 A가 편해짐');
+      else if (uA && B.elements[uA] >= 1) add(4, 'B가 A에게 필요한 ' + uA + ' 기운을 가짐');
+      if (uB && A.elements[uB] >= 2) add(8, 'A가 B에게 필요한 ' + uB + ' 기운을 넉넉히 가짐 — 같이 있으면 B가 편해짐');
+      else if (uB && A.elements[uB] >= 1) add(4, 'A가 B에게 필요한 ' + uB + ' 기운을 가짐');
+    } catch (e) {}
     var ceA = CHEONEUL_T[ga], ceB = CHEONEUL_T[gb];
-    if (ceA.indexOf(zb) >= 0 || ceA.indexOf(yb) >= 0) add(6, 'B가 A의 천을귀인 글자를 가짐 — A에게 귀인');
-    if (ceB.indexOf(za) >= 0 || ceB.indexOf(ya) >= 0) add(6, 'A가 B의 천을귀인 글자를 가짐 — B에게 귀인');
-    var score = Math.max(35, Math.min(98, s));
-    return { score: score, why: why, tenAB: tenGod(ga, gb), tenBA: tenGod(gb, ga) };
+    if (ceA.indexOf(zb) >= 0 || ceA.indexOf(yb) >= 0) add(5, 'B가 A의 천을귀인 글자를 가짐 — A에게 귀인');
+    if (ceB.indexOf(za) >= 0 || ceB.indexOf(ya) >= 0) add(5, 'A가 B의 천을귀인 글자를 가짐 — B에게 귀인');
+    var score = Math.max(52, Math.min(97, Math.round(78 + (s - 96) * 0.75)));  // 보정: 무작위 상대 기준 중앙값 ~78, 하위10% ~64, 상위10% ~92
+    return { score: score, raw: s, why: why, tenAB: tAB, tenBA: tBA };
   }
   /* 연간 월운 (절기 기준 월주) */
   function months(chart, year) {
@@ -2172,7 +2200,7 @@ async function runMatch(){
   if(busy) return; var A=state.profiles.find(function(p){return p.id===matchSel.a;}), B=state.profiles.find(function(p){return p.id===matchSel.b;});
   if(!A||!B||A.id===B.id){ toast('서로 다른 두 사람을 골라주세요'); return; }
   var cs=E.compat(chartOf(A),chartOf(B));
-  var prompt = PRINCIPLES+'\n\n[A]\n'+context(A)+'\n\n[B]\n'+context(B)+'\n\n[앱 궁합 점수] '+cs.score+'점 (규칙 기반). 근거: '+cs.why.map(function(w){return (w.n>0?'+':'')+w.n+' '+w.t;}).join(' / ')+'. B는 A에게 '+cs.tenAB+', A는 B에게 '+cs.tenBA+'. 이 점수를 참고하되 명리 구조로 검증해서 최종 점수를 따로 매겨라.'+'\n\n[이번 편지에서 할 일] A('+A.name+', '+A.relation+')와 B('+B.name+', '+B.relation+')의 궁합을 분석하라.\n* 일간끼리의 관계(생·극·비화)와 오행 보완 여부\n* 일지(배우자 자리)끼리 합·충·형·원진\n* 서로의 십성으로 본 역할 (상대가 나에게 관성/재성/식상/인성/비겁 중 무엇인지)\n* 끌림의 이유 / 갈등이 터지는 지점과 패턴\n* 연애·결혼·사업·친구 관계로서 각각의 적합도\n* 관계가 좋아지는 시기와 위기 시기 (두 사람의 대운·세운 교차)\n* 이 관계를 오래 가게 하는 현실적 규칙 3가지\n* 100점 만점 점수와 그 근거 (점수는 냉정하게)'+(A.gender!==B.gender?coupleExtra(A,B):'');
+  var prompt = PRINCIPLES+'\n\n[A]\n'+context(A)+'\n\n[B]\n'+context(B)+'\n\n[앱 궁합 점수] '+cs.score+'점 (규칙 기반). 근거: '+cs.why.map(function(w){return (w.n>0?'+':'')+w.n+' '+w.t;}).join(' / ')+'. B는 A에게 '+cs.tenAB+', A는 B에게 '+cs.tenBA+'. 이 점수를 참고하되 명리 구조로 검증해서 최종 점수를 따로 매겨라.'+'\n\n[이번 편지에서 할 일] A('+A.name+', '+A.relation+')와 B('+B.name+', '+B.relation+')의 궁합을 분석하라.\n* 일간끼리의 관계(생·극·비화)와 오행 보완 여부\n* 일지(배우자 자리)끼리 합·충·형·원진\n* 서로의 십성으로 본 역할 (상대가 나에게 관성/재성/식상/인성/비겁 중 무엇인지)\n* 끌림의 이유 / 갈등이 터지는 지점과 패턴\n* 연애·결혼·사업·친구 관계로서 각각의 적합도\n* 관계가 좋아지는 시기와 위기 시기 (두 사람의 대운·세운 교차)\n* 이 관계를 오래 가게 하는 현실적 규칙 3가지\n* 100점 만점 점수와 그 근거. 점수는 이 순서로 매겨라: ① 배우자 별(여자는 상대 일간이 정관·편관인지, 남자는 정재·편재인지) ② 용신 보완(상대가 내게 필요한 오행을 갖고 있는지) ③ 일간·일지 합과 두 원국 사이 합의 개수 ④ 오행 보완. 충·형·원진·해는 "깨지는 이유"가 아니라 "조율할 지점"으로 보고 작게 감점하라. 합과 충이 같이 있으면(예: 인해합이면서 파) 둘 다 말하라.\n* 쓰는 순서: 첫 줄에 결론 한 문장(이 관계를 한마디로) → 끌리는 이유(근거 글자 포함) → 조율 포인트 → 3개월·1년·장기 흐름 → 서로 지키면 오래 가는 규칙 3가지(양쪽 다). 날짜 단위로 단정하는 예언("한 달 못 간다")은 쓰지 마라.'+(A.gender!==B.gender?coupleExtra(A,B):'');
   var text = await stream('matchOut', prompt, { modelTier:'complex', cache:false, title:'궁합 편지' }, true);
   if(text){ state.matches[A.id+'_'+B.id]={text:text, at:Date.now()}; if(state.opened) delete state.opened['match|'+A.id+'_'+B.id]; save(); if(route==='match') render(); }
 }
