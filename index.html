@@ -701,6 +701,7 @@ h1,h2,h3{text-wrap:balance;margin:0}
     else if ((ea + 1) % 5 === eb || (eb + 1) % 5 === ea) add(8, '일간 상생 — 한쪽이 다른 쪽을 키워줌');
     else if (ea === eb) add(5, '일간 같은 오행 — 친구 같은 편안함');
     else if (!spouse) add(-3, '일간 상극 — 기질 차이, 조율 필요');
+    if (pairIn(['甲庚', '乙辛', '丙壬', '丁癸'], ga, gb)) add(-4, '일간 ' + GAN_KO[gi(ga)] + GAN_KO[gi(gb)] + '충 — 끌리는 만큼 정면으로 부딪힘 (조율 포인트)');
     var za = A.pillars[1].zhi, zb = B.pillars[1].zhi;
     var LH = ['子丑', '寅亥', '卯戌', '辰酉', '巳申', '午未'], CH = ['子午', '丑未', '寅申', '卯酉', '辰戌', '巳亥'], HY = ['寅巳', '巳申', '寅申', '丑戌', '戌未', '丑未', '子卯'], WJ = ['子未', '丑午', '寅酉', '卯辰', '巳戌', '亥申'], HAE = ['子未', '丑午', '寅巳', '卯辰', '申亥', '酉戌'];
     var SAM = ['申子辰', '寅午戌', '巳酉丑', '亥卯未'];
@@ -741,8 +742,9 @@ h1,h2,h3{text-wrap:balance;margin:0}
       else if (uB && A.elements[uB] >= 1) add(4, 'A가 B에게 필요한 ' + uB + ' 기운을 가짐');
     } catch (e) {}
     var ceA = CHEONEUL_T[ga], ceB = CHEONEUL_T[gb];
-    if (ceA.indexOf(zb) >= 0 || ceA.indexOf(yb) >= 0) add(5, 'B가 A의 천을귀인 글자를 가짐 — A에게 귀인');
-    if (ceB.indexOf(za) >= 0 || ceB.indexOf(ya) >= 0) add(5, 'A가 B의 천을귀인 글자를 가짐 — B에게 귀인');
+    function hasZ(C, list) { return C.pillars.some(function (pl) { return pl && pl.gz && list.indexOf(pl.zhi) >= 0; }); }
+    if (hasZ(B, ceA)) add(5, 'B가 A의 천을귀인 글자를 가짐 — A에게 귀인');
+    if (hasZ(A, ceB)) add(5, 'A가 B의 천을귀인 글자를 가짐 — B에게 귀인');
     var score = Math.max(52, Math.min(97, Math.round(78 + (s - 96) * 0.75)));  // 보정: 무작위 상대 기준 중앙값 ~78, 하위10% ~64, 상위10% ~92
     return { score: score, raw: s, why: why, tenAB: tAB, tenBA: tBA };
   }
