@@ -1,13 +1,27 @@
 s=open('app.html').read()
+# 편지 서버 주소 (Cloudflare Worker 배포 후 채우기, 예: https://jujus-letter.<계정>.workers.dev/letter). 비우면 복사·붙여넣기 방식.
+LETTER_API=''
 def rep(a,b):
     global s
     assert a in s, a[:70]; s=s.replace(a,b,1)
 # AI: claude.ai runtime → else Anthropic API with user's key (only stored in this browser)
 rep("try{ aiNS = (window.claude && window.claude.use) ? await window.claude.use('sample') : null; }catch(e){ aiNS=null; }\n  return aiNS;",
 r"""try{ if(window.claude && window.claude.use){ aiNS = await window.claude.use('sample'); return aiNS; } }catch(e){}
-  return getKey() ? webSample : null;""")
+  return LETTER_API ? serverSample : (getKey() ? webSample : null);""")
 rep("/* ============ AI ============ */", r"""/* ============ AI (web) ============ */
 var KEY_STORE='saju-diary-apikey', lastPrompt='', lastOpts=null;
+// 편지 서버 주소. 비워두면 예전처럼 '질문 복사 → Claude 붙여넣기' 방식.
+var LETTER_API='""" + LETTER_API + r"""';
+async function serverSample(prompt, opts){
+  opts=opts||{};
+  var body={tier:opts.modelTier||'default'};
+  if(typeof prompt==='string') body.prompt=prompt; else body.messages=prompt;
+  var r;
+  try{ r = await fetch(LETTER_API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}); }
+  catch(e){ throw {code:'network'}; }
+  if(!r.ok){ var j={}; try{ j=await r.json(); }catch(e){} throw {code: j.error==='quota'?'quota':r.status===429?'rate_limited':'http', limit:j.limit}; }
+  return readSSE(r, opts);
+}
 function getKey(){ try{ return localStorage.getItem(KEY_STORE)||''; }catch(e){ return ''; } }
 function setKey(k){ try{ if(k) localStorage.setItem(KEY_STORE,k); else localStorage.removeItem(KEY_STORE); }catch(e){} }
 async function webSample(prompt, opts){
@@ -21,6 +35,9 @@ async function webSample(prompt, opts){
       body:JSON.stringify({model:model,max_tokens:max,stream:true,messages:[{role:'user',content:prompt}]})});
   }catch(e){ throw {code:'network'}; }
   if(!r.ok){ var code=r.status===401?'bad_key':r.status===429?'rate_limited':r.status===400?'bad_request':'http'; var body=''; try{ body=(await r.json()).error.message; }catch(e){} throw {code:code, detail:body}; }
+  return readSSE(r, opts);
+}
+async function readSSE(r, opts){
   var reader=r.body.getReader(), dec=new TextDecoder(), buf='', text='', stop='';
   while(true){
     var x=await reader.read(); if(x.done) break;
@@ -62,7 +79,7 @@ rep('.sqgrid{display:grid;','.freebox .fstep{display:flex;gap:10px;align-items:f
 # remember prompt for copy fallback; friendlier no-AI message
 rep("  var s = await ai();\n  var out=document.getElementById(outId);\n  if(!s){ if(out) out.innerHTML='",
     "  lastPrompt=prompt; lastOpts=[outId,opts,wrapPaper];\n  var s = await ai();\n  var out=document.getElementById(outId);\n  if(!s){ if(out) out.innerHTML=keyBox(); var pasted=await new Promise(function(res){ window.__pasteResolve=res; }); return pasted; if(0) out.innerHTML='")
-rep("var msg = err && err.code==='rate_limited'","var msg = err && err.code==='bad_key' ? 'API 키가 맞지 않아. 사람 탭 → settings에서 다시 넣어줘.' : err && err.code==='network' ? '인터넷 연결을 확인하고 다시 눌러줘.' : err && err.code==='rate_limited'")
+rep("var msg = err && err.code==='rate_limited'","var msg = err && err.code==='quota' ? '오늘 무료 편지는 다 받았어'+(err.limit?' (하루 '+err.limit+'통)':'')+'. 내일 또 와줘 ♡' : err && err.code==='bad_key' ? 'API 키가 맞지 않아. 사람 탭 → settings에서 다시 넣어줘.' : err && err.code==='network' ? '인터넷 연결을 확인하고 다시 눌러줘.' : err && err.code==='rate_limited'")
 # action handlers
 rep("  var a=t.dataset.act;\n", r"""  var a=t.dataset.act;
   if(a && ['copyLast','pasteLetter','saveKey','clearKey','exportData','importData'].indexOf(a)<0) window.__lastAct={act:a,id:t.dataset.id||''};
@@ -79,4 +96,5 @@ rep("    '<button class=\"btn\" style=\"margin-top:8px\" data-go=\"match\">♡ �
 rep('<meta name="theme-color" content="#FBF1F4">','<meta name="theme-color" content="#FBF1F4">\n<meta name="description" content="생일만 알려줘, 운명이 편지로 답장할게 — 만세력 · 천을귀인 · 궁합 · 편지로 받는 사주">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icon-512.png">')
 out=s.replace('/*__ENGINE__*/', open('engine.js').read())
 out=out.replace('<script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.7.8/lunar.js"></script>','<script>'+open('lunar.min.js').read()+'</script>')
+import os; os.makedirs('web',exist_ok=True)
 open('web/index.html','w').write(out); print('ok', len(out))

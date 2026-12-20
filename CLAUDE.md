@@ -13,7 +13,9 @@
   - `gaeun(chart)` 개운(용신 등)
   - chart: `.pillars[0..3]` = 시·일·월·년 (gz, gan, zhi, label), `.elements`, `.daeun`, `.input.gender`
 - `src/lunar.min.js` : 만세력 라이브러리.
-- `src/buildweb.py` : 세 파일을 합쳐 `src/web/index.html` 생성.
+- `src/buildweb.py` : 세 파일을 합쳐 `src/web/index.html` 생성. 맨 위 `LETTER_API`가 편지 서버 주소(비우면 복사·붙여넣기 방식).
+- `worker/` : 편지 서버(Cloudflare Worker). API 키는 여기 secret에만. 설정법은 `worker/README.md`.
+- `ilgan/` : 무료 일간 찾기 페이지(`/ilgan/`). 결과에서 `?go=love&src=ilgan`로 앱 연결. 이벤트 `ev/ilgan/land|form_done|cta|ig`.
 
 ## 수정 → 배포
 ```
