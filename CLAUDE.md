@@ -1,0 +1,55 @@
+# 주주스 레터 (Juju's Letter) — Claude Code 작업 안내
+
+편지 컨셉의 사주 웹앱. 이 저장소가 GitHub Pages로 그대로 배포된다.
+이 저장소는 공개 저장소다. 개인 사진·생년월일·실명 궁합 기록은 여기에 커밋하지 않는다.
+(그런 자료는 로컬 `jujus_handoff/` 폴더에 따로 있다.)
+
+## 구조
+- `index.html` : 배포본(빌드 결과). 직접 고치지 않는다.
+- `src/app.html` : 앱 본체. UI, 문구, AI 프롬프트, 랜딩, 측정.
+- `src/engine.js` : 사주 계산 엔진. 전역 `window.SajuEngine`.
+  - `compute({name,gender,calendar,y,m,d,h,mi})`
+  - `compat(a,b)` 궁합 v2
+  - `gaeun(chart)` 개운(용신 등)
+  - chart: `.pillars[0..3]` = 시·일·월·년 (gz, gan, zhi, label), `.elements`, `.daeun`, `.input.gender`
+- `src/lunar.min.js` : 만세력 라이브러리.
+- `src/buildweb.py` : 세 파일을 합쳐 `src/web/index.html` 생성.
+
+## 수정 → 배포
+```
+cd src && python3 buildweb.py && cp web/index.html ../index.html
+cd .. && git add -A && git commit -m "..." && git push
+```
+배포 후 1~2분 뒤 사이트에서 확인.
+
+## 앱 현재 상태
+- 랜딩: `?go=love|year|luck|squad|muse|reunion|month&src=<유입처>`. 화면 하나에 버튼 하나.
+- 상단 메뉴: 홈 / 연애 / 재회 / 내 사주. `love` 라우트는 ask/love를 묶고 해시는 `#love`.
+- 홈: 일주 페르소나 카드 → 문 3개(연애운 편지, 재회운, 남은 11·12월) → 나머지 기능은 `<details class="more">`에 접혀 있음.
+- 떠 있는 버튼 `#askFab` "💌 주주에게 묻기" → talk.
+- 편지 프롬프트: 결론 문장형 소제목, 행동은 **굵게**(분홍 형광펜).
+- 궁합 프롬프트: 배우자별 → 용신 → 합 → 오행 순. 충은 '조율 포인트'. 결론 먼저. 날짜 단위 예언 금지.
+
+## 측정 (GoatCounter)
+- 스크립트: `https://jujusletter.goatcounter.com/count`, 코드 `jujusletter`.
+- 이벤트 경로: `ev/<go>/<event>?src=`. 이벤트: land, cta, form_done, view_*, act_*, pick_*, door_*, fab.
+- 판단 기준: 테마별 `form_done ÷ land`.
+
+## 궁합 점수 v2 (engine.js compat)
+기본 60점에서 가감 후 보정.
+- 배우자 별(성별 기준): 여자 정관 +12 / 편관 +7, 남자 정재 +12 / 편재 +7
+- 일간 천간: 합 +16, 상생 +8, 같은 오행 +5, 상극 −3(배우자 별 없을 때만), 천간충 −4
+- 일지: 육합 +12, 삼합 +8, 같음 +3, 충 −8, 형 −4, 원진 −5, 해 −3
+- 년지: 합 +4, 충 −3
+- 원국 전체 교차 합 +3씩(최대 12), 교차 충 −2씩(최대 6)
+- 오행 보완 +4씩(최대 12)
+- 용신 보완(gaeun().main): 상대가 2개 이상 +8, 1개 +4
+- 천을귀인(네 기둥 전체 확인) +5
+- 보정: `score = max(52, min(97, round(78 + (s-96)*0.75)))`, `raw`도 반환
+- 주의: 이 점수는 외부 앱(사주아이) 결과 한 건을 역산해 맞춘 것이라, 다른 커플에서는 그 앱과 어긋날 수 있다. 바꾸기 전에 비교 쌍을 여러 개 모아 분포를 다시 확인한다.
+
+## 지켜야 할 것
+- 실존 유명인 사주 콘텐츠 금지, 가짜 후기 금지, 영양제·제품 추천 금지.
+- 다른 사람 얼굴이 들어간 캡처 금지(텍스트 카드로 대체). 남의 글 그대로 옮기지 않기.
+- 욕설 금지.
+- 커밋 메시지는 한국어로 짧게.
