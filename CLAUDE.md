@@ -1,6 +1,6 @@
 # 주주스 레터 (Juju's Letter) — Claude Code 작업 안내
 
-편지 컨셉의 사주 웹앱. 이 저장소가 GitHub Pages로 그대로 배포된다.
+편지 컨셉의 사주 웹앱. `main`에 푸시하면 Cloudflare Pages가 자동 배포한다(설정은 `DEPLOY.md`). 예전 GitHub Pages도 그대로 돌아감(편지 서버 없이).
 이 저장소는 공개 저장소다. 개인 사진·생년월일·실명 궁합 기록은 여기에 커밋하지 않는다.
 (그런 자료는 로컬 `jujus_handoff/` 폴더에 따로 있다.)
 
@@ -13,8 +13,9 @@
   - `gaeun(chart)` 개운(용신 등)
   - chart: `.pillars[0..3]` = 시·일·월·년 (gz, gan, zhi, label), `.elements`, `.daeun`, `.input.gender`
 - `src/lunar.min.js` : 만세력 라이브러리.
-- `src/buildweb.py` : 세 파일을 합쳐 `src/web/index.html` 생성. 맨 위 `LETTER_API`가 편지 서버 주소(비우면 복사·붙여넣기 방식).
-- `worker/` : 편지 서버(Cloudflare Worker). API 키는 여기 secret에만. 설정법은 `worker/README.md`.
+- `src/buildweb.py` : 세 파일을 합쳐 `src/web/index.html` 생성. 맨 위 `LETTER_API='/letter'`(서버 없으면 앱이 복사·붙여넣기 방식으로 자동 전환).
+- `functions/letter.js` : 편지 서버(Cloudflare Pages Functions, `/letter`). API 키는 Cloudflare 비밀 변수에만.
+- `package.json` : `npm run build`가 배포 파일을 `dist/`로 모음(Cloudflare 빌드 명령).
 - `ilgan/` : 무료 일간 찾기 페이지(`/ilgan/`). 결과에서 `?go=love&src=ilgan`로 앱 연결. 이벤트 `ev/ilgan/land|form_done|cta|ig`.
 
 ## 수정 → 배포
@@ -22,7 +23,7 @@
 cd src && python3 buildweb.py && cp web/index.html ../index.html
 cd .. && git add -A && git commit -m "..." && git push
 ```
-배포 후 1~2분 뒤 사이트에서 확인.
+배포 후 1~2분 뒤 사이트에서 확인. 새 배포 파일(아이콘 등)을 추가하면 `package.json`의 build에도 넣는다.
 
 ## 앱 현재 상태
 - 랜딩: `?go=love|year|luck|squad|muse|reunion|month&src=<유입처>`. 화면 하나에 버튼 하나.

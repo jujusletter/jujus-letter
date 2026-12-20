@@ -1,17 +1,25 @@
 s=open('app.html').read()
-# 편지 서버 주소 (Cloudflare Worker 배포 후 채우기, 예: https://jujus-letter.<계정>.workers.dev/letter). 비우면 복사·붙여넣기 방식.
-LETTER_API=''
+# 편지 서버 주소. Cloudflare Pages에선 같은 사이트의 /letter (functions/letter.js).
+# 서버가 없거나 키가 없으면 앱이 알아서 예전 '질문 복사 → Claude 붙여넣기' 방식으로 돌아간다.
+LETTER_API='/letter'
 def rep(a,b):
     global s
     assert a in s, a[:70]; s=s.replace(a,b,1)
 # AI: claude.ai runtime → else Anthropic API with user's key (only stored in this browser)
 rep("try{ aiNS = (window.claude && window.claude.use) ? await window.claude.use('sample') : null; }catch(e){ aiNS=null; }\n  return aiNS;",
 r"""try{ if(window.claude && window.claude.use){ aiNS = await window.claude.use('sample'); return aiNS; } }catch(e){}
-  return LETTER_API ? serverSample : (getKey() ? webSample : null);""")
+  if(LETTER_API && await serverReady()) return serverSample;
+  return getKey() ? webSample : null;""")
 rep("/* ============ AI ============ */", r"""/* ============ AI (web) ============ */
 var KEY_STORE='saju-diary-apikey', lastPrompt='', lastOpts=null;
-// 편지 서버 주소. 비워두면 예전처럼 '질문 복사 → Claude 붙여넣기' 방식.
+// 편지 서버 주소 (buildweb.py 맨 위에서 설정).
 var LETTER_API='""" + LETTER_API + r"""';
+var serverOK;
+async function serverReady(){
+  if(serverOK!==undefined) return serverOK;
+  try{ var r=await fetch(LETTER_API,{cache:'no-store'}); serverOK = r.ok && !!(await r.json()).ok; }catch(e){ serverOK=false; }
+  return serverOK;
+}
 async function serverSample(prompt, opts){
   opts=opts||{};
   var body={tier:opts.modelTier||'default'};
