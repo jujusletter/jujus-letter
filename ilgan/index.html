@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 일간 찾기 · 주주스 레터</title>
+<meta name="description" content="생일만 넣으면 내 일간·일주를 무료로 찾아줘요. 주주스 레터">
+<meta property="og:title" content="내 일간 찾기 · 주주스 레터">
+<meta property="og:description" content="생일만 넣으면 내 일간·일주를 무료로 찾아줘요">
+<script data-goatcounter="https://jujusletter.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=Pinyon+Script&display=swap">
+<style>
+@font-face{font-family:Hand;src:url(f/hand.woff2) format('woff2');font-display:swap}
+:root{color-scheme:light;--choco:#33220E;--pink:#FFD6E8;--dusty:#E9B5BF;--cream:#FAF4EA;--ink:#33220E;--soft:#7a5f4a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--cream) url(img/lace.jpg) repeat;color:var(--ink);font:16px/1.6 "Pretendard Variable",Pretendard,system-ui,sans-serif;letter-spacing:-.035em;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+header{position:relative;min-height:min(46vh,400px);background:url(img/hero.jpg) center 35%/cover;display:flex;flex-direction:column;justify-content:flex-end;padding:20px 0 28px;color:var(--choco)}
+header:after{content:"";position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(transparent,rgba(250,244,234,.92))}
+header>*{position:relative;z-index:1}
+.brand{position:absolute;top:16px;left:16px;right:16px;display:flex;align-items:center;gap:10px;z-index:2}
+.brand img{width:44px;height:44px;border-radius:50%;box-shadow:0 2px 8px rgba(51,34,14,.15)}
+.brand b{font:28px/1 "Pinyon Script",cursive;letter-spacing:0;font-weight:400}
+.brand span{margin-left:auto;font:13px "Courier Prime",monospace;letter-spacing:0;background:#fff;border:1.5px solid var(--choco);padding:3px 10px;border-radius:99px}
+h1{font-size:clamp(36px,10vw,50px);line-height:1.1;margin:0;letter-spacing:-.05em;font-weight:800}
+.hand{font-family:Hand,"Pretendard Variable",sans-serif;letter-spacing:-.01em}
+header .hand{font-size:22px;margin:6px 0 0}
+main{padding-bottom:40px}
+.card{background:#fff;border-radius:22px;padding:22px 18px;margin-top:-6px;box-shadow:0 6px 24px rgba(51,34,14,.08);border:1.5px solid var(--choco)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--cream);border-radius:99px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;border-radius:99px;min-height:44px;font:inherit;font-weight:700;color:var(--soft);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--choco);color:#fff}
+label.t{display:block;font-weight:700;margin:18px 0 8px;font-size:15px}
+.row{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
+select{width:100%;min-height:48px;font:inherit;font-size:16px;border:1.5px solid var(--dusty);border-radius:14px;padding:0 10px;background:#fff;color:var(--ink);appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--choco) 50%),linear-gradient(135deg,var(--choco) 50%,transparent 50%);background-position:calc(100% - 16px) 21px,calc(100% - 11px) 21px;background-size:5px 5px;background-repeat:no-repeat}
+select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--dusty);outline-offset:2px}
+.chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--choco)}
+.note{font-size:13px;color:var(--soft);margin:6px 0 0}
+.go{display:block;width:100%;margin-top:20px;min-height:56px;border:0;border-radius:99px;background:var(--choco);color:#fff;font:inherit;font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 var(--dusty)}
+.go:active{transform:translateY(2px);box-shadow:0 2px 0 var(--dusty)}
+.err{color:#b4233a;font-size:14px;margin:10px 0 0;min-height:1em}
+#res{scroll-margin-top:12px}
+.res{margin-top:22px;background:var(--pink);border-radius:22px;padding:24px 18px;border:1.5px solid var(--choco);position:relative;overflow:hidden}
+.res:before{content:"";position:absolute;inset:0;background:radial-gradient(#fff 2.2px,transparent 2.6px) 0 0/22px 22px;opacity:.55;pointer-events:none}
+.res>*{position:relative}
+.top{display:flex;gap:14px;align-items:center}
+.top img{width:84px;height:84px;flex:none;background:#fff;border-radius:50%;padding:12px;border:1.5px solid var(--choco)}
+.top small{display:block;font-size:14px}
+.top strong{display:block;font-size:34px;line-height:1.15;letter-spacing:-.05em}
+.badge{display:inline-block;margin-top:4px;background:#fff;border:1.5px solid var(--choco);border-radius:99px;padding:2px 12px;font-size:14px;font-weight:700}
+.hook{background:#fff;border-radius:16px;padding:14px 16px;margin:18px 0 0;font-size:19px;font-weight:800;line-height:1.4;border:1.5px dashed var(--choco)}
+.res h3{font-size:15px;margin:20px 0 8px;display:flex;align-items:center;gap:6px}
+.res h3:before{content:"✎";font-weight:400}
+.res ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.res li{background:rgba(255,255,255,.75);border-radius:12px;padding:9px 12px;font-size:15.5px}
+.res li b{color:#a04a5e}
+.y27{background:#fff;border-radius:16px;padding:14px 16px;margin-top:8px;border:1.5px solid var(--choco)}
+.y27 .st{font-size:20px;color:#c2476a;letter-spacing:.05em}
+.y27 p{margin:4px 0 0;font-size:15.5px}
+.share{margin-top:22px;text-align:center}
+.share img{width:100%;max-width:360px;border-radius:16px;border:1.5px solid var(--choco);display:block;margin:10px auto 0;-webkit-touch-callout:default}
+.share .hand{font-size:21px;margin:0}
+.btns{display:grid;gap:10px;margin-top:16px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:99px;font-weight:800;text-decoration:none;font-size:16px;border:1.5px solid var(--choco);background:#fff;color:var(--choco);cursor:pointer;font-family:inherit}
+.btn.dark{background:var(--choco);color:#fff}
+.alt{font-size:13.5px;color:var(--soft);margin-top:12px;background:rgba(255,255,255,.7);border-radius:12px;padding:8px 12px}
+section.how{margin-top:28px;background:#fff;border-radius:22px;padding:22px 18px;border:1.5px solid var(--choco)}
+section.how h2{font-size:22px;margin:0 0 4px;letter-spacing:-.05em}
+.pillars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:16px 0 6px;text-align:center}
+.pillars div{border:1.5px solid var(--dusty);border-radius:12px;padding:8px 0;font-size:13px;color:var(--soft)}
+.pillars b{display:block;font-size:26px;color:var(--ink);line-height:1.3}
+.pillars .on{border-color:var(--choco);background:var(--pink);color:var(--ink)}
+.pillars .on b:first-of-type{background:#fff;border-radius:8px;margin:0 8px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.steps li{counter-increment:s;display:flex;gap:10px;align-items:flex-start;font-size:15.5px}
+.steps li:before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--choco);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}
+.ganlist{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:16px}
+.ganlist div{text-align:center;font-size:12.5px;background:var(--cream);border-radius:12px;padding:8px 0}
+.ganlist img{width:34px;height:34px;display:block;margin:0 auto 2px}
+footer{text-align:center;padding:26px 16px 40px;font-size:13px;color:var(--soft)}
+footer b{font:30px/1 "Pinyon Script",cursive;color:var(--choco);display:block;margin-bottom:6px;letter-spacing:0;font-weight:400}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){.res{animation:pop .45s ease-out}@keyframes pop{from{opacity:0;transform:translateY(12px)}}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="img/profile.png" alt=""><b>Juju's Letter</b><span>FREE</span></div>
+  <div class="wrap">
+    <h1>내 일간 찾기</h1>
+    <p class="hand">태어난 날 위 글자 = 진짜 나 ♡</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <form class="card" id="f" novalidate>
+    <div class="seg" role="group" aria-label="달력">
+      <button type="button" id="sol" aria-pressed="true">양력</button>
+      <button type="button" id="lun" aria-pressed="false">음력</button>
+    </div>
+    <label class="t" for="yy">생년월일</label>
+    <div class="row">
+      <select id="yy" aria-label="태어난 해"></select>
+      <select id="mm" aria-label="태어난 달"></select>
+      <select id="dd" aria-label="태어난 날"></select>
+    </div>
+    <label class="chk" id="leapRow" hidden><input type="checkbox" id="leap"> 윤달이에요</label>
+    <label class="t" for="tm">태어난 시간</label>
+    <select id="tm">
+      <option value="0">몰라도 괜찮아요 / 밤 11시 반 전</option>
+      <option value="1">밤 11시 30분 ~ 자정 사이</option>
+    </select>
+    <p class="note">일간은 시간 없이도 나와요. 밤 11시 반 넘어서 태어났으면 다음 날 일주로 넘어가서 그것만 따로 골라줘요.</p>
+    <button class="go" type="submit">내 일간 보기</button>
+    <p class="err" id="err" role="alert"></p>
+  </form>
+
+  <div id="res" aria-live="polite"></div>
+
+  <section class="how">
+    <h2>일간이 뭐냐면</h2>
+    <p>사주는 태어난 <b>해·달·날·시</b> 네 기둥, 여덟 글자. 그중 <b>태어난 날 위 글자</b>가 일간인데, 이게 사주에서 <b>나 자신</b>이야. 아래 글자(일지)는 내 속마음이랑 배우자 자리.</p>
+    <div class="pillars" aria-label="사주 네 기둥 예시">
+      <div>시<b>癸</b><b>酉</b></div>
+      <div class="on">일<b>甲</b><b>寅</b></div>
+      <div>월<b>庚</b><b>寅</b></div>
+      <div>년<b>辛</b><b>巳</b></div>
+    </div>
+    <p class="note">에디터 사주 예시. 일 기둥 위 글자 甲 = 갑목 일간, 아래 寅 = 일지.</p>
+    <ol class="steps">
+      <li>여기서 생년월일 넣고 내 일간 찾기</li>
+      <li>@jujusletter 게시물에서 <b>내 일간·일지 장</b>만 골라 보기</li>
+      <li>결과 카드 스토리에 올리고 친구 일간도 맞혀보기</li>
+    </ol>
+    <div class="ganlist" id="gl"></div>
+  </section>
+</main>
+
+<footer>
+  <b>Juju's Letter</b>
+  뜨끔하게 맞히고 편지로 다정하게.<br>전체 사주 편지는 곧 열려요.
+</footer>
+
+<script src="data.js"></script>
+<script>
+{
+const G='甲乙丙丁戊己庚辛壬癸',J='子丑寅卯辰巳午未申酉戌亥';
+const $=id=>document.getElementById(id);
+const yy=$('yy'),mm=$('mm'),dd=$('dd');
+let lunar=false;
+
+for(let y=2026;y>=1930;y--)yy.add(new Option(y+'년',y));
+yy.value=2000;
+for(let m=1;m<=12;m++)mm.add(new Option(m+'월',m));
+function fillDays(){const keep=+dd.value||1,n=lunar?30:new Date(+yy.value,+mm.value,0).getDate();dd.length=0;for(let d=1;d<=n;d++)dd.add(new Option(d+'일',d));dd.value=Math.min(keep,n)}
+fillDays();
+yy.onchange=mm.onchange=fillDays;
+
+function setCal(l){lunar=l;$('sol').setAttribute('aria-pressed',!l);$('lun').setAttribute('aria-pressed',l);$('leapRow').hidden=!l;fillDays()}
+$('sol').onclick=()=>setCal(false);$('lun').onclick=()=>setCal(true);
+
+function jdn(y,m,d){const a=Math.floor((14-m)/12),Y=y+4800-a,M=m+12*a-3;return d+Math.floor((153*M+2)/5)+365*Y+Math.floor(Y/4)-Math.floor(Y/100)+Math.floor(Y/400)-32045}
+function iljuIdx(y,m,d){return((jdn(y,m,d)+49)%60+60)%60}
+
+let fmt=null;
+try{fmt=new Intl.DateTimeFormat('en-u-ca-chinese',{timeZone:'UTC',year:'numeric',month:'numeric',day:'numeric'})}catch(e){}
+function lunarOf(t){const p={};for(const x of fmt.formatToParts(new Date(t)))p[x.type]=x.value;return{y:+(p.relatedYear||p.year),m:parseInt(p.month),leap:/bis|閏|leap/i.test(p.month),d:+p.day}}
+function lunarToSolar(ly,lm,ld,leap){
+  if(!fmt)return null;
+  for(let t=Date.UTC(ly,0,10);t<Date.UTC(ly+1,2,1);t+=864e5){
+    const l=lunarOf(t);
+    if(l.y===ly&&l.m===lm&&l.d===ld&&l.leap===leap){const d=new Date(t);return[d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()]}
+  }
+  return null;
+}
+const SRC=(new URLSearchParams(location.search).get('src')||'').replace(/[^\w-]/g,'').slice(0,30);
+const evQ=[];
+function track(ev){evQ.push('ev/ilgan/'+ev+(SRC?'?src='+SRC:''));flushEv()}
+function flushEv(){if(!(window.goatcounter&&window.goatcounter.count))return;while(evQ.length){const p=evQ.shift();try{window.goatcounter.count({path:p,title:p,event:true})}catch(e){}}}
+addEventListener('load',()=>{setTimeout(flushEv,800);setTimeout(flushEv,3000)});
+track('land');
+const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+
+$('f').addEventListener('submit',e=>{
+  e.preventDefault();$('err').textContent='';
+  let y=+yy.value,m=+mm.value,d=+dd.value;
+  if(lunar){
+    const s=lunarToSolar(y,m,d,$('leap').checked);
+    if(!s){$('err').textContent=$('leap').checked?'그해엔 그 윤달이 없어요. 윤달 체크를 풀어볼래요?':'음력에 없는 날짜예요 (그 달은 29일까지일 수 있어요).';return}
+    [y,m,d]=s;
+  }
+  const late=$('tm').value==='1';
+  let i=iljuIdx(y,m,d);
+  if(late)i=(i+1)%60;
+  show(i,late,i===0?59:i-1,[y,m,d]);track('form_done');
+});
+
+function show(i,late,prev,sol){
+  const g=G[i%10],j=J[i%12],ilju=g+j,gd=GAN[g],jd=JI[j];
+  const ko=gd.ko[0]+jd.ko;
+  const lateNote=late?`<p class="alt">밤 11시 반 이후 출생이라 다음 날 일주로 봤어요. 만세력에 따라 자정 기준으로 보는 곳도 있는데, 그럼 <b>${G[prev%10]}${J[prev%12]}일주</b>예요.</p>`:'';
+  const solNote=lunar?`<p class="alt">양력으로는 ${sol[0]}년 ${sol[1]}월 ${sol[2]}일이에요.</p>`:'';
+  $('res').innerHTML=`<div class="res">
+    <div class="top"><img src="${gd.img}" alt="">
+      <div><small>너는</small><strong>${gd.ko} 일간</strong><span class="badge">${ilju} · ${ko}일주</span></div></div>
+    <p class="hook">“${gd.hook}”</p>
+    <h3>${gd.ko}(${g}) = ${gd.thing}</h3>
+    <ul>${gd.traits.map(t=>`<li>${t}</li>`).join('')}<li><b>연애</b> ${gd.love}</li></ul>
+    <h3>${ilju} 한 줄 평</h3>
+    <ul><li>${ILJU[ilju]}</li><li><b>일지 ${j}(${jd.ani})</b> ${jd.line}</li></ul>
+    <ul style="margin-top:6px">${jd.tags.map(t=>`<li><b>${t}</b> ${TAG[t]}</li>`).join('')}</ul>
+    <h3>2027 정미년 체감</h3>
+    <div class="y27"><span class="st">${stars(gd.y27)}</span>
+      <p>${gd.y27t}</p><p>일지 ${j}: ${jd.y27}</p><p><b>개운템</b> ${gd.item}</p></div>
+    ${lateNote}${solNote}
+    <div class="share"><p class="hand">꾹 눌러서 저장하고 스토리에 올려줘 ♡</p><img id="card" alt="${gd.ko} 일간 결과 카드"></div>
+    <div class="btns">
+      <a class="btn dark" id="toApp" href="../?go=love&src=ilgan${SRC?'_'+SRC:''}">내 연애운 편지까지 받아보기 💌</a>
+      <a class="btn" id="toIg" href="https://www.instagram.com/jujusletter/" target="_blank" rel="noopener">@jujusletter 팔로우하고 내 장 찾기</a>
+      <button class="btn" type="button" id="again">친구 일간도 찾아보기</button>
+    </div>
+  </div>`;
+  $('toApp').onclick=()=>track('cta');$('toIg').onclick=()=>track('ig');
+  $('again').onclick=()=>{$('f').scrollIntoView({behavior:'smooth'});};
+  $('res').scrollIntoView({behavior:'smooth',block:'start'});
+  drawCard(g,j,ilju,ko);
+}
+
+const imgCache={};
+function load(src){return imgCache[src]||(imgCache[src]=new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=src}))}
+function rr(c,x,y,w,h,r){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)}
+
+async function drawCard(g,j,ilju,ko){
+  const gd=GAN[g],jd=JI[j];
+  try{await Promise.all(['800 60px "Pretendard Variable"','400 40px Hand','40px "Pinyon Script"'].map(f=>document.fonts.load(f,'가나다Ju')))}catch(e){}
+  const [bg,em,pf]=await Promise.all([load('img/dot.jpg'),load(gd.img),load('img/profile.png')]).catch(()=>[]);
+  const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const c=cv.getContext('2d');
+  const P='"Pretendard Variable",Pretendard,sans-serif';
+  if(bg){const s=Math.max(1080/bg.width,1920/bg.height);c.drawImage(bg,(1080-bg.width*s)/2,(1920-bg.height*s)/2,bg.width*s,bg.height*s)}else{c.fillStyle='#FAF4EA';c.fillRect(0,0,1080,1920)}
+  // 카드
+  c.fillStyle='#FFD6E8';rr(c,90,250,900,1420,56);c.fill();c.lineWidth=5;c.strokeStyle='#33220E';c.stroke();
+  c.save();rr(c,90,250,900,1420,56);c.clip();c.fillStyle='rgba(255,255,255,.55)';for(let y=270;y<1670;y+=56)for(let x=110+((y/56)%2?28:0);x<990;x+=56){c.beginPath();c.arc(x,y,6,0,7);c.fill()}c.restore();
+  // 헤더
+  if(pf){c.save();c.beginPath();c.arc(540,250,78,0,7);c.fillStyle='#fff';c.fill();c.clip();c.drawImage(pf,462,172,156,156);c.restore();c.lineWidth=5;c.beginPath();c.arc(540,250,78,0,7);c.stroke()}
+  c.fillStyle='#33220E';c.textAlign='center';
+  c.font='74px "Pinyon Script",cursive';c.fillText("Juju's Letter",540,415);
+  c.font='46px Hand,'+P;c.fillText('내 일간은',540,505);
+  // 이모지
+  c.fillStyle='#fff';c.beginPath();c.arc(540,680,150,0,7);c.fill();c.lineWidth=5;c.stroke();
+  if(em){c.imageSmoothingQuality='high';c.drawImage(em,430,570,220,220)}
+  c.fillStyle='#33220E';c.font='800 132px '+P;c.fillText(gd.ko+' 일간',540,985);
+  // 일주 배지
+  c.font='700 46px '+P;const bt=ilju+' · '+ko+'일주',bw=c.measureText(bt).width+80;
+  c.fillStyle='#fff';rr(c,540-bw/2,1030,bw,80,40);c.fill();c.stroke();c.fillStyle='#33220E';c.fillText(bt,540,1086);
+  // 훅
+  c.fillStyle='#fff';rr(c,150,1160,780,250,32);c.fill();c.setLineDash([14,10]);c.stroke();c.setLineDash([]);
+  c.fillStyle='#33220E';c.font='800 52px '+P;
+  const h=gd.hook;c.textBaseline='middle';
+  const tmp=document.createElement('canvas').getContext('2d');tmp.font=c.font;
+  const words=h.split(' ');let lines=[],line='';for(const w of words){const t=line?line+' '+w:w;if(tmp.measureText(t).width>700&&line){lines.push(line);line=w}else line=t}lines.push(line);
+  lines.forEach((l,k)=>c.fillText(l,540,1285+(k-(lines.length-1)/2)*70));
+  c.textBaseline='alphabetic';
+  // 태그 + 2027
+  c.font='700 40px '+P;const tg=jd.tags.map(t=>'#'+t).join('  ')+'  #'+jd.ani+'일지';c.fillText(tg,540,1490);
+  c.font='800 46px '+P;c.fillStyle='#c2476a';c.fillText('2027 정미년 '+stars(gd.y27),540,1580);
+  // 하단
+  c.fillStyle='rgba(250,244,234,.94)';rr(c,170,1730,740,150,75);c.fill();c.fillStyle='#33220E';c.font='700 44px '+P;c.fillText('@jujusletter 에서 내 일간 찾기',540,1795);
+  c.font='36px Hand,'+P;c.fillText('너도 찾아봐 ♡',540,1852);
+  try{$('card').src=cv.toDataURL('image/jpeg',.9)}catch(e){}
+}
+
+// 일간 목록
+$('gl').innerHTML=G.split('').map(g=>`<div><img src="${GAN[g].img}" alt="">${GAN[g].ko}</div>`).join('');
+}
+</script>
+
+</body>
+</html>
