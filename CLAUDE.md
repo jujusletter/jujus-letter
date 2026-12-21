@@ -29,10 +29,10 @@ cd .. && git add -A && git commit -m "..." && git push
 - 랜딩: `?go=love|year|luck|squad|muse|reunion|month&src=<유입처>`. 화면 하나에 버튼 하나.
 - 상단 메뉴: 홈 / 연애 / 재회 / 내 사주. `love` 라우트는 ask/love를 묶고 해시는 `#love`.
 - 홈: 일주 페르소나 카드 → 문 3개(연애운 편지, 재회운, 남은 11·12월) → 나머지 기능은 `<details class="more">`에 접혀 있음.
-- 홈 맨 위 '오늘의 편지 뽑기'(`dailyDraw`): 하루 1장 무료, AI 없이 일진 십성으로 계산(`DRAW_T`), 7칸 도장판(`state.draws`), 1080×1920 공유 카드(`drawCardImage`). 랜딩 `?go=today`.
+- 홈 페르소나 카드 바로 아래 '오늘의 편지 뽑기'(`dailyDraw`): 하루 1장 무료, AI 없이 일진 십성으로 계산(`DRAW_T`), 7칸 도장판(`state.draws`), 1080×1920 공유 카드(`drawCardImage`). 랜딩 `?go=today`.
 - 홈 '편지 메뉴'(`menuGrid`): 사주아이식 단품 메뉴판, 지금은 FREE 표시. 유료 붙이면 여기 가격.
 - 무료 편지권 칩(`freeChip`): 편지 서버가 켜져 있을 때만 보임. `GET /letter`의 `free`(하루 한도)로 표시.
-- `ilgan/`: 앱 UI판 일간 찾기. 결과 아래 '매일 편지'(`/?go=today&src=ilgan`)로 연결. 이벤트 `ev/ilgan/*`.
+- `ilgan/`: 결과 버튼에 '매일 편지'(`../?go=today&src=ilgan`) 추가, 이벤트 `ev/ilgan/daily`.
 - 떠 있는 버튼 `#askFab` "💌 주주에게 묻기" → talk.
 - 편지 프롬프트: 결론 문장형 소제목, 행동은 **굵게**(분홍 형광펜).
 - 궁합 프롬프트: 배우자별 → 용신 → 합 → 오행 순. 충은 '조율 포인트'. 결론 먼저. 날짜 단위 예언 금지.

@@ -452,11 +452,11 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .dr-streak{margin:0;font-size:11.5px;color:#8a7a7c;line-height:1.6}.dr-streak b{color:#B4466F}
 .free-chip{margin:10px 0 0;padding:8px 10px;border-radius:99px;background:#FFF6E3;font-size:12px;color:#3d2f2c}.free-chip svg{width:11px;height:11px;fill:#B4466F;stroke:#B4466F;vertical-align:-1px}.free-chip small{color:#8a7a7c}
 .menu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px}
-.mi{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:13px 12px 11px;border:1.5px solid var(--cocoa);border-radius:6px;background:#fff;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.mi{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:13px 12px 11px;border:1.5px solid var(--cocoa);border-radius:6px;background:#fff;box-shadow:2px 2px 0 var(--cocoa);text-align:left;font:inherit;color:inherit;cursor:pointer}
 .mi b{font-size:14.5px;letter-spacing:-0.04em;color:#3d2f2c}.mi span{font-size:11.5px;opacity:.8;letter-spacing:-0.03em}
 .mi i{font-style:normal;margin-top:6px;font-size:11px;font-weight:800;color:#B4466F;background:#FFD6E8;border-radius:99px;padding:2px 8px}
 .mi-b{position:absolute;top:-8px;right:8px;background:#B4466F;color:#fff !important;opacity:1 !important;font-size:9.5px !important;font-weight:800;padding:2px 7px;border-radius:99px;letter-spacing:.04em}
-.mi:active{transform:translate(1px,1px)}
+.mi:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--cocoa)}
 .sheet{position:fixed;inset:0;z-index:80;background:rgba(40,25,30,.55);display:flex;align-items:flex-end;justify-content:center}
 .sheet-in{width:100%;max-width:480px;max-height:92vh;overflow:auto;background:var(--paper);border-radius:16px 16px 0 0;padding:16px 16px 22px;text-align:center}
 .sheet-in img{width:72%;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
@@ -1043,7 +1043,7 @@ function vHome(){
   var heartPanel='<div class="panel p" style="display:flex;gap:12px;align-items:center"><div style="flex:1"><div class="big">My Saju</div><div class="cap" style="margin-top:8px">'+c.pillars[1].ko+' day · '+c.dayEl+' element<br>'+(du?'daeun '+du.ko+' '+du.startYear+'-'+du.endYear:'')+'<br>born '+p.y+'.'+pad(p.m)+'.'+pad(p.d)+'</div></div>'+pixIcon('heart',7,'#6b6b6b')+'</div>';
   var tags=[c.pillars[1].ko+'일주', c.animal+'띠', ce?'천을귀인':c.dayEl+' 일간', du?du.ko+' 대운':'', E.seun(c,y,y)[0].ko+'년'].filter(Boolean);
   var doors=doorsHTML('go');
-  return header()+dailyDraw(p)+personaCard(p)+doors+menuGrid()+'<details class="more"><summary>다른 기능 더 보기 <small>만세력 · 개운 · 궁합 · 추구미 · 편지함</small></summary>'+idCard(p)+pearls()+
+  return header()+personaCard(p)+dailyDraw(p)+doors+menuGrid()+'<details class="more"><summary>다른 기능 더 보기 <small>만세력 · 개운 · 궁합 · 추구미 · 편지함</small></summary>'+idCard(p)+pearls()+
     win('fortune.exe', bubble)+squadBanner()+luckyKit(p)+lace()+
     '<div class="folders">'+folders.map(function(f,i){return '<button class="folder" data-go="'+f[0]+'">'+SVG.folder(i)+'<span class="f-stk">'+stk(f[3],48)+'</span><span class="lace-tab" aria-hidden="true"></span><span class="lbl"><b>'+f[1]+'</b><small>'+f[2]+'</small></span></button>';}).join('')+'</div>'+
     (function(){ var un=allLetters().filter(function(l){return !isOpened(l.key);}); return un.length?envRow(un[0].key, '안 읽은 편지 '+un.length+'통 · '+un[0].title):''; })()+roster()+'<p style="margin:0 0 6px"><button class="btn" data-act="quickgo">＋ 생년월일로 새 사주 보기</button></p><div class="grid2"><button class="btn ghost" data-act="openLetter" data-ch="s_new'+(new Date().getFullYear()+1)+'">'+(new Date().getFullYear()+1)+' 신년운세</button><button class="btn ghost" data-go="match">♡ 궁합 순위</button></div><div class="grid2" style="margin-top:6px"><button class="btn ghost" data-go="reunion">재회운</button><button class="btn ghost" data-go="ask">요즘 질문</button></div>'+
