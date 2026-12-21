@@ -14,10 +14,14 @@ rep("/* ============ AI ============ */", r"""/* ============ AI (web) =========
 var KEY_STORE='saju-diary-apikey', lastPrompt='', lastOpts=null;
 // 편지 서버 주소 (buildweb.py 맨 위에서 설정).
 var LETTER_API='""" + LETTER_API + r"""';
-var serverOK;
+var serverOK, freeLimit=3;
+// 하루 무료 편지권 (서버 IP 한도와 같은 수, 브라우저에서 대략 세기)
+function freeLeft(){ var u=state.freeUse||{}; var n=u.d===todayKey()?u.n:0; return {left:Math.max(0,freeLimit-n), limit:freeLimit}; }
+function useFree(all){ var u=state.freeUse||{}; if(u.d!==todayKey()) u={d:todayKey(),n:0}; u.n=all?freeLimit:u.n+1; state.freeUse=u; save(); }
+if(LETTER_API) setTimeout(function(){ serverReady().then(function(ok){ if(ok && route==='home') render(); }); }, 0);
 async function serverReady(){
   if(serverOK!==undefined) return serverOK;
-  try{ var r=await fetch(LETTER_API,{cache:'no-store'}); serverOK = r.ok && !!(await r.json()).ok; }catch(e){ serverOK=false; }
+  try{ var r=await fetch(LETTER_API,{cache:'no-store'}); var jj=await r.json(); serverOK = r.ok && !!jj.ok; if('free' in jj) freeLimit=+jj.free||0; }catch(e){ serverOK=false; }
   return serverOK;
 }
 async function serverSample(prompt, opts){
@@ -27,7 +31,8 @@ async function serverSample(prompt, opts){
   var r;
   try{ r = await fetch(LETTER_API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}); }
   catch(e){ throw {code:'network'}; }
-  if(!r.ok){ var j={}; try{ j=await r.json(); }catch(e){} throw {code: j.error==='quota'?'quota':r.status===429?'rate_limited':'http', limit:j.limit}; }
+  if(!r.ok){ var j={}; try{ j=await r.json(); }catch(e){} if(j.error==='quota') useFree(true); throw {code: j.error==='quota'?'quota':r.status===429?'rate_limited':'http', limit:j.limit}; }
+  useFree();
   return readSSE(r, opts);
 }
 function getKey(){ try{ return localStorage.getItem(KEY_STORE)||''; }catch(e){ return ''; } }

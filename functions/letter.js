@@ -66,7 +66,7 @@ export const onRequestOptions = ({ request }) => {
 };
 
 export const onRequestGet = ({ env }) =>
-  new Response(JSON.stringify({ ok: !!env.ANTHROPIC_API_KEY }), {
+  new Response(JSON.stringify({ ok: !!env.ANTHROPIC_API_KEY, free: env.LIMITS ? parseInt(env.FREE_PER_DAY || "3", 10) : 0 }), {
     headers: { "content-type": "application/json", "cache-control": "no-store" },
   });
 
