@@ -16,7 +16,7 @@
 - `src/buildweb.py` : 세 파일을 합쳐 `src/web/index.html` 생성. 맨 위 `LETTER_API='/letter'`(서버 없으면 앱이 복사·붙여넣기 방식으로 자동 전환).
 - `functions/letter.js` : 편지 서버(Cloudflare Pages Functions, `/letter`). API 키는 Cloudflare 비밀 변수에만.
 - `package.json` : `npm run build`가 배포 파일을 `dist/`로 모음(Cloudflare 빌드 명령).
-- `ilgan/` : 무료 일간 찾기 페이지(`/ilgan/`). 결과에서 `?go=love&src=ilgan`로 앱 연결. 이벤트 `ev/ilgan/land|form_done|cta|ig`.
+- `ilgan/` : 무료 일간 찾기 페이지(`/ilgan/`), 앱과 같은 화면 디자인. 원본 빌드는 프로젝트 파일 `jujus_ilgan_finder/app_ui/`.
 
 ## 수정 → 배포
 ```
@@ -32,7 +32,7 @@ cd .. && git add -A && git commit -m "..." && git push
 - 홈 페르소나 카드 바로 아래 '오늘의 편지 뽑기'(`dailyDraw`): 하루 1장 무료, AI 없이 일진 십성으로 계산(`DRAW_T`), 7칸 도장판(`state.draws`), 1080×1920 공유 카드(`drawCardImage`). 랜딩 `?go=today`.
 - 홈 '편지 메뉴'(`menuGrid`): 사주아이식 단품 메뉴판, 지금은 FREE 표시. 유료 붙이면 여기 가격.
 - 무료 편지권 칩(`freeChip`): 편지 서버가 켜져 있을 때만 보임. `GET /letter`의 `free`(하루 한도)로 표시.
-- `ilgan/`: 결과 버튼에 '매일 편지'(`../?go=today&src=ilgan`) 추가, 이벤트 `ev/ilgan/daily`.
+- `ilgan/`: 앱 UI판 일간 찾기(영은 확정 디자인). 결과 아래 '매일 편지'(`/?go=today&src=ilgan`)로 연결. 이벤트 `ev/ilgan/land|form_done|to_today|to_app`.
 - 떠 있는 버튼 `#askFab` "💌 주주에게 묻기" → talk.
 - 편지 프롬프트: 결론 문장형 소제목, 행동은 **굵게**(분홍 형광펜).
 - 궁합 프롬프트: 배우자별 → 용신 → 합 → 오행 순. 충은 '조율 포인트'. 결론 먼저. 날짜 단위 예언 금지.
