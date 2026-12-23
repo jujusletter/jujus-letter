@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>개인정보 안내 · 주주스 레터</title><meta name="robots" content="noindex">
+<script src="track.js"></script>
+<style>
+body{margin:0;background:#FBF1F4;color:#33220E;font:15px/1.7 "Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:-.02em;word-break:keep-all}
+main{max-width:640px;margin:0 auto;padding:32px 20px 64px}h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:32px 0 8px}p,ul{margin:0 0 10px}ul{padding-left:20px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fff}th,td{border:1px solid #E9B5BF;padding:8px 10px;text-align:left;vertical-align:top}th{width:30%;font-weight:600}
+button{font:inherit;padding:10px 16px;border:1.5px solid #33220E;border-radius:999px;background:#FFD6E8;color:inherit;cursor:pointer}a{color:inherit}.s{font-size:13px;opacity:.75}
+</style></head><body><main>
+<h1>개인정보 안내</h1><p class="s">주주스 레터 · 2026년 12월 23일부터</p>
+<h2>생일과 이름은 내 브라우저에 저장돼요</h2>
+<p>입력한 이름, 생년월일시, 성별, 받은 편지, 질문은 쓰고 있는 브라우저에 저장돼요. 주주스 레터는 이 내용을 모아두는 서버를 따로 두지 않아요. 브라우저의 사이트 데이터를 지우면 함께 지워져요.</p>
+<h2>AI 편지를 받을 때</h2>
+<p>편지를 받으려고 버튼을 누르면 편지를 쓰는 데 필요한 내용이 미국 Anthropic의 AI로 전송돼요. 매일 편지와 일간 찾기는 AI를 쓰지 않아서 전송되지 않아요.</p>
+<table><tr><th>보내는 내용</th><td>이름 칸에 적은 말, 성별, 생년월일시, 만세력, 적은 질문. 궁합과 무리 편지는 같이 넣은 사람의 내용도 포함돼요.</td></tr>
+<tr><th>받는 곳</th><td>Anthropic PBC (미국), <a href="https://www.anthropic.com/legal/privacy" rel="noopener">개인정보 처리방침</a></td></tr>
+<tr><th>언제, 어떻게</th><td>편지 버튼을 누를 때 암호화된 인터넷 연결로</td></tr>
+<tr><th>왜</th><td>사주 편지 쓰기</td></tr>
+<tr><th>원하지 않으면</th><td>편지 버튼을 누르지 않으면 돼요. 매일 편지와 만세력은 그대로 볼 수 있어요. 이름 칸에는 별명을 적어도 돼요.</td></tr></table>
+<p style="margin-top:10px">하루 무료 횟수를 세려고 접속 주소(IP)를 Cloudflare에 최대 36시간 저장해요.</p>
+<h2>방문 측정</h2>
+<p>어떤 게시물을 보고 왔는지, 어떤 기능이 쓰이는지 알려고 방문 기록을 봐요. <b>이름, 생일, 질문, 편지 내용은 보내지 않아요.</b></p>
+<table><tr><th>보내는 내용</th><td>브라우저마다 만든 무작위 번호, 들어온 링크 이름, 처음 온 날부터 지난 날 수, 누른 기능(일간 찾기, 매일 편지, 공유 등)과 시각, 일간 한 글자(갑·을·병…)</td></tr>
+<tr><th>받는 곳</th><td>Mixpanel, Inc. (미국), <a href="https://mixpanel.com/legal/privacy-policy/" rel="noopener">개인정보 처리방침</a><br>GoatCounter (방문 수 세기), <a href="https://www.goatcounter.com/help/privacy" rel="noopener">개인정보 안내</a></td></tr>
+<tr><th>언제, 어떻게</th><td>페이지를 열거나 기능을 누를 때 암호화된 인터넷 연결로</td></tr>
+<tr><th>보관</th><td>Mixpanel 무료 요금제 기준 최대 2년</td></tr>
+<tr><th>원하지 않으면</th><td>아래 버튼을 누르면 이 브라우저에서는 측정하지 않아요. 앱은 똑같이 쓸 수 있어요.</td></tr></table>
+<p style="margin-top:14px"><button id="off" type="button">이 브라우저에서 측정 끄기</button></p>
+<h2>문의</h2>
+<p>운영: 주주스 레터 · 인스타그램 <a href="https://www.instagram.com/jujusletter/" rel="noopener">@jujusletter</a> DM</p>
+<p>바뀌는 내용이 있으면 이 페이지에 날짜와 함께 적어둘게요.</p>
+<p style="margin-top:28px"><a href="./">주주스 레터로 돌아가기</a></p>
+</main><script>
+(function(){ var b=document.getElementById('off'); if(!window.JL){ b.hidden=true; return; }
+function t(){ b.textContent=JL.isOff()?'측정 꺼짐 · 다시 켜기':'이 브라우저에서 측정 끄기'; } t();
+b.addEventListener('click',function(){ JL.setOff(!JL.isOff()); t(); }); })();
+</script></body></html>

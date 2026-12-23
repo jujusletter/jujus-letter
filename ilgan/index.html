@@ -403,6 +403,7 @@ button.ch{cursor:pointer}
 .paper .manse th,.paper .manse td{border:none;background:none;text-align:center;padding:2px 0}
 .paper .manse th{font-weight:500;color:#8b7f7c}
 </style>
+<script src="../track.js"></script>
 <script data-goatcounter="https://jujusletter.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -555,11 +556,13 @@ window.ILJU = {
 (function(){
 'use strict';
 var APP_URL='/?src=ilgan';
-var SRC=(new URLSearchParams(location.search).get('src')||'').toLowerCase(), evQ=[];
+var SRC=((window.JL&&JL.tag)||new URLSearchParams(location.search).get('src')||'').toLowerCase(), evQ=[];
+function jl(name, props){ if(window.JL) JL.track(name, props); }
+var made=0;
 function track(ev){ evQ.push('ev/ilgan/'+ev+(SRC?'?src='+SRC:'')); flushEv(); }
 function flushEv(){ if(!(window.goatcounter&&window.goatcounter.count)) return; while(evQ.length){ var p=evQ.shift(); try{ window.goatcounter.count({path:p,title:p,event:true}); }catch(e){} } }
 window.addEventListener('load',function(){ setTimeout(flushEv,800); setTimeout(flushEv,3000); });
-track('land');
+track('land'); if(window.JL) JL.start('ilgan','none');
 var $app=document.getElementById('app');
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
 function pad(n){ return (n<10?'0':'')+n; }
@@ -647,7 +650,7 @@ function findForm(){
    '<div><label class="l" for="f_birth">생년월일 8자리</label><input class="inp" id="f_birth" inputmode="numeric" placeholder="20010220" maxlength="10" autocomplete="off" value="'+esc(fd.birth||'')+'"></div>'+
    '<label class="toggle"><span>밤 11시 30분 ~ 자정 사이에 태어났어요</span><input type="checkbox" id="f_late"'+(fd.late?' checked':'')+'></label>'+
    '<button class="btn" type="submit">내 일간 찾기 ♡</button>'+
-   '<p class="tiny muted" style="margin:0">태어난 시간은 몰라도 돼요. 일간은 날짜만으로 나와요.</p></form>');
+   '<p class="tiny muted" style="margin:0">태어난 시간은 몰라도 돼요. 일간은 날짜만으로 나와요. <a href="../privacy.html" style="color:inherit">개인정보 안내</a></p></form>');
 }
 function solve(){
   var b=(fd.birth||'').replace(/\D/g,'');
@@ -712,11 +715,11 @@ function render(){
   else body=hello()+welcomeCard()+pearls()+findForm()+(res?result(res):howTo());
   $app.innerHTML=body;
   document.getElementById('nav').innerHTML=[['find','home','Find'],['list','chart','Ilgan']].map(function(n){ return '<a href="#'+n[0]+'" data-tab="'+n[0]+'"'+(tab===n[0]?' aria-current="page"':'')+'>'+SVG.nav[n[1]]+n[2]+'</a>'; }).join('')+
-    '<a href="'+APP_URL+'" target="_blank" rel="noopener">'+SVG.nav.letters+'App</a>';
+    '<a href="'+APP_URL+'" data-ev="to_app" target="_blank" rel="noopener">'+SVG.nav.letters+'App</a>';
   if(res&&tab==='find') drawCard(res);
 }
 document.addEventListener('click',function(e){
-  var ev=e.target.closest('[data-ev]'); if(ev) track(ev.dataset.ev);
+  var ev=e.target.closest('[data-ev]'); if(ev){ track(ev.dataset.ev); jl('app_opened_from_ilgan',{to:ev.dataset.ev==='to_today'?'today':'home'}); }
   var t=e.target.closest('[data-cal],[data-act],[data-tab]'); if(!t) return;
   if(t.dataset.tab){ e.preventDefault(); tab=t.dataset.tab; render(); window.scrollTo(0,0); return; }
   if(t.dataset.cal){ keep(); fd.cal=t.dataset.cal; render(); return; }
@@ -725,7 +728,7 @@ document.addEventListener('click',function(e){
   if(a==='peek'){ var x=GAN[t.dataset.g]; document.getElementById('peek').innerHTML='<b>'+x.ko+' · '+x.thing+'</b><br>'+esc(x.hook); }
 });
 function keep(){ var i=document.getElementById('f_birth'), l=document.getElementById('f_late'); if(i) fd.birth=i.value; if(l) fd.late=l.checked; }
-document.addEventListener('submit',function(e){ if(e.target.id!=='fform') return; e.preventDefault(); keep(); var r=solve(); if(!r) return; res=r; track('form_done'); render(); var el=document.getElementById('res'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); });
+document.addEventListener('submit',function(e){ if(e.target.id!=='fform') return; e.preventDefault(); keep(); var r=solve(); if(!r) return; res=r; track('form_done'); jl('saju_created',{place:'ilgan',ilgan:GAN[G[r.i%10]].ko.charAt(0),is_first:!made++}); render(); var el=document.getElementById('res'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); });
 
 /* 공유 카드 1080×1920 (앱 팔레트) */
 function drawCard(r){

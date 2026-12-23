@@ -473,6 +473,7 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .land-btn{margin-top:12px;font-size:17px;padding:16px 28px;width:min(320px,90%)}
 .land-note{margin:0}
 </style>
+<script src="track.js"></script>
 <script data-goatcounter="https://jujusletter.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -1225,7 +1226,7 @@ function quickForm(title){
    '<input class="inp" id="q_birth" inputmode="numeric" placeholder="19980124" maxlength="10" autocomplete="off"></div>'+
    '<div><label class="l" for="q_time">태어난 시간 <span class="muted">(시계에서 고르거나, 대충 알면 시진으로)</span></label><div class="grid2"><input class="inp" id="q_time" type="time" aria-label="태어난 시각"><button type="button" class="btn ghost" data-act="qnotime" style="padding:8px">시간 몰라요</button></div>'+sijinSel('q_sijin')+'</div>'+
    '<button class="btn" type="submit">사주 보기 ♡</button>'+
-   '<p class="tiny muted" style="margin:0">입력한 사람은 Friends 수첩에 자동 저장돼요. 한국 지방시 보정(−30분)이 기본으로 들어가요.</p></form>');
+   '<p class="tiny muted" style="margin:0">입력한 사람은 Friends 수첩에 자동 저장돼요. 한국 지방시 보정(−30분)이 기본으로 들어가요. <a href="privacy.html" style="color:inherit">개인정보 안내</a></p></form>');
 }
 function roster(){
   if(state.profiles.length<2) return '';
@@ -1242,7 +1243,7 @@ function submitQuick(){
   if(t){ if(t.length<=2){ h=+t; } else { t=t.padStart(4,'0'); h=+t.slice(0,2); mi=+t.slice(2,4); } if(!(h>=0&&h<=23&&mi>=0&&mi<=59)){ toast('시간은 0000~2359 사이로 적어주세요'); return; } }
   var p={id:uid(), name:name||('사주 '+(state.profiles.length+1)), relation:state.profiles.length?'친구':'본인', gender:qd.gender, calendar:qd.cal==='solar'?'solar':'lunar', leap:qd.cal==='leap', y:y,m:m,d:d,h:h,mi:mi, opts:{localCorrection:true,yajasi:false}};
   try{ E.compute(p); }catch(err){ toast('계산할 수 없는 날짜예요. 음력/윤달을 확인해주세요'); return; }
-  state.profiles.push(p); state.currentId=p.id; save(); toast(p.name+' 사주를 펼쳤어요'); track('form_done'); if(landTo){ var T=landTo; landTo=null; go(T.to, T.sub); } else go('chart');
+  state.profiles.push(p); state.currentId=p.id; save(); toast(p.name+' 사주를 펼쳤어요'); track('form_done'); madeSaju(p, state.profiles.length===1); if(landTo){ var T=landTo; landTo=null; go(T.to, T.sub); } else go('chart');
 }
 function vWelcome(){
   return '<header class="wel"><div class="wel-tag">JUJU\'S LETTER · 사주 편지</div><h1>생일만 넣으면<br><em>연애운 · 재회운</em> 편지가<br>바로 와요</h1></header>'+
@@ -1252,7 +1253,7 @@ function vWelcome(){
 /* ============ 렌더 ============ */
 var route = 'home', sub = null;
 /* ============ 랜딩(한 화면 한 버튼) + 측정 ============ */
-var QS=new URLSearchParams(location.search), GO=(QS.get('go')||'').toLowerCase(), SRC=(QS.get('src')||'').toLowerCase();
+var QS=new URLSearchParams(location.search), GO=(QS.get('go')||'').toLowerCase(), SRC=((window.JL&&JL.tag)||QS.get('src')||'').toLowerCase();
 var LANDS={
  love:{to:'ask',sub:'love',tag:'LOVE LETTER',h:'내 사주로 보는<br>연애운 편지',p:'끌리는 사람 · 반복되는 패턴 · 연애 타이밍',btn:'내 연애운 편지 받기 ♡'},
  year:{to:'ask',sub:'year',tag:'LETTER No.27',h:'2027 신년운세<br>미리 받아보기',p:'정미년, 나한테 어떤 해일까',btn:'신년 편지 받기 ♡'},
@@ -1269,6 +1270,23 @@ function track(ev){
   try{ var L=JSON.parse(localStorage.getItem('jl-ev')||'{}'); L[path]=(L[path]||0)+1; localStorage.setItem('jl-ev',JSON.stringify(L)); }catch(e){}
   evQ.push(path); flushEv();
 }
+/* Mixpanel(track.js). 보낼 수 있는 이벤트와 값은 track.js 목록에 있는 것뿐 */
+function jl(name, props){ if(window.JL) JL.track(name, props); }
+function ilganOf(p){ return chartOf(p).pillars[1].ganKo; }
+function madeSaju(p, first){ jl('saju_created',{place:'app',landing:LANDS[GO]?GO:'none',ilgan:ilganOf(p),is_first:first}); }
+function letterKind(outId){ return ({letterOut:'life',reunionOut:'reunion',matchOut:'match',squadOut:'squad',luckOut:'luck',museOut:'muse',weeklyOut:'weekly',todayOut:'today',aiLive:'chat'})[outId]||(/_out$/.test(outId)?'ask':'other'); }
+/* 편지 끝(Love, Juju)까지 내려오면 다 읽은 것. 여는 순간 스쳐 지나간 건 빼려고 5초를 둔다 */
+var readAt={}, readDone={};
+function checkRead(){
+  if(route!=='read'||!sub||!isOpened(sub)||readDone[sub]) return;
+  var art=document.querySelector('article.paper'); if(!art) return;
+  if(!readAt[sub]) readAt[sub]=Date.now();
+  if(Date.now()-readAt[sub]<5000||art.getBoundingClientRect().bottom>window.innerHeight+60) return;
+  readDone[sub]=1; var k=sub.split('|'), id=k[2]||'';
+  jl('letter_finished',{letter:k[0]!=='r'?(LETTER_KEYS[k[0]]||'other'):id==='luck'?'luck':CHAPTERS.concat(SPECIALS()).some(function(x){return x.id===id;})?'life':'ask',ilgan:ilganOf(cur())});
+}
+var LETTER_KEYS={match:'match',squad:'squad',reunion:'reunion',weekly:'weekly',muse:'muse'};
+setInterval(checkRead,1000);
 function flushEv(){
   if(!(window.goatcounter&&window.goatcounter.count)) return;
   while(evQ.length){ var p=evQ.shift(); try{ window.goatcounter.count({path:p,title:p,event:true}); }catch(e){} }
@@ -1295,7 +1313,7 @@ document.addEventListener('click',function(e){
 },true);
 document.addEventListener('click',function(e){
   var b=e.target.closest('[data-land]'); if(!b) return; e.preventDefault();
-  var L=LANDS[GO]; track('cta'); landMode=false; landTo=L;
+  var L=LANDS[GO]; track('cta'); jl('start_clicked',{landing:GO}); landMode=false; landTo=L;
   if(state.profiles.length){ landTo=null; track('target'); go(L.to, L.sub); }
   else { render(); var f=document.getElementById('q_birth'); if(f) f.focus(); }
 }, true);
@@ -2235,9 +2253,9 @@ document.addEventListener('click', function(e){
   if(a==='switch') go('people');
   else if(a==='photo') document.getElementById('photoInput').click();
   else if(a==='today') runToday(!!t.dataset.force);
-  else if(a==='draw'){ var dd=drawDays(); if(dd.indexOf(todayKey())<0){ dd.push(todayKey()); state.draws=dd.slice(-60); save(); } track('draw'); var env=t; env.classList.add('tearing'); setTimeout(render, 380); }
-  else if(a==='drawCard'){ track('draw_card'); var src=drawCardImage(cur()); showSheet('<p style="margin:0 0 10px;font-weight:800;font-size:15px">이미지를 꾹 눌러 저장해줘</p><img alt="오늘의 편지 카드" src="'+src+'"><p class="tiny muted" style="margin:10px 0 0">스토리에 올리고 @jujusletter 태그해줘 ♡</p>'); }
-  else if(a==='drawShare'){ track('draw_share'); var u=shareLink(), tx='오늘 나한테 온 사주 편지 보고 가 '+String.fromCharCode(9825)+' 생일만 넣으면 너도 받아'; if(navigator.share){ navigator.share({title:"Juju's Letter",text:tx,url:u}).catch(function(){}); } else copy(tx+'\n'+u,'링크 복사했어. 단톡에 붙여넣어줘'); }
+  else if(a==='draw'){ var dd=drawDays(); if(dd.indexOf(todayKey())<0){ dd.push(todayKey()); state.draws=dd.slice(-60); save(); jl('daily_letter_opened',{ilgan:ilganOf(cur()),streak:drawStreak()}); } track('draw'); var env=t; env.classList.add('tearing'); setTimeout(render, 380); }
+  else if(a==='drawCard'){ track('draw_card'); jl('card_viewed',{card:'daily'}); var src=drawCardImage(cur()); showSheet('<p style="margin:0 0 10px;font-weight:800;font-size:15px">이미지를 꾹 눌러 저장해줘</p><img alt="오늘의 편지 카드" src="'+src+'"><p class="tiny muted" style="margin:10px 0 0">스토리에 올리고 @jujusletter 태그해줘 ♡</p>'); }
+  else if(a==='drawShare'){ track('draw_share'); jl('share_clicked',{card:'daily'}); var u=shareLink(), tx='오늘 나한테 온 사주 편지 보고 가 '+String.fromCharCode(9825)+' 생일만 넣으면 너도 받아'; if(navigator.share){ navigator.share({title:"Juju's Letter",text:tx,url:u}).catch(function(){}); } else copy(tx+'\n'+u,'링크 복사했어. 단톡에 붙여넣어줘'); }
   else if(a==='sinsalBase'){ state.settings.sinsalBase = state.settings.sinsalBase==='day'?'year':'day'; save(); render(); }
   else if(a==='copyPrompt') copy(PRINCIPLES+'\n\n'+context(cur()), '프로젝트에 붙여넣을 만세력 텍스트를 복사했어요');
   else if(a==='openLetter') go('letters', t.dataset.ch);
@@ -2290,7 +2308,7 @@ document.addEventListener('submit', function(e){
     try{ E.compute(p); }catch(err){ toast('날짜를 계산할 수 없어요. 음력 날짜/윤달을 확인해주세요'); return; }
     var i=state.profiles.findIndex(function(x){return x.id===p.id;});
     if(i>=0){ var old=state.profiles[i]; if(JSON.stringify([old.y,old.m,old.d,old.h,old.mi,old.gender,old.calendar,old.leap,old.opts])!==JSON.stringify([p.y,p.m,p.d,p.h,p.mi,p.gender,p.calendar,p.leap,p.opts])){ delete state.readings[p.id]; } state.profiles[i]=p; }
-    else state.profiles.push(p);
+    else { state.profiles.push(p); madeSaju(p, state.profiles.length===1); }
     if(d._for==='new' && state.profiles.length===1) state.currentId=p.id;
     save(); draft=null; toast(p.name+' 저장 완료'); go('people');
   }
@@ -2317,16 +2335,16 @@ async function stream(outId, prompt, opts, wrapPaper){
   lastPrompt=prompt; lastOpts=[outId,opts,wrapPaper];
   var s = await ai();
   var out=document.getElementById(outId);
-  if(!s){ if(out) out.innerHTML=keyBox(); var pasted=await new Promise(function(res){ window.__pasteResolve=res; }); return pasted; if(0) out.innerHTML='<div class="paper"><p>AI 풀이는 claude.ai에 로그인한 상태에서 이 앱을 열었을 때 쓸 수 있어요.</p><p>지금은 <strong>만세력 탭 → AI용 만세력 텍스트 복사</strong>로 \'사주 보기\' 프로젝트에 붙여넣어 보세요.</p></div>'; return null; }
+  if(!s){ if(out) out.innerHTML=keyBox(); var pasted=await new Promise(function(res){ window.__pasteResolve=res; }); if(pasted) jl('letter_received',{letter:letterKind(outId),ilgan:ilganOf(cur())}); return pasted; if(0) out.innerHTML='<div class="paper"><p>AI 풀이는 claude.ai에 로그인한 상태에서 이 앱을 열었을 때 쓸 수 있어요.</p><p>지금은 <strong>만세력 탭 → AI용 만세력 텍스트 복사</strong>로 \'사주 보기\' 프로젝트에 붙여넣어 보세요.</p></div>'; return null; }
   busy=true; var raf=0, latest='';
   var wTitle=(opts&&opts.title)||'편지';
   if(out) out.innerHTML = wrapPaper ? writingEnv(wTitle,0) : '<p class="muted">사주 보는 중<span class="loading-dots"></span></p>';
   try{
     var res = await s(prompt, Object.assign({ onText:function(ev){ latest=ev.text; if(!raf) raf=requestAnimationFrame(function(){ raf=0; var o=document.getElementById(outId); if(o) o.innerHTML = wrapPaper ? writingEnv(wTitle, latest.length) : md(latest); }); } }, (function(){ var c=Object.assign({},opts); delete c.title; return c; })()));
     if(raf){ cancelAnimationFrame(raf); raf=0; }
-    busy=false; return res.text + (res.truncated?'\n\n> (분량 제한으로 여기서 끊겼어요. "다시 받기"로 새로 받을 수 있어요.)':'');
+    busy=false; jl('letter_received',{letter:letterKind(outId),ilgan:ilganOf(cur())}); return res.text + (res.truncated?'\n\n> (분량 제한으로 여기서 끊겼어요. "다시 받기"로 새로 받을 수 있어요.)':'');
   }catch(err){
-    busy=false;
+    busy=false; var rc=(err&&err.code)||''; jl('letter_failed',{letter:letterKind(outId),reason:['quota','rate_limited','network','bad_key'].indexOf(rc)>=0?rc:'other'});
     var msg = err && err.code==='quota' ? '오늘 무료 편지는 다 받았어'+(err.limit?' (하루 '+err.limit+'통)':'')+'. 내일 또 와줘 ♡' : err && err.code==='bad_key' ? 'API 키가 맞지 않아. 사람 탭 → settings에서 다시 넣어줘.' : err && err.code==='network' ? '인터넷 연결을 확인하고 다시 눌러줘.' : err && err.code==='rate_limited' ? '요청이 몰렸어요. 잠시 후 다시 눌러주세요.' : err && err.code==='not_granted' ? 'AI 사용 권한이 허용되지 않았어요. 다시 누르면 허용 창이 떠요.' : '풀이를 받지 못했어요. 다시 눌러주세요.';
     var o=document.getElementById(outId); if(o) o.innerHTML='<div class="paper"><p>'+msg+'</p></div>';
     if(err && err.text) return null;
@@ -2390,6 +2408,7 @@ async function runMatch(){
 /* 시작 */
 route = (location.hash.replace('#','')||'home'); if(route==='love'){ route='ask'; sub='love'; } if(!({read:1, muse:1, luck:1, home:1,chart:1,letters:1,ask:1,reunion:1,talk:1,people:1,match:1})[route]) route='home';
 render();
+if(window.JL) JL.start('app', GO);
 if(landMode) track('land'); else if(GO) track('land_unknown');
 cloudInit();
 })();

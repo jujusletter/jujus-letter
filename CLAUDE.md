@@ -15,7 +15,7 @@
 - `src/lunar.min.js` : 만세력 라이브러리.
 - `src/buildweb.py` : 세 파일을 합쳐 `src/web/index.html` 생성. 맨 위 `LETTER_API='/letter'`(서버 없으면 앱이 복사·붙여넣기 방식으로 자동 전환).
 - `functions/letter.js` : 편지 서버(Cloudflare Pages Functions, `/letter`). API 키는 Cloudflare 비밀 변수에만.
-- `package.json` : `npm run build`가 배포 파일을 `dist/`로 모음(Cloudflare 빌드 명령).
+- `package.json` : `npm run build`(`scripts/build.mjs`)가 배포 파일을 `dist/`로 모음(Cloudflare 빌드 명령).
 - `ilgan/` : 무료 일간 찾기 페이지(`/ilgan/`), 앱과 같은 화면 디자인. 원본 빌드는 프로젝트 파일 `jujus_ilgan_finder/app_ui/`.
 
 ## 수정 → 배포
@@ -23,7 +23,7 @@
 cd src && python3 buildweb.py && cp web/index.html ../index.html
 cd .. && git add -A && git commit -m "..." && git push
 ```
-배포 후 1~2분 뒤 사이트에서 확인. 새 배포 파일(아이콘 등)을 추가하면 `package.json`의 build에도 넣는다.
+배포 후 1~2분 뒤 사이트에서 확인. 새 배포 파일(아이콘 등)을 추가하면 `scripts/build.mjs`의 FILES에도 넣는다.
 
 ## 앱 현재 상태
 - 랜딩: `?go=love|year|luck|squad|muse|reunion|month&src=<유입처>`. 화면 하나에 버튼 하나.
@@ -37,7 +37,11 @@ cd .. && git add -A && git commit -m "..." && git push
 - 편지 프롬프트: 결론 문장형 소제목, 행동은 **굵게**(분홍 형광펜).
 - 궁합 프롬프트: 배우자별 → 용신 → 합 → 오행 순. 충은 '조율 포인트'. 결론 먼저. 날짜 단위 예언 금지.
 
-## 측정 (GoatCounter)
+## 측정
+- 콘텐츠별 유입·퍼널·재방문은 `track.js`(Mixpanel). 이벤트, 짧은 주소(`_redirects`), 이름 규칙은 `TRACKING.md`. 개인정보는 이벤트에 절대 넣지 않는다.
+- 개인정보 안내는 `privacy.html`. 보내는 값이나 받는 곳이 바뀌면 같이 고친다.
+
+### GoatCounter
 - 스크립트: `https://jujusletter.goatcounter.com/count`, 코드 `jujusletter`.
 - 이벤트 경로: `ev/<go>/<event>?src=`. 이벤트: land, cta, form_done, draw, draw_card, draw_share, view_*, act_*, pick_*, door_*, fab.
 - 판단 기준: 테마별 `form_done ÷ land`.

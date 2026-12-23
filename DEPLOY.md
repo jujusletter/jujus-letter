@@ -10,6 +10,7 @@ GitHub은 코드 보관용. `main`에 푸시하면 Cloudflare가 알아서 다�
    → Pages 프로젝트 설정 → 변수 및 비밀 → `ANTHROPIC_API_KEY` (암호화)로 붙여넣기
 3. **하루 무료 횟수**: 설정 → 바인딩 → KV 네임스페이스 새로 만들기 → 변수 이름 `LIMITS`로 연결 → 다시 배포
    - 하루 몇 통까지 무료로 줄지는 변수 `FREE_PER_DAY` (안 넣으면 3)
+4. **콘텐츠별 유입 측정**: Mixpanel 프로젝트 토큰을 변수 `MIXPANEL_TOKEN`으로 (방법은 `TRACKING.md`). 안 넣으면 측정만 꺼진 채 배포됨
 
 끝나면 `https://<프로젝트>.pages.dev` 주소가 생긴다. 내 도메인은 설정 → 사용자 지정 도메인에서 붙이면 됨.
 
