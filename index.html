@@ -547,9 +547,9 @@ body{background-color:#fff;background-image:radial-gradient(circle,#F6C3D6 1.2px
 .dr-env.art{width:220px;height:224px}.dr-env.art .dr-hint{bottom:-18px}
 .draw.sealed .dr-h{margin-top:22px}
 .ic{object-fit:contain;display:inline-block;vertical-align:middle;flex:none}
-.nav a .ic{width:27px;height:27px;opacity:.45;filter:invert(1)}.nav a[aria-current="page"] .ic{opacity:1;filter:none}
-.iconbtn .ic{filter:invert(1)}
-.hl-rab{right:60px;top:14px;width:84px;filter:invert(1)}
+.nav a .ic{width:27px;height:27px;opacity:.82;filter:none}.nav a[aria-current="page"] .ic{opacity:1;filter:none}
+.iconbtn .ic{filter:none}
+.hl-rab{right:62px;top:6px;width:66px;filter:none}
 .hl-spk{position:absolute;pointer-events:none}
 .ask-fab .ic{margin:-3px 4px 0 0}
 .f-stk .ic{width:48px;height:48px}
@@ -569,6 +569,9 @@ body{background-color:#fff;background-image:radial-gradient(circle,#F6C3D6 1.2px
 .paper::before{top:0;height:0;padding-top:52.2%;background-image:url(art/lt/paper_top.webp)}
 .paper::after{bottom:0;height:0;padding-top:70.8%;background-image:url(art/lt/paper_bottom.webp)}
 
+/* 12/24 새 아이콘: 추구미 위클리 카드 오른쪽 그림이 소제목 글자에 겹치지 않게 아래 줄로 */
+.w-objs2{position:static;justify-content:flex-end;margin-top:8px}.w-sub{padding:0 4px}
+.muse:not(.big) .m-en.long{font-size:25px!important;letter-spacing:-.01em}
 /* 12/24 새 캐릭터: 친구 목록 동그라미, 고르기 칸 4줄 */
 .avatar.ch{background:#FFE3EE;overflow:hidden;flex:none}.avatar.ch img{width:100%;height:100%;object-fit:cover;display:block}
 .char-pick{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.char-pick button{padding:8px 4px 7px;font-size:12.5px;white-space:nowrap}.char-pick img{width:100%;max-width:64px;height:auto;aspect-ratio:1}
@@ -2348,7 +2351,7 @@ function museProfile(m){ return {id:m.id, name:m.ko, relation:'추구미', gende
 function weekIssue(){ var start=Date.UTC(2026,10,16); var now=new Date(); var w=Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-start)/(7*864e5)); return Math.max(1,w+1); }
 function museCard(m, big){
   var c=chartOf(museProfile(m)), d=c.pillars[1];
-  return '<button class="muse'+(big?' big':'')+'" data-act="muse" data-id="'+m.id+'"><span class="m-tag">'+esc(m.tag||'')+'</span><span class="m-en">'+esc(m.en||m.ko)+'</span><span class="m-ko">'+esc(m.ko)+' · '+d.ko+'일주</span><span class="m-dt">'+m.b.join('.')+'</span></button>';
+  return '<button class="muse'+(big?' big':'')+'" data-act="muse" data-id="'+m.id+'"><span class="m-tag">'+esc(m.tag||'')+'</span><span class="m-en'+((m.en||m.ko).length>7?' long':'')+'">'+esc(m.en||m.ko)+'</span><span class="m-ko">'+esc(m.ko)+' · '+d.ko+'일주</span><span class="m-dt">'+m.b.join('.')+'</span></button>';
 }
 var museSel=null;
 function vMuse(){
