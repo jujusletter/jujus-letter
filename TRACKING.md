@@ -41,6 +41,9 @@
 | `card_viewed` / `share_clicked` | 카드 보기 / 친구한테 보내기 | card |
 | `letter_received` / `letter_failed` | AI 편지 도착 / 실패 | letter, ilgan / letter, reason |
 | `letter_finished` | 편지함에서 연 편지를 5초 이상, 맨 아래까지 | letter, ilgan |
+| `gift_created` | 편지 선물 링크 만듦 (이름·메시지는 안 보냄) | letter(year·love·reunion·month·luck·muse) |
+| `gift_opened` | 받은 사람이 선물 봉투를 엶 | letter |
+| `gift_redeemed` | 받은 사람이 생일을 넣고 편지로 들어감 (그 폰에서 처음일 때만) | letter, is_new |
 | `price_clicked` | 가격 버튼 (버튼 만들면 `jl('price_clicked',{price:800,letter:'reunion'})`) | price, letter |
 
 모든 이벤트에 `source / medium / content`(마지막으로 들어온 콘텐츠)와 `first_*`(처음 들어온 콘텐츠)가 붙는다.

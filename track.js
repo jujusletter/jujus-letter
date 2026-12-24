@@ -13,6 +13,7 @@ var bool=function(v){ return typeof v==='boolean'; };
 var oneOf=function(list){ return function(v){ return list.indexOf(v)>=0; }; };
 var LANDING=oneOf(['none','love','year','luck','squad','muse','reunion','month','today']);
 var PLACE=oneOf(['app','ilgan']);
+var GIFT=oneOf(['year','love','reunion','month','luck','muse']);
 /* 이벤트 목록 = 보낼 수 있는 전부 */
 var EVENTS={
   visit:{place:PLACE,landing:LANDING,is_returning:bool,visit_day_n:num,days_since_first:num},
@@ -26,6 +27,9 @@ var EVENTS={
   letter_received:{letter:oneOf(LETTERS),ilgan:oneOf(ILGAN)},
   letter_failed:{letter:oneOf(LETTERS),reason:oneOf(['quota','rate_limited','network','bad_key','other'])},
   letter_finished:{letter:oneOf(LETTERS),ilgan:oneOf(ILGAN)},
+  gift_created:{letter:GIFT},   /* 보낸 사람 이름·메시지는 안 보냄 */
+  gift_opened:{letter:GIFT},
+  gift_redeemed:{letter:GIFT,is_new:bool},
   price_clicked:{price:oneOf([800,1900,2900]),letter:oneOf(LETTERS)} /* 버튼 만들면 사용 */
 };
 

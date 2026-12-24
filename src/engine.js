@@ -1,4 +1,4 @@
-/* 영은 사주다이어리 – 만세력 엔진 (lunar-javascript 기반, 한국식 보정) */
+/* 주주스 레터 – 만세력 엔진 (lunar-javascript 기반, 한국식 보정) */
 (function (root) {
   var L = (typeof require !== 'undefined' && typeof module !== 'undefined') ? require('lunar-javascript') : root;
   var Solar = L.Solar, Lunar = L.Lunar;
@@ -56,9 +56,29 @@
     return [dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate(), dt.getUTCHours(), dt.getUTCMinutes()];
   }
 
+  // ===== 해외 출생지 =====
+  // tz: IANA 이름(예 'America/New_York'). 브라우저 Intl의 시간대 자료로 그 시각의 UTC 차이(서머타임 포함)를 구한다.
+  function tzOffsetMin(tz, utcMs) {
+    var f = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    var q = {}; f.formatToParts(new Date(utcMs)).forEach(function (x) { q[x.type] = x.value; });
+    var asUtc = Date.UTC(+q.year, +q.month - 1, +q.day, +q.hour % 24, +q.minute, +q.second);
+    return Math.round((asUtc - utcMs) / 60000);
+  }
+  // 그 지역 벽시계 시각 → UTC(ms). 서머타임 경계 근처도 두 번 맞춰 본다.
+  function wallToUtc(tz, y, m, d, h, mi) {
+    var guess = Date.UTC(y, m - 1, d, h, mi);
+    var o1 = tzOffsetMin(tz, guess - 0), u = guess - o1 * 60000;
+    var o2 = tzOffsetMin(tz, u); if (o2 !== o1) u = guess - o2 * 60000;
+    return u;
+  }
+  function stdOffsetMin(tz, y) { return Math.min(tzOffsetMin(tz, Date.UTC(y, 0, 15)), tzOffsetMin(tz, Date.UTC(y, 6, 15))); }
+  function fromUtc(ms, addMin) { var dt = new Date(ms + addMin * 60000); return [dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate(), dt.getUTCHours(), dt.getUTCMinutes()]; }
+  function isKoreaTz(tz) { return !tz || tz === 'Asia/Seoul'; }
+
   /**
    * p: {name, gender:'F'|'M', calendar:'solar'|'lunar', leap:bool, y,m,d, h,mi (null=시간모름),
-   *     opts:{localCorrection:true(-30분), yajasi:false}}
+   *     opts:{localCorrection:true(-30분), yajasi:false},
+   *     tz:'Asia/Seoul'(기본) | IANA 시간대, lon: 출생지 경도(동경 +, 서경 -). 해외 출생이면 tz와 lon을 같이 넣는다}
    */
   function compute(p) {
     var o = Object.assign({ localCorrection: true, yajasi: false }, p.opts || {});
@@ -72,6 +92,17 @@
       solarInput = [so.getYear(), so.getMonth(), so.getDay()];
     } else solarInput = [y, m, d];
     var notes = [];
+    if (!isKoreaTz(p.tz)) {
+      // 해외: 벽시계 → UTC → 절기는 베이징시(UTC+8), 일·시주는 출생지 지방시(경도 1°=4분) 또는 표준시
+      var u = wallToUtc(p.tz, solarInput[0], solarInput[1], solarInput[2], h, mi);
+      var off = tzOffsetMin(p.tz, u), std = stdOffsetMin(p.tz, solarInput[0]);
+      if (off !== std && !noTime) notes.push('서머타임 기간 출생 → ' + ((off - std) / 60) + '시간 빼서 계산');
+      var lon = (p.lon === 0 || p.lon) ? +p.lon : std / 4;
+      var bjX = fromUtc(u, 480);
+      var locX = o.localCorrection ? fromUtc(u, Math.round(lon * 4)) : fromUtc(u, std);
+      if (o.localCorrection && !noTime) notes.push('출생지 지방시 보정 (경도 ' + lon + '°, 실제 계산 시각 ' + pad(locX[3]) + ':' + pad(locX[4]) + ')');
+      return finish(p, o, solarInput, noTime, notes, bjX, locX);
+    }
     var dst = isKoreaDST(solarInput[0], solarInput[1], solarInput[2]);
     var dstShift = (dst && !noTime) ? -60 : 0;
     if (dstShift) notes.push('서머타임 기간 출생 → 1시간 빼서 계산');
@@ -80,6 +111,9 @@
     // 일주·시주용: 지방시(동경 127.5°) → KST-30분
     var loc = shift(solarInput[0], solarInput[1], solarInput[2], h, mi, dstShift + (o.localCorrection ? -30 : 0));
     if (o.localCorrection && !noTime) notes.push('한국 지방시 보정 -30분 적용 (실제 계산 시각 ' + pad(loc[3]) + ':' + pad(loc[4]) + ')');
+    return finish(p, o, solarInput, noTime, notes, bj, loc);
+  }
+  function finish(p, o, solarInput, noTime, notes, bj, loc) {
 
     var ecA = Solar.fromYmdHms(bj[0], bj[1], bj[2], bj[3], bj[4], 0).getLunar().getEightChar();
     var dayDate = noTime ? [solarInput[0], solarInput[1], solarInput[2], 12, 0] : loc;
