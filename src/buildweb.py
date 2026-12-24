@@ -106,7 +106,7 @@ rep("  var a=t.dataset.act;\n", r"""  var a=t.dataset.act;
 rep("    '<button class=\"btn\" style=\"margin-top:8px\" data-go=\"match\">♡ 두 사람 궁합 보기</button>';\n}",
     "    '<button class=\"btn\" style=\"margin-top:8px\" data-go=\"match\">♡ 두 사람 궁합 보기</button>'+settingsWin();\n}")
 # PWA bits
-rep('<meta name="theme-color" content="#FBF1F4">','<meta name="theme-color" content="#FBF1F4">\n<meta name="description" content="생일만 알려줘, 운명이 편지로 답장할게 — 만세력 · 천을귀인 · 궁합 · 편지로 받는 사주">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icon-512.png">')
+rep('<meta name="theme-color" content="#FFFFFF">','<meta name="theme-color" content="#FFFFFF">\n<meta name="description" content="생일만 알려줘, 운명이 편지로 답장할게 — 만세력 · 천을귀인 · 궁합 · 편지로 받는 사주">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icon-512.png">')
 out=s.replace('/*__ENGINE__*/', open('engine.js').read())
 out=out.replace('<script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.7.8/lunar.js"></script>','<script>'+open('lunar.min.js').read()+'</script>')
 import os; os.makedirs('web',exist_ok=True)
