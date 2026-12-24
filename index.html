@@ -535,6 +535,39 @@ body{background-color:#fff;background-image:radial-gradient(circle,#F6C3D6 1.2px
 .ps-tag,.dr-tag{display:inline-block;background:#161616;color:#fff!important;padding:2px 9px;border-radius:99px}
 .env{--fl:#FFEEF5!important;background:#fff!important}.env:nth-child(even){--fl:#FFFFFF!important}
 .char-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0}.char-pick button{border:1.2px solid #161616;border-radius:18px;background:#fff;padding:10px 6px 8px;font:inherit;cursor:pointer}.char-pick button.on{background:#FFEEF5}.char-pick img{width:64px;height:64px;display:block;margin:0 auto 4px}
+/* 가는 선 타투 그림 */
+.env{display:grid!important;grid-template-columns:112px 1fr;align-items:center;border:1.2px solid #161616!important;border-radius:18px!important;padding:12px 12px 12px 8px!important;background:#fff!important}
+.env-top,.env-num,.env-heart,.env-flap:after{display:none!important}
+.env-flap{height:72px!important;background:url(art/lt/envelope_card.webp) center/contain no-repeat!important}
+.env-body{background:none!important;padding:0 0 0 10px!important}.env-body .big{background:none!important;font-family:var(--point)!important}
+.dr-ch b .ic{margin:-3px 5px 0 0}
+.dr-ch{grid-template-columns:104px 1fr 28px!important}.dr-ch b{white-space:nowrap}
+.dr-li{grid-template-columns:112px 1fr!important}.dr-li b{white-space:nowrap}
+.sq.kit,.sq{background:#fff!important;border-color:#161616!important;border-width:1.2px!important}
+.dr-env.art{width:220px;height:224px}.dr-env.art .dr-hint{bottom:-18px}
+.draw.sealed .dr-h{margin-top:22px}
+.ic{object-fit:contain;display:inline-block;vertical-align:middle;flex:none}
+.nav a .ic{width:27px;height:27px;opacity:.45;filter:invert(1)}.nav a[aria-current="page"] .ic{opacity:1;filter:none}
+.iconbtn .ic{filter:invert(1)}
+.hl-rab{right:60px;top:14px;width:84px;filter:invert(1)}
+.hl-spk{position:absolute;pointer-events:none}
+.ask-fab .ic{margin:-3px 4px 0 0}
+.f-stk .ic{width:48px;height:48px}
+.door{position:relative}.door .d-ic{position:absolute;right:12px;top:12px}
+.dr-ch .ic{margin-right:4px}.dr-li b .ic{margin:-2px 5px 0 0}
+.dstp.on{background:#fff!important;border-color:#161616!important}
+.dr-env.art{width:240px;height:244px;border:none!important;background:none!important;border-radius:0;animation:none;overflow:visible;margin:6px auto 4px}
+.dr-env.art::before{display:none}
+.dr-env.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.dr-env.art .ev-o{opacity:0}.dr-env.art.tearing{animation:none}.dr-env.art.tearing .ev-c{opacity:0}.dr-env.art.tearing .ev-o{opacity:1}
+.dr-env.art .dr-hint{bottom:-4px;z-index:2}
+.photo.char{position:relative;padding:0;overflow:hidden;background:#FFE3EE!important}.photo.char img{width:100%;height:100%;object-fit:cover}
+.photo.char em{position:absolute;bottom:6px;left:50%;transform:translateX(-50%)}
+.char-pick img{border-radius:12px;background:#FFE3EE}
+.paper{background:#fff url(art/lt/paper_middle.webp) center top/100% auto repeat-y!important;border:none!important;box-shadow:none!important;position:relative;padding-top:max(70px,18%)!important;padding-bottom:max(90px,24%)!important}
+.paper::before,.paper::after{content:'';position:absolute;left:0;right:0;background:center/100% auto no-repeat;pointer-events:none}
+.paper::before{top:0;height:0;padding-top:52.2%;background-image:url(art/lt/paper_top.webp)}
+.paper::after{bottom:0;height:0;padding-top:70.8%;background-image:url(art/lt/paper_bottom.webp)}
 </style>
 <script src="track.js"></script>
 <script data-goatcounter="https://jujusletter.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -1104,15 +1137,18 @@ var STK={"sleep": "data:image/webp;base64,UklGRrwOAABXRUJQVlA4WAoAAAAQAAAAdgAAdg
 var STK_NO={bow:'cat',heartbow:'lotion',bowbeige:'towel'}; /* 만화풍 리본 스티커는 쓰지 않음 */
 function stk(k,s,label){ k=STK_NO[k]||k; s=Math.max(s||40,20); return '<img class="stk" src="'+STK[k]+'" width="'+s+'" height="'+s+'" alt="'+(label||'')+'" draggable="false">'; }
 var OBJ=(function(){
-  var M={ribbon:'bow',locket:'heartbow',pearl:'skincare',key:'coffee',cd:'cocoa',camera:'facemask',clip:'candle'};
-  var o={}; Object.keys(M).forEach(function(k){ o[k]=function(s){ return stk(M[k], s); }; }); return o;
+  var M={ribbon:'seal_moon',locket:'deco_cameo',pearl:'deco_pearls',key:'menu_newyear',cd:'menu_yearleft',camera:'menu_month',clip:'deco_star_ring'};
+  var o={}; Object.keys(M).forEach(function(k){ o[k]=function(s){ return ic(M[k], s); }; }); return o;
 })();
 
 /* ============ SVG 조각 ============ */
 var ENV_V='<svg class="env-v" viewBox="0 0 236 148" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L118 92 L236 0" fill="none" stroke="#161616" stroke-width="1.2"/><path d="M0 148 L92 74 M236 148 L144 74" fill="none" stroke="#161616" stroke-width=".8" stroke-dasharray="3 3"/></svg>';
 var RAB={"line": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjEwIj48ZGVmcz48ZmlsdGVyIGlkPSJyb3VnaCI+PGZlVHVyYnVsZW5jZSB0eXBlPSJmcmFjdGFsTm9pc2UiIGJhc2VGcmVxdWVuY3k9IjAuMDM1IiBudW1PY3RhdmVzPSIyIiBzZWVkPSI3Ii8+PGZlRGlzcGxhY2VtZW50TWFwIGluPSJTb3VyY2VHcmFwaGljIiBzY2FsZT0iMy4yIi8+PC9maWx0ZXI+PC9kZWZzPjxnIGZpbHRlcj0idXJsKCNyb3VnaCkiPjxlbGxpcHNlIGN4PSIxMTIiIGN5PSIxNDgiIHJ4PSI2MCIgcnk9IjQ2IiB0cmFuc2Zvcm09InJvdGF0ZSgwIDExMiAxNDgpIiBmaWxsPSIjMTExIiBzdHJva2U9IiMxMTEiIHN0cm9rZS13aWR0aD0iMy42IiAvPjxjaXJjbGUgY3g9IjE0MCIgY3k9IjE1NiIgcj0iNDIiIGZpbGw9IiMxMTEiIHN0cm9rZT0iIzExMSIgc3Ryb2tlLXdpZHRoPSIzLjYiIC8+PGVsbGlwc2UgY3g9IjY0IiBjeT0iOTYiIHJ4PSIzMyIgcnk9IjI4IiB0cmFuc2Zvcm09InJvdGF0ZSgtMTAgNjQgOTYpIiBmaWxsPSIjMTExIiBzdHJva2U9IiMxMTEiIHN0cm9rZS13aWR0aD0iMy42IiAvPjxlbGxpcHNlIGN4PSI1MiIgY3k9IjQ0IiByeD0iOS41IiByeT0iMzQiIHRyYW5zZm9ybT0icm90YXRlKC0xNCA1MiA0NCkiIGZpbGw9IiMxMTEiIHN0cm9rZT0iIzExMSIgc3Ryb2tlLXdpZHRoPSIzLjYiIC8+PGVsbGlwc2UgY3g9Ijc0IiBjeT0iNDYiIHJ4PSI5LjUiIHJ5PSIzMyIgdHJhbnNmb3JtPSJyb3RhdGUoMTAgNzQgNDYpIiBmaWxsPSIjMTExIiBzdHJva2U9IiMxMTEiIHN0cm9rZS13aWR0aD0iMy42IiAvPjxjaXJjbGUgY3g9IjE3OCIgY3k9IjE1MCIgcj0iMTEiIGZpbGw9IiMxMTEiIHN0cm9rZT0iIzExMSIgc3Ryb2tlLXdpZHRoPSIzLjYiIC8+PGVsbGlwc2UgY3g9IjcyIiBjeT0iMTkwIiByeD0iMTYiIHJ5PSI3IiB0cmFuc2Zvcm09InJvdGF0ZSgwIDcyIDE5MCkiIGZpbGw9IiMxMTEiIHN0cm9rZT0iIzExMSIgc3Ryb2tlLXdpZHRoPSIzLjYiIC8+PGVsbGlwc2UgY3g9IjE0MCIgY3k9IjE5NCIgcng9IjMyIiByeT0iOCIgdHJhbnNmb3JtPSJyb3RhdGUoMCAxNDAgMTk0KSIgZmlsbD0iIzExMSIgc3Ryb2tlPSIjMTExIiBzdHJva2Utd2lkdGg9IjMuNiIgLz48ZWxsaXBzZSBjeD0iODYiIGN5PSIxNTAiIHJ4PSIxOCIgcnk9IjM0IiB0cmFuc2Zvcm09InJvdGF0ZSg4IDg2IDE1MCkiIGZpbGw9IiMxMTEiIHN0cm9rZT0iIzExMSIgc3Ryb2tlLXdpZHRoPSIzLjYiIC8+PGVsbGlwc2UgY3g9IjExMiIgY3k9IjE0OCIgcng9IjYwIiByeT0iNDYiIHRyYW5zZm9ybT0icm90YXRlKDAgMTEyIDE0OCkiIGZpbGw9IiNmZmYiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiAvPjxjaXJjbGUgY3g9IjE0MCIgY3k9IjE1NiIgcj0iNDIiIGZpbGw9IiNmZmYiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiAvPjxlbGxpcHNlIGN4PSI2NCIgY3k9Ijk2IiByeD0iMzMiIHJ5PSIyOCIgdHJhbnNmb3JtPSJyb3RhdGUoLTEwIDY0IDk2KSIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjAiIC8+PGVsbGlwc2UgY3g9IjUyIiBjeT0iNDQiIHJ4PSI5LjUiIHJ5PSIzNCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE0IDUyIDQ0KSIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjAiIC8+PGVsbGlwc2UgY3g9Ijc0IiBjeT0iNDYiIHJ4PSI5LjUiIHJ5PSIzMyIgdHJhbnNmb3JtPSJyb3RhdGUoMTAgNzQgNDYpIiBmaWxsPSIjZmZmIiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMCIgLz48Y2lyY2xlIGN4PSIxNzgiIGN5PSIxNTAiIHI9IjExIiBmaWxsPSIjZmZmIiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMCIgLz48ZWxsaXBzZSBjeD0iNzIiIGN5PSIxOTAiIHJ4PSIxNiIgcnk9IjciIHRyYW5zZm9ybT0icm90YXRlKDAgNzIgMTkwKSIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjAiIC8+PGVsbGlwc2UgY3g9IjE0MCIgY3k9IjE5NCIgcng9IjMyIiByeT0iOCIgdHJhbnNmb3JtPSJyb3RhdGUoMCAxNDAgMTk0KSIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjAiIC8+PGVsbGlwc2UgY3g9Ijg2IiBjeT0iMTUwIiByeD0iMTgiIHJ5PSIzNCIgdHJhbnNmb3JtPSJyb3RhdGUoOCA4NiAxNTApIiBmaWxsPSIjZmZmIiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMCIgLz48ZWxsaXBzZSBjeD0iNTIiIGN5PSI0NiIgcng9IjQiIHJ5PSIyMiIgdHJhbnNmb3JtPSJyb3RhdGUoLTE0IDUyIDQ2KSIgZmlsbD0iI0Y0QTlDNCIgb3BhY2l0eT0iLjciLz48ZWxsaXBzZSBjeD0iNzQiIGN5PSI0OCIgcng9IjQiIHJ5PSIyMSIgdHJhbnNmb3JtPSJyb3RhdGUoMTAgNzQgNDgpIiBmaWxsPSIjRjRBOUM0IiBvcGFjaXR5PSIuNyIvPjxwYXRoIGQ9Ik0xMTggMTI0IEMxNTAgMTIwIDE3NiAxNDAgMTcwIDE3NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTExIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWRhc2hhcnJheT0iMTQgNCAyMiA1Ii8+PHBhdGggZD0iTTcwIDE2OCBDIDc0IDE3OCA3NCAxODQgNzIgMTg2IiBmaWxsPSJub25lIiBzdHJva2U9IiMxMTEiIHN0cm9rZS13aWR0aD0iMS40Ii8+PGNpcmNsZSBjeD0iNTAiIGN5PSI5MiIgcj0iMy42IiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iNDkiIGN5PSI5MSIgcj0iMSIgZmlsbD0iI2ZmZiIvPjxlbGxpcHNlIGN4PSI1NiIgY3k9IjEwNiIgcng9IjciIHJ5PSI0IiBmaWxsPSIjRjRBOUM0IiBvcGFjaXR5PSIuNzUiLz48cGF0aCBkPSJNMzMgMTAxIHEyIDIgMCA0IiBmaWxsPSJub25lIiBzdHJva2U9IiMxMTEiIHN0cm9rZS13aWR0aD0iMS40Ii8+PHBhdGggZD0iTTMwIDEwMyBsLTE4IC00IE0zMCAxMDYgbC0xOSAyIE0zMSAxMDggbC0xNSA4IiBzdHJva2U9IiMxMTEiIHN0cm9rZS13aWR0aD0iLjkiIGZpbGw9Im5vbmUiLz48L2c+PC9zdmc+", "sil": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjEwIj48ZGVmcz48ZmlsdGVyIGlkPSJyb3VnaCI+PGZlVHVyYnVsZW5jZSB0eXBlPSJmcmFjdGFsTm9pc2UiIGJhc2VGcmVxdWVuY3k9IjAuMDM1IiBudW1PY3RhdmVzPSIyIiBzZWVkPSI3Ii8+PGZlRGlzcGxhY2VtZW50TWFwIGluPSJTb3VyY2VHcmFwaGljIiBzY2FsZT0iMy4yIi8+PC9maWx0ZXI+PC9kZWZzPjxnIGZpbHRlcj0idXJsKCNyb3VnaCkiPjxlbGxpcHNlIGN4PSIxMTIiIGN5PSIxNDgiIHJ4PSI2MCIgcnk9IjQ2IiB0cmFuc2Zvcm09InJvdGF0ZSgwIDExMiAxNDgpIiBmaWxsPSIjMTExIiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMCIgLz48Y2lyY2xlIGN4PSIxNDAiIGN5PSIxNTYiIHI9IjQyIiBmaWxsPSIjMTExIiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMCIgLz48ZWxsaXBzZSBjeD0iNjQiIGN5PSI5NiIgcng9IjMzIiByeT0iMjgiIHRyYW5zZm9ybT0icm90YXRlKC0xMCA2NCA5NikiIGZpbGw9IiMxMTEiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiAvPjxlbGxpcHNlIGN4PSI1MiIgY3k9IjQ0IiByeD0iOS41IiByeT0iMzQiIHRyYW5zZm9ybT0icm90YXRlKC0xNCA1MiA0NCkiIGZpbGw9IiMxMTEiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiAvPjxlbGxpcHNlIGN4PSI3NCIgY3k9IjQ2IiByeD0iOS41IiByeT0iMzMiIHRyYW5zZm9ybT0icm90YXRlKDEwIDc0IDQ2KSIgZmlsbD0iIzExMSIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjAiIC8+PGNpcmNsZSBjeD0iMTc4IiBjeT0iMTUwIiByPSIxMSIgZmlsbD0iIzExMSIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjAiIC8+PGVsbGlwc2UgY3g9IjcyIiBjeT0iMTkwIiByeD0iMTYiIHJ5PSI3IiB0cmFuc2Zvcm09InJvdGF0ZSgwIDcyIDE5MCkiIGZpbGw9IiMxMTEiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiAvPjxlbGxpcHNlIGN4PSIxNDAiIGN5PSIxOTQiIHJ4PSIzMiIgcnk9IjgiIHRyYW5zZm9ybT0icm90YXRlKDAgMTQwIDE5NCkiIGZpbGw9IiMxMTEiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiAvPjxlbGxpcHNlIGN4PSI4NiIgY3k9IjE1MCIgcng9IjE4IiByeT0iMzQiIHRyYW5zZm9ybT0icm90YXRlKDggODYgMTUwKSIgZmlsbD0iIzExMSIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjAiIC8+PC9nPjwvc3ZnPg==", "silw": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjEwIj48ZGVmcz48ZmlsdGVyIGlkPSJyb3VnaCI+PGZlVHVyYnVsZW5jZSB0eXBlPSJmcmFjdGFsTm9pc2UiIGJhc2VGcmVxdWVuY3k9IjAuMDM1IiBudW1PY3RhdmVzPSIyIiBzZWVkPSI3Ii8+PGZlRGlzcGxhY2VtZW50TWFwIGluPSJTb3VyY2VHcmFwaGljIiBzY2FsZT0iMy4yIi8+PC9maWx0ZXI+PC9kZWZzPjxnIGZpbHRlcj0idXJsKCNyb3VnaCkiPjxlbGxpcHNlIGN4PSIxMTIiIGN5PSIxNDgiIHJ4PSI2MCIgcnk9IjQ2IiB0cmFuc2Zvcm09InJvdGF0ZSgwIDExMiAxNDgpIiBmaWxsPSIjZmZmIiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMCIgLz48Y2lyY2xlIGN4PSIxNDAiIGN5PSIxNTYiIHI9IjQyIiBmaWxsPSIjZmZmIiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMCIgLz48ZWxsaXBzZSBjeD0iNjQiIGN5PSI5NiIgcng9IjMzIiByeT0iMjgiIHRyYW5zZm9ybT0icm90YXRlKC0xMCA2NCA5NikiIGZpbGw9IiNmZmYiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiAvPjxlbGxpcHNlIGN4PSI1MiIgY3k9IjQ0IiByeD0iOS41IiByeT0iMzQiIHRyYW5zZm9ybT0icm90YXRlKC0xNCA1MiA0NCkiIGZpbGw9IiNmZmYiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiAvPjxlbGxpcHNlIGN4PSI3NCIgY3k9IjQ2IiByeD0iOS41IiByeT0iMzMiIHRyYW5zZm9ybT0icm90YXRlKDEwIDc0IDQ2KSIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjAiIC8+PGNpcmNsZSBjeD0iMTc4IiBjeT0iMTUwIiByPSIxMSIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjAiIC8+PGVsbGlwc2UgY3g9IjcyIiBjeT0iMTkwIiByeD0iMTYiIHJ5PSI3IiB0cmFuc2Zvcm09InJvdGF0ZSgwIDcyIDE5MCkiIGZpbGw9IiNmZmYiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiAvPjxlbGxpcHNlIGN4PSIxNDAiIGN5PSIxOTQiIHJ4PSIzMiIgcnk9IjgiIHRyYW5zZm9ybT0icm90YXRlKDAgMTQwIDE5NCkiIGZpbGw9IiNmZmYiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiAvPjxlbGxpcHNlIGN4PSI4NiIgY3k9IjE1MCIgcng9IjE4IiByeT0iMzQiIHRyYW5zZm9ybT0icm90YXRlKDggODYgMTUwKSIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjAiIC8+PGNpcmNsZSBjeD0iNTAiIGN5PSI5MiIgcj0iMy40IiBmaWxsPSIjMTYxNjE2Ii8+PC9nPjwvc3ZnPg==", "silp": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjEwIj48ZGVmcz48ZmlsdGVyIGlkPSJyb3VnaCI+PGZlVHVyYnVsZW5jZSB0eXBlPSJmcmFjdGFsTm9pc2UiIGJhc2VGcmVxdWVuY3k9IjAuMDM1IiBudW1PY3RhdmVzPSIyIiBzZWVkPSI3Ii8+PGZlRGlzcGxhY2VtZW50TWFwIGluPSJTb3VyY2VHcmFwaGljIiBzY2FsZT0iMy4yIi8+PC9maWx0ZXI+PC9kZWZzPjxnIGZpbHRlcj0idXJsKCNyb3VnaCkiPjxlbGxpcHNlIGN4PSIxMTIiIGN5PSIxNDgiIHJ4PSI2MCIgcnk9IjQ2IiB0cmFuc2Zvcm09InJvdGF0ZSgwIDExMiAxNDgpIiBmaWxsPSIjRjRBOUM0IiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMCIgLz48Y2lyY2xlIGN4PSIxNDAiIGN5PSIxNTYiIHI9IjQyIiBmaWxsPSIjRjRBOUM0IiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMCIgLz48ZWxsaXBzZSBjeD0iNjQiIGN5PSI5NiIgcng9IjMzIiByeT0iMjgiIHRyYW5zZm9ybT0icm90YXRlKC0xMCA2NCA5NikiIGZpbGw9IiNGNEE5QzQiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiAvPjxlbGxpcHNlIGN4PSI1MiIgY3k9IjQ0IiByeD0iOS41IiByeT0iMzQiIHRyYW5zZm9ybT0icm90YXRlKC0xNCA1MiA0NCkiIGZpbGw9IiNGNEE5QzQiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiAvPjxlbGxpcHNlIGN4PSI3NCIgY3k9IjQ2IiByeD0iOS41IiByeT0iMzMiIHRyYW5zZm9ybT0icm90YXRlKDEwIDc0IDQ2KSIgZmlsbD0iI0Y0QTlDNCIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjAiIC8+PGNpcmNsZSBjeD0iMTc4IiBjeT0iMTUwIiByPSIxMSIgZmlsbD0iI0Y0QTlDNCIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjAiIC8+PGVsbGlwc2UgY3g9IjcyIiBjeT0iMTkwIiByeD0iMTYiIHJ5PSI3IiB0cmFuc2Zvcm09InJvdGF0ZSgwIDcyIDE5MCkiIGZpbGw9IiNGNEE5QzQiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiAvPjxlbGxpcHNlIGN4PSIxNDAiIGN5PSIxOTQiIHJ4PSIzMiIgcnk9IjgiIHRyYW5zZm9ybT0icm90YXRlKDAgMTQwIDE5NCkiIGZpbGw9IiNGNEE5QzQiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiAvPjxlbGxpcHNlIGN4PSI4NiIgY3k9IjE1MCIgcng9IjE4IiByeT0iMzQiIHRyYW5zZm9ybT0icm90YXRlKDggODYgMTUwKSIgZmlsbD0iI0Y0QTlDNCIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjAiIC8+PC9nPjwvc3ZnPg=="};
-var CHARS=[{id:'rabbit',t:'선 토끼',src:RAB.line},{id:'rabbit_b',t:'검정 토끼',src:RAB.sil},{id:'rabbit_p',t:'분홍 토끼',src:RAB.silp}]; /* 뮤즈 캐릭터가 오면 여기에 추가 */
+var CHARS=[{id:'white_rabbit',t:'흰 토끼'},{id:'black_rabbit',t:'검은 토끼'},{id:'sheep',t:'양'},{id:'deer',t:'사슴'},{id:'swan',t:'백조'}]; CHARS.forEach(function(c){ c.src='art/ch/'+c.id+'.webp'; });
 function charOf(p){ var k=(state.chars||{})[p.id]; return CHARS.find(function(c){return c.id===k;})||CHARS[0]; }
+/* 12/24 가는 선 타투 그림(art/, 원본 프로젝트 파일 jujus_icons·jujus_avatars·jujus_letter_art). 28px 미만은 art/s/ */
+function ic(n,sz,cls){ return '<img class="ic'+(cls?' '+cls:'')+'" src="art/'+(sz<28?'s/':'')+n+'.webp" width="'+sz+'" height="'+sz+'" alt="" loading="lazy" draggable="false">'; }
+var NAV_IC={home:'nav_home',chart:'nav_manse',letters:'nav_letter',ask:'nav_ask',talk:'nav_talk',people:'nav_friends'};
 var EMO={home:'🏠',chart:'📖',letters:'💌',ask:'💭',talk:'💬',people:'👭'};
 var SVG = {
   star:'<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M20 2l5 13 14 1-11 9 4 14-12-8-12 8 4-14L1 16l14-1z" fill="#161616"/><path d="M20 12l2.3 6 6.5.4-5 4.1 1.7 6.3L20 25.3l-5.5 3.5 1.7-6.3-5-4.1 6.5-.4z" fill="#fff"/></svg>',
@@ -1394,9 +1430,9 @@ function doorsHTML(mode){
   var att=function(k){ var L=LANDS[k]; return mode==='pick'?'data-pick="'+k+'"':'data-go="'+L.to+'"'+(L.sub?' data-sub="'+L.sub+'"':''); };
   var go=mode==='pick'?'이걸로 →':'바로 보기 →';
   return '<div class="doors">'+
-   '<button class="door" '+att('love')+'><span class="d-tag">LOVE</span><b>연애운 편지</b><span>끌리는 사람 · 반복되는 패턴 · 타이밍</span><i>'+go+'</i></button>'+
-   '<button class="door" '+att('reunion')+'><span class="d-tag">BACK TO YOU</span><b>재회운</b><span>다시 연락 올까? 타이밍까지</span><i>'+go+'</i></button>'+
-   '<button class="door wide" '+att('month')+'><span class="d-tag">'+(new Date().getMonth()===11?'DECEMBER':'NOV · DEC')+'</span><b>'+(new Date().getMonth()===11?'남은 12월 잘 보내는 법':'남은 11·12월 잘 보내는 법')+'</b><span>내 사주로 보는 남은 올해 사용법</span><i>'+go+'</i></button></div>';
+   '<button class="door" '+att('love')+'>'+ic('door_love',40,'d-ic')+'<span class="d-tag">LOVE</span><b>연애운 편지</b><span>끌리는 사람 · 반복되는 패턴 · 타이밍</span><i>'+go+'</i></button>'+
+   '<button class="door" '+att('reunion')+'>'+ic('door_reunion',40,'d-ic')+'<span class="d-tag">BACK TO YOU</span><b>재회운</b><span>다시 연락 올까? 타이밍까지</span><i>'+go+'</i></button>'+
+   '<button class="door wide" '+att('month')+'>'+ic('door_december',40,'d-ic')+'<span class="d-tag">'+(new Date().getMonth()===11?'DECEMBER':'NOV · DEC')+'</span><b>'+(new Date().getMonth()===11?'남은 12월 잘 보내는 법':'남은 11·12월 잘 보내는 법')+'</b><span>내 사주로 보는 남은 올해 사용법</span><i>'+go+'</i></button></div>';
 }
 function vLand(){
   var L=LANDS[GO];
@@ -1421,12 +1457,12 @@ window.addEventListener('hashchange', function(){ var h=location.hash.replace('#
 var NAV = [['home','Home'],['chart','Manse'],['letters','Letter'],['ask','Ask'],['talk','Talk'],['people','Friends']];
 function renderNav(){
   document.getElementById('nav').innerHTML = NAV.map(function(n){
-    return '<a href="#'+n[0]+'" data-go="'+n[0]+'" '+(route===n[0]||((route==='match'||route==='squad')&&n[0]==='people')||(route==='luck'&&n[0]==='home')||(route==='ask'&&sub==='love'&&n[0]==='love')||(route==='muse'&&n[0]==='home')||(route==='read'&&n[0]==='letters')?'aria-current="page"':'')+'><span class="emo" aria-hidden="true">'+EMO[n[0]]+'</span>'+n[1]+'</a>';
+    return '<a href="#'+n[0]+'" data-go="'+n[0]+'" '+(route===n[0]||((route==='match'||route==='squad')&&n[0]==='people')||(route==='luck'&&n[0]==='home')||(route==='ask'&&sub==='love'&&n[0]==='love')||(route==='muse'&&n[0]==='home')||(route==='read'&&n[0]==='letters')?'aria-current="page"':'')+'>'+ic(NAV_IC[n[0]],27,'nv')+n[1]+'</a>';
   }).join('');
 }
 function render(){
   var navEl=document.querySelector('.nav'); navEl.style.display=state.profiles.length?'':'none';
-  var fab=document.getElementById('askFab'); if(!fab){ fab=document.createElement('button'); fab.id='askFab'; fab.className='ask-fab'; fab.innerHTML='💌 주주에게 묻기'; document.body.appendChild(fab); fab.addEventListener('click',function(){ track('fab'); go('talk'); }); }
+  var fab=document.getElementById('askFab'); if(!fab){ fab=document.createElement('button'); fab.id='askFab'; fab.className='ask-fab'; fab.innerHTML=ic('fab_ask',20)+' 주주에게 묻기'; document.body.appendChild(fab); fab.addEventListener('click',function(){ track('fab'); go('talk'); }); }
   fab.style.display=(landMode||!state.profiles.length||route==='talk')?'none':'';
   if(landMode){ navEl.style.display='none'; $app.innerHTML = vLand(); return; }
   if(route==='gift'&&giftIn){ if(state.profiles.length&&!cur()) state.currentId=state.profiles[0].id; fab.style.display='none'; $app.innerHTML = vGift(); renderNav(); if(!state.profiles.length) navEl.style.display='none'; return; }
@@ -1443,8 +1479,8 @@ function header(){
   var p=cur(), d=new Date(), c=chartOf(p), t=E.today(c);
   return '<header class="hello"><div><h1>Hello,<span class="nm">'+esc(p.name)+'.</span></h1>'+
     '<div class="date">'+DAYS[d.getDay()]+', '+MONTHS[d.getMonth()]+' '+d.getDate()+' · 음력 '+t.lunar+' · '+t.dayKo+'일</div></div>'+
-    '<img class="hl-rab" src="'+RAB.silw+'" alt=""><span class="hl-spk" style="right:142px;top:22px">✦</span><span class="hl-spk" style="right:48px;top:86px;font-size:9px;color:#fff">✦</span>'+
-    '<button class="iconbtn" data-act="switch" aria-label="다른 사람 사주 보기"><span class="emo">📁</span></button></header>'+(({letters:1,ask:1,talk:1,reunion:1,match:1,luck:1})[route]?toneChip():'');
+    '<img class="hl-rab" src="art/deco_rabbit_run.webp" alt=""><img class="hl-spk" src="art/s/common_sparkle_white.webp" alt="" style="right:150px;top:20px;width:14px"><img class="hl-spk" src="art/s/common_sparkle_white.webp" alt="" style="right:52px;top:88px;width:9px">'+
+    '<button class="iconbtn" data-act="switch" aria-label="다른 사람 사주 보기">'+ic('head_other',26)+'</button></header>'+(({letters:1,ask:1,talk:1,reunion:1,match:1,luck:1})[route]?toneChip():'');
 }
 
 /* ============ 일주 페르소나 카드 ============ */
@@ -1497,7 +1533,7 @@ function luckyKit(p){
          '토':{c:'베이지 · 카멜',hex:'#D8B98E',n:'5 · 10',dir:'집 · 사무실 근처',time:'오후 1~3시',item:'도자기 머그, 따뜻한 밥',why:'중심 잡는 흙 기운'},
          '금':{c:'실버 · 화이트',hex:'#C9CED6',n:'4 · 9',dir:'서쪽',time:'저녁 5~9시',item:'실버 액세서리, 정리된 책상',why:'딱 끊고 정리하는 쇠 기운'},
          '수':{c:'네이비 · 블랙',hex:'#3E4A6B',n:'1 · 6',dir:'북쪽',time:'밤 9~11시',item:'물병, 필사 노트',why:'차분히 흐르는 물 기운'}}[el];
-  function sq(label,val,sub){ return '<div class="sq kit"><div class="sq-h">'+label+'</div><div class="kit-v">'+val+'</div><div class="tiny muted">'+sub+'</div></div>'; }
+  function sq(label,val,sub){ return '<div class="sq kit"><div class="sq-h">'+ic(({'행운 컬러':'lucky_color','행운 숫자':'lucky_number','좋은 방향':'lucky_direction','골든 타임':'lucky_time'})[label]||'lucky_item',20)+label+'</div><div class="kit-v">'+val+'</div><div class="tiny muted">'+sub+'</div></div>'; }
   return '<div class="kit-wrap"><div class="kit-top"><span class="hl"><b>Lucky Pouch · 오늘의 행운 키트</b></span><span class="tiny muted">'+el+' 기운 채우는 날 · '+K.why+'</span></div>'+
     '<div class="sqgrid">'+
      sq('행운 컬러','<span class="kit-dot" style="background:'+K.hex+'"></span>'+K.c,'옷이나 네일, 폰케이스로 한 군데만')+
@@ -1597,7 +1633,7 @@ function drawStreak(){
 function untilMidnight(){ var n=new Date(), m=new Date(n); m.setHours(24,0,0,0); var s=Math.max(0,(m-n)/1000|0); return Math.floor(s/3600)+'시간 '+Math.floor(s%3600/60)+'분'; }
 function stamps(n){
   var k = n===0 ? 0 : ((n-1)%7)+1, out='';
-  for(var i=1;i<=7;i++) out+='<span class="dstp'+(i<=k?' on':'')+'">'+(i<=k?SVG.heart:i)+'</span>';
+  for(var i=1;i<=7;i++) out+='<span class="dstp'+(i<=k?' on':'')+'">'+(i<=k?ic('stamp_done',26):i)+'</span>';
   return '<div class="dstps">'+out+'</div>';
 }
 function drScore(label,v){ return '<div class="dr-bar"><span>'+label+'</span><span class="tr"><i style="width:'+v+'%"></i></span><b>'+v+'</b></div>'; }
@@ -1606,7 +1642,7 @@ function dailyDraw(p){
   if(!drawnToday() && moodAsk) return moodHTML();
   if(!drawnToday()){
     return '<section class="draw sealed"><div class="dr-tag">TODAY\'S LETTER · '+dd+'</div>'+
-      '<button class="dr-env" data-act="draw" aria-label="오늘의 편지 뜯기"><span class="dr-flap"></span>'+ENV_V+'<span class="dr-seal">💗</span><span class="dr-hint">탭해서 뜯기</span></button>'+
+      '<button class="dr-env art" data-act="draw" aria-label="오늘의 편지 뜯기"><img class="ev-c" src="art/lt/envelope_closed.webp" alt=""><img class="ev-o" src="art/lt/envelope_opening.webp" alt=""><span class="dr-hint">탭해서 뜯기</span></button>'+
       '<h2 class="dr-h">오늘 '+esc(p.name)+'한테 온 편지 한 장</h2><p class="dr-p">매일 무료 · 하루 한 장 · 자정에 새 편지</p>'+
       stamps(n)+'<p class="dr-streak">'+(n?'<b>'+n+'일째</b> 편지 받는 중 · 오늘 뜯으면 '+(n+1)+'일째':'7일 연속 받으면 도장판 완성')+'</p></section>';
   }
@@ -1615,13 +1651,13 @@ function dailyDraw(p){
   var focusCard = f ? '<div class="dr-focus"><b>네가 고른 고민 · '+FOCUS_KO[f]+'</b><p>'+(f==='me'?CAT_T.sense[band(S.sense)]+' 오늘 개운 하나: '+r.ritual+'.':CAT_T[f][band(S[f])])+'</p></div>' : '';
   return '<section class="draw open"><div class="dr-tag">TODAY\'S LETTER · '+dd+' · '+r.t.dayKo+'일</div>'+me+
     '<div class="dr-kw">#'+r.T.kw+'</div><p class="dr-line">'+r.T.line+'</p>'+(r.line2?'<p class="dr-line2">'+r.line2+'</p>':'')+focusCard+
-    '<div class="dr-cats">'+catOrder(r).map(function(k){ return '<div class="dr-cat'+(k[0]===f?' f':'')+'"><div class="dr-ch"><b>'+k[1]+'</b><span class="tr"><i style="width:'+S[k[0]]+'%"></i></span><em>'+S[k[0]]+'</em></div><p>'+CAT_T[k[0]][band(S[k[0]])]+'</p></div>'; }).join('')+'</div>'+
+    '<div class="dr-cats">'+catOrder(r).map(function(k){ return '<div class="dr-cat'+(k[0]===f?' f':'')+'"><div class="dr-ch"><b>'+ic(({love:'score_heart',work:'score_focus',money:'score_wallet',energy:'score_battery',social:'score_people',sense:'score_intuition'})[k[0]],20)+k[1]+'</b><span class="tr"><i style="width:'+S[k[0]]+'%"></i></span><em>'+S[k[0]]+'</em></div><p>'+CAT_T[k[0]][band(S[k[0]])]+'</p></div>'; }).join('')+'</div>'+
     '<div class="dr-grid"><div><b>오늘 할 것</b><span>'+r.T.doo+'</span></div><div><b>오늘 참을 것</b><span>'+r.T.dont+'</span></div>'+
     '<div><b>행운 컬러</b><span><i class="kit-dot" style="background:'+r.K.hex+'"></i>'+r.K.c+'</span></div><div><b>골든 타임</b><span>'+r.K.time+'</span></div></div>'+
     '<div class="dr-life"><div class="dr-life-h">오늘 생활 처방 · '+r.el+' 기운 채우기</div>'+
-      '<div class="dr-li"><b>점심</b><span>'+r.lunch+'</span></div><div class="dr-li"><b>저녁</b><span>'+r.dinner+'</span></div>'+
-      '<div class="dr-li"><b>럭키 스팟</b><span>'+r.spot+'</span></div><div class="dr-li"><b>오늘의 귀인</b><span>'+r.guiin+'</span></div>'+
-      '<div class="dr-li"><b>개운 한 가지</b><span>'+esc(r.ritual)+'</span></div></div>'+
+      '<div class="dr-li"><b>'+ic('rx_lunch',20)+'점심</b><span>'+r.lunch+'</span></div><div class="dr-li"><b>'+ic('rx_dinner',20)+'저녁</b><span>'+r.dinner+'</span></div>'+
+      '<div class="dr-li"><b>'+ic('rx_spot',20)+'럭키 스팟</b><span>'+r.spot+'</span></div><div class="dr-li"><b>'+ic('rx_helper',20)+'오늘의 귀인</b><span>'+r.guiin+'</span></div>'+
+      '<div class="dr-li"><b>'+ic('rx_onething',20)+'개운 한 가지</b><span>'+esc(r.ritual)+'</span></div></div>'+
     '<div class="grid2" style="margin-top:12px"><button class="btn" data-act="drawCard">카드로 저장</button><button class="btn ghost" data-act="drawShare">친구한테 보내기</button></div>'+
     '<button class="dr-more" data-act="today">이 기운 더 자세히 · 주주의 아침 편지 →</button>'+
     '<div id="todayOut" class="fortune-text">'+(state.today[p.id+'_'+todayKey()]?'<div class="paper" style="font-size:13px">'+md(state.today[p.id+'_'+todayKey()])+'</div>':'')+'</div>'+
@@ -1718,7 +1754,7 @@ function vGift(){
   var env='<div class="gift-from">From. '+esc(G.f||'친구')+'</div><div class="gift-what">'+GIFT_T[G.k]+'</div>';
   if(!giftOpen) return '<header class="wel"><div class="wel-tag">JUJU\'S LETTER · 선물 편지</div><h1>'+esc(iga(G.f))+'<br><em>편지를 선물</em>했어요</h1></header>'+
     win('gift_letter.exe','<div class="draw" style="text-align:center">'+env+
-      '<button class="dr-env" data-act="giftTear" aria-label="선물 봉투 열기"><span class="dr-flap"></span>'+ENV_V+'<span class="dr-seal">💗</span><span class="dr-hint">탭해서 열기</span></button>'+
+      '<button class="dr-env art" data-act="giftTear" aria-label="선물 봉투 열기"><img class="ev-c" src="art/lt/envelope_closed.webp" alt=""><img class="ev-o" src="art/lt/envelope_opening.webp" alt=""><span class="dr-hint">탭해서 열기</span></button>'+
       '<p class="muted" style="margin:0">열면 네 생일로 쓴 편지가 와. 생일은 네 폰에만 저장돼.</p></div>');
   var body='<div class="gift-card">'+env+(G.m?'<p class="gift-msg">'+esc(G.m)+'</p>':'')+'</div>';
   if(state.profiles.length && !giftNew){
@@ -1754,7 +1790,7 @@ function vHome(){
   var doors=doorsHTML('go');
   return header()+idCard(p)+pearls()+personaCard(p)+
     win('today_letter.exe', dailyDraw(p))+'<div class="sec-h"><h2>Doors</h2><span class="sel">지금 제일 많이 여는 편지</span></div>'+doors+squadBanner()+luckyKit(p)+lace()+
-    '<div class="folders">'+folders.map(function(f,i){return '<button class="folder" data-go="'+f[0]+'">'+SVG.folder(i)+'<span class="f-stk">'+stk(f[3],48)+'</span><span class="lace-tab" aria-hidden="true"></span><span class="lbl"><b>'+f[1]+'</b><small>'+f[2]+'</small></span></button>';}).join('')+'</div>'+menuGrid()+
+    '<div class="folders">'+folders.map(function(f,i){return '<button class="folder" data-go="'+f[0]+'">'+SVG.folder(i)+'<span class="f-stk">'+ic(({chart:'nav_manse',letters:'home_letter',ask:'home_ask',luck:'home_luck',muse:'home_muse',match:'home_match'})[f[0]]||'home_squad',48)+'</span><span class="lace-tab" aria-hidden="true"></span><span class="lbl"><b>'+f[1]+'</b><small>'+f[2]+'</small></span></button>';}).join('')+'</div>'+menuGrid()+
     (function(){ var un=allLetters().filter(function(l){return !isOpened(l.key);}); return un.length?envRow(un[0].key, '안 읽은 편지 '+un.length+'통 · '+un[0].title):''; })()+roster()+'<p style="margin:0 0 6px"><button class="btn" data-act="quickgo">＋ 생년월일로 새 사주 보기</button></p><div class="grid2"><button class="btn ghost" data-act="openLetter" data-ch="s_new'+(new Date().getFullYear()+1)+'">'+(new Date().getFullYear()+1)+' 신년운세</button><button class="btn ghost" data-go="match">♡ 궁합 순위</button></div><div class="grid2" style="margin-top:6px"><button class="btn ghost" data-go="reunion">재회운</button><button class="btn ghost" data-go="ask">요즘 질문</button></div>'+
     '<button class="row" data-go="luck" style="margin-top:10px"><span class="ic">'+OBJ.pearl(36)+'</span><span class="t"><b>오늘의 개운 미션</b><span>'+esc(todayMission(p).text)+' · '+todayMission(p).el+' 채우기</span></span><span class="check">GO</span></button>'+
     '<div class="sec-h"><h2>Flow</h2><span class="sel">지금 흐르는 운</span></div>'+
@@ -1964,7 +2000,7 @@ function vSquad(){
 }
 function squadBanner(){
   var P=state.profiles, ids=P.slice(0,5).map(function(p){return p.id;});
-  return '<button class="squad-banner" data-go="squad"><span class="sb-new">NEW</span><div class="sb-top"><span>'+stk('bow',38)+'</span><div><b>우리 무리 궁합</b><small>친구 2~5명 관계도 + 무리 편지</small></div></div>'+
+  return '<button class="squad-banner" data-go="squad"><span class="sb-new">NEW</span><div class="sb-top"><span>'+ic('home_squad',40)+'</span><div><b>우리 무리 궁합</b><small>친구 2~5명 관계도 + 무리 편지</small></div></div>'+
     (P.length>=2?'<div class="sb-map">'+squadSvg(ids)+'</div>':'<div class="sb-empty">친구 생일 넣고 우리 무리 케미 보기 →</div>')+'<span class="sb-cta">무리 궁합 보러 가기 ♡</span></button>';
 }
 
@@ -1989,7 +2025,7 @@ function vMatch(){
     '<div style="display:flex;align-items:baseline;gap:10px"><span class="script" style="font-size:39.5px;line-height:1">'+rb.score+'</span><span class="muted">/ 100 · '+esc(B.name)+'은(는) '+esc(A.name)+'에게 '+rb.tenAB+', 반대로는 '+rb.tenBA+'</span></div>'+
     '<div style="margin-top:8px">'+rb.why.map(function(w){ return '<div class="star-card'+(w.n>0?' good':'')+'" style="padding:7px 10px"><b>'+(w.n>0?'+':'')+w.n+'</b> <span style="font-size:11.5px">'+esc(w.t)+'</span></div>'; }).join('')+'</div>'+
     '<button class="btn" style="margin-top:10px" data-act="match">'+(saved?'궁합 편지 다시 받기':'궁합 편지 받기 (AI 상세 풀이)')+'</button>');
-  return header()+'<div class="sec-h"><h2>Match</h2><span class="sel">Bebe Match Card · 궁합 순위</span></div>'+'<button class="row" data-go="squad" style="margin-bottom:10px;background:var(--blush)"><span class="ic">'+stk('bow',36)+'</span><span class="t"><b>우리 무리 궁합 보기</b><span>2~5명 관계도 + 무리 편지</span></span><span class="check">GO</span></button>'+
+  return header()+'<div class="sec-h"><h2>Match</h2><span class="sel">Bebe Match Card · 궁합 순위</span></div>'+'<button class="row" data-go="squad" style="margin-bottom:10px;background:var(--blush)"><span class="ic">'+ic('home_squad',36)+'</span><span class="t"><b>우리 무리 궁합 보기</b><span>2~5명 관계도 + 무리 편지</span></span><span class="check">GO</span></button>'+
     win('match_rank.exe','<label class="l" for="m_a">누구 기준으로 볼까요?</label><select class="inp" id="m_a">'+P.map(function(p){return '<option value="'+p.id+'" '+(p.id===A.id?'selected':'')+'>'+esc(p.name)+' ('+esc(p.relation)+')</option>';}).join('')+'</select>'+
       '<p class="tiny muted" style="margin:8px 0 12px">일간 합·상생, 일지(배우자 자리) 합·충·원진, 띠, 오행 보완, 천을귀인 교차로 매긴 규칙 기반 점수예요.</p>'+list)+
     (pairs.length>1?win('all_couples_top5.exe','<table class="seun"><tbody>'+top+'</tbody></table>'):'')+
@@ -2019,7 +2055,7 @@ function vAsk(){
   }
   return header()+'<div class="sec-h"><h2>Ask</h2><span class="sel">요즘 다들 묻는 질문</span></div>'+
     '<p class="muted" style="margin:-4px 2px 14px;font-size:11.5px">SNS·AI 사주에서 가장 많이 나오는 고민들로 골랐어요. 질문을 누르면 '+esc(p.name)+'님 만세력으로 바로 풀어드려요.</p>'+
-    '<div class="folders">'+TOPICS.slice().sort(function(a,b){return (b.k==='love')-(a.k==='love');}).map(function(T,i){ return '<button class="folder" data-act="topic" data-k="'+T.k+'">'+SVG.folder('t'+i)+'<span class="lace-tab" aria-hidden="true"></span><span class="lbl"><b>'+T.t+'</b><small>'+T.ko+'</small></span></button>'; }).join('')+'</div>';
+    '<div class="folders">'+TOPICS.slice().sort(function(a,b){return (b.k==='love')-(a.k==='love');}).map(function(T,i){ return '<button class="folder" data-act="topic" data-k="'+T.k+'">'+SVG.folder('t'+i)+'<span class="f-stk">'+ic(({reunion:'topic_reunion',love:'topic_love',marry:'topic_marriage',work:'topic_work',money:'topic_money',year:'menu_newyear',me:'topic_me',people:'topic_people'})[T.k]||'topic_me',44)+'</span><span class="lace-tab" aria-hidden="true"></span><span class="lbl"><b>'+T.t+'</b><small>'+T.ko+'</small></span></button>'; }).join('')+'</div>';
 }
 var openQ=null;
 function runAskCustom(q,T){ state.customQ=state.customQ||{}; var arr=state.customQ[T.k]=state.customQ[T.k]||[]; arr.push(q); save(); var idx=T.qs.length+arr.length-1; render(); runAsk('q_'+T.k+'_'+idx, q, true); }
@@ -2285,7 +2321,7 @@ function selfcareHtml(p){
    '<p class="muted" style="margin:-4px 2px 10px;font-size:11.5px">'+esc(p.name)+'님 개운 오행에 맞춰 고른 루틴이에요. 이번 주에 한 건 체크!</p>'+
    '<div class="rt-prog"><div class="rt-bar"><span style="width:'+(done/list.length*100)+'%"></span></div><b>'+done+' / '+list.length+'</b></div>'+
    list.map(function(r){ var on=!!wk[r.id];
-     return '<div class="rt'+(on?' on':'')+'"><span class="rt-stk">'+stk(RSTK[r.id]||'plaid',40)+'</span><div class="rt-main"><div class="rt-title"><span class="hl">'+esc(r.t)+'</span><span class="rt-el">'+r.el.join('·')+'</span></div>'+
+     return '<div class="rt'+(on?' on':'')+'"><span class="rt-stk">'+ic(({stretch:'ritual_yoga',morning10:'ritual_morning',sunwalk:'ritual_sunwalk',run:'ritual_running',cook:'ritual_cooking',pilates:'ritual_yoga',money:'ritual_money',routine:'ritual_morning',declutter:'ritual_declutter',notdo:'ritual_detox',pilsa:'ritual_copying',gratitude:'ritual_gratitude',meditate:'ritual_sleep',detox:'ritual_detox',kindself:'ritual_bath',sleep:'ritual_sleep',bath:'ritual_bath',skincare:'ritual_bath',tidy:'ritual_declutter',walk:'ritual_sunwalk',cat:'deco_rabbit_sleep'})[r.id]||'common_sparkle_black',40)+'</span><div class="rt-main"><div class="rt-title"><span class="hl">'+esc(r.t)+'</span><span class="rt-el">'+r.el.join('·')+'</span></div>'+
        '<div class="rt-how">'+esc(r.how)+'</div>'+
        '<div class="rt-why"><span class="lb lb-p">사주</span>'+esc(r.why)+'</div><div class="rt-why"><span class="lb lb-b">실제</span>'+esc(r.sci)+'</div></div>'+
        '<button class="rt-check" data-act="habit" data-id="'+r.id+'" aria-pressed="'+on+'" aria-label="'+esc(r.t)+' 이번 주 완료">'+(on?OBJ.pearl(30):'')+'<span>'+(on?'완료':'체크')+'</span></button></div>';
@@ -2464,7 +2500,7 @@ var PRETTY_M={
 function prettyCard(c,g){
   var M=g==='M', x=(M?PRETTY_M:PRETTY)[c.dayGanKo]; if(!x) return '';
   return '<div class="sq wide rep"><div class="sq-h">일간별 '+(M?'매력':'예쁜')+' 포인트</div>'+
-    '<div style="display:flex;gap:10px;align-items:center;margin-bottom:6px">'+stk('facemask',44)+'<div><b class="hl">'+x[0]+'('+c.dayGanKo+') 타입</b><div class="tiny muted">일간 = 사주에서 나 자신</div></div></div>'+
+    '<div style="display:flex;gap:10px;align-items:center;margin-bottom:6px">'+ic('gan_'+({'갑':'gap','을':'eul','병':'byeong','정':'jeong','무':'mu','기':'gi','경':'gyeong','신':'sin','임':'im','계':'gye'})[c.dayGanKo],44)+'<div><b class="hl">'+x[0]+'('+c.dayGanKo+') 타입</b><div class="tiny muted">일간 = 사주에서 나 자신</div></div></div>'+
     '<p style="margin:0 0 6px">'+x[1]+'</p><p class="tiny" style="margin:0"><b>찐 포인트</b> · '+x[2]+'</p></div>';
 }
 function reportCards(p){

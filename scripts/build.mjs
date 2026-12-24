@@ -1,7 +1,7 @@
 // Cloudflare 빌드: 배포 파일을 dist/로 모으고, 환경 변수 MIXPANEL_TOKEN을 dist/track.js에 넣는다.
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 
-const FILES = ["index.html", "ilgan", "privacy.html", "track.js", "_redirects", "icon-192.png", "icon-512.png", "manifest.webmanifest"];
+const FILES = ["index.html", "ilgan", "privacy.html", "track.js", "_redirects", "icon-192.png", "icon-512.png", "manifest.webmanifest", "art"];
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist");
 for (const f of FILES) cpSync(f, `dist/${f}`, { recursive: true });

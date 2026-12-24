@@ -28,7 +28,7 @@ cd .. && git add -A && git commit -m "..." && git push
 ## 앱 현재 상태
 - 랜딩: `?go=love|year|luck|squad|muse|reunion|month&src=<유입처>`. 화면 하나에 버튼 하나.
 - 디자인 기준 = 기존 아티팩트(11/18판, 커밋 4a38170의 index.html). Hello 필기체 헤더, 필기체 섹션 제목, 얇은 #8d7a75 테두리 둥근 카드(18~20px, 진한 그림자 없음), .exe 창. 조선굴림체(`--point`)는 이름·일주·카드 제목·한자에만. 새 화면도 이 규칙으로.
-- 12/24 키컬러 핑크·블랙·화이트: 흰 바탕+분홍 도트, 선·글자 #161616, 포인트 #D6457E·#FFD6E8. 헤더는 검정 띠+흰 토끼 실루엣(`RAB`), 하단 메뉴 검정. 아이콘은 아이폰 기본 이모지(`EMO`)와 구드 스티커만. 토끼는 직접 만든 도형(남의 그림 따라 그리지 않기). 가는 선 리본만 허용, 만화풍 리본 스티커 금지. 학생증 사진 자리 = 캐릭터 고르기(`CHARS`, 뮤즈 캐릭터 오면 추가). 봉투는 레이스(임시: 배경 소스 lace_white·satin_pink_lace).
+- 12/24 키컬러 핑크·블랙·화이트: 흰 바탕+분홍 도트, 선·글자 #161616, 포인트 #D6457E·#FFD6E8. 헤더는 검정 띠+뛰는 토끼, 하단 메뉴 검정. 그림은 영은 확정 '가는 선 타투' 화풍: `art/`(아이콘 100개 webp, 28px 미만은 `art/s/`, 캐릭터 `art/ch/`, 봉투·편지지 `art/lt/`), 넣을 땐 `ic(이름,크기)`. 원본은 프로젝트 파일 jujus_icons·jujus_avatars·jujus_letter_art. 토끼는 직접 만든 도형(남의 그림 따라 그리지 않기). 가는 선 리본만 허용, 만화풍 리본 스티커 금지. 학생증 사진 자리 = 캐릭터 5종 고르기(`CHARS`), 사진도 가능.
 - 하단 메뉴 6칸: Home / Manse / Letter / Ask / Talk / Friends. `love` 라우트는 ask/love를 묶고 해시는 `#love`(홈 문 카드로 들어감).
 - 홈: 학생증 → 일주 페르소나 → today_letter.exe(오늘의 편지 뽑기) → 문 3개 → 무리 배너 → Lucky Pouch → 폴더 → 편지 메뉴 → Flow. 접힌 영역 없음.
 - 개운법: this_week_plan.exe(7일 일진별 무엇·언제·왜, `luckPlan`). 추구미 상세: borrow_mood.exe·dont_copy.exe·내 버전 공식(`museDeep`, `MOOD_EL`).
