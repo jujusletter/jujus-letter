@@ -418,6 +418,7 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .ps-box{background:var(--blush);border-radius:6px;padding:12px}
 .ps-box b{display:block;font-size:13px;margin-bottom:6px;color:#B4466F}
 .ps-box span{display:block;font-size:12px;line-height:1.6;color:#3d2f2c;letter-spacing:-0.03em}
+html.cap .nav,html.cap .ask-fab,html.cap .toast{display:none!important}
 .ask-fab{position:fixed;right:16px;bottom:92px;z-index:40;border:none;border-radius:999px;background:#B4466F;color:#fff;font:inherit;font-weight:800;font-size:14px;padding:13px 18px;box-shadow:0 6px 16px rgba(120,40,70,.3);cursor:pointer;letter-spacing:-0.03em}
 .doors{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}
 .door{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:16px 14px;border:1.5px solid var(--cocoa);background:var(--blush);border-radius:6px;cursor:pointer;color:inherit;font:inherit;box-shadow:3px 3px 0 var(--cocoa)}
@@ -428,6 +429,23 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .door:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--cocoa)}
 .draw{position:relative;background:#fff;border:1.5px solid var(--cocoa);border-radius:6px;padding:18px 16px 16px;margin:0 0 14px;text-align:center;box-shadow:3px 3px 0 var(--cocoa)}
 .dr-tag{font-size:10px;letter-spacing:.16em;color:var(--cocoa);opacity:.7}
+.md-q{text-align:left;margin:0 0 14px}.md-q>b{display:block;font-size:14px;letter-spacing:-0.04em;color:#3d2f2c;margin-bottom:8px}
+.md-o{display:flex;flex-wrap:wrap;gap:6px}
+.md-c{border:1.5px solid var(--cocoa);background:#fff;border-radius:99px;padding:8px 13px;font:inherit;font-size:12.5px;color:#3d2f2c;cursor:pointer;letter-spacing:-0.03em}
+.md-c.on{background:#FFD6E8;border-color:#B4466F;color:#B4466F;font-weight:700}
+.draw.asking .btn[disabled]{opacity:.45}
+.dr-me{display:flex;justify-content:center;gap:6px;margin:8px 0 0;font-size:11.5px}.dr-me span{color:#8a7a7c;padding:3px 0}.dr-me b{background:#FFD6E8;color:#B4466F;border-radius:99px;padding:3px 10px}
+.dr-line2{margin:-6px 0 12px;font-size:13px;color:#6b5d62;letter-spacing:-0.03em;line-height:1.55}
+.dr-focus{background:#FFF6E3;border:1.5px dashed #d9b98a;border-radius:6px;padding:10px 12px;margin:0 0 12px;text-align:left}.dr-focus b{font-size:12px;color:#B4466F}.dr-focus p{margin:3px 0 0;font-size:13px;line-height:1.5;color:#3d2f2c;letter-spacing:-0.03em}
+.dr-cats{display:grid;gap:8px;margin:0 0 12px;text-align:left}
+.dr-cat{border-bottom:1px dashed #ecd3db;padding:0 0 8px}.dr-cat:last-child{border:none}
+.dr-ch{display:grid;grid-template-columns:74px 1fr 26px;gap:8px;align-items:center}.dr-ch b{font-size:12.5px;color:#3d2f2c;letter-spacing:-0.04em}.dr-ch em{font-style:normal;font-weight:800;font-size:12.5px;text-align:right;color:#3d2f2c}
+.dr-ch .tr{height:9px;background:var(--blush);border-radius:99px;overflow:hidden}.dr-ch .tr i{display:block;height:100%;background:var(--rose);border-radius:99px}
+.dr-cat p{margin:4px 0 0;font-size:12px;color:#6b5d62;letter-spacing:-0.03em;line-height:1.5}
+.dr-cat.f .dr-ch b{color:#B4466F}.dr-cat.f .tr i{background:#B4466F}
+.dr-life{margin:10px 0 0;border:1.5px solid var(--cocoa);border-radius:6px;padding:10px 12px 4px;text-align:left;background:#fff}
+.dr-life-h{font-size:10px;letter-spacing:.12em;color:var(--cocoa);opacity:.75;margin-bottom:6px}
+.dr-li{display:grid;grid-template-columns:78px 1fr;gap:8px;padding:6px 0;border-top:1px dashed #ecd3db;font-size:12.5px}.dr-li:first-of-type{border-top:none}.dr-li b{color:#B4466F}.dr-li span{color:#3d2f2c;letter-spacing:-0.03em}
 .dr-env.tearing{animation:drTear .38s ease-in forwards}
 @keyframes drTear{to{transform:translateY(-14px) scale(1.06);opacity:0}}
 .dr-env{position:relative;display:block;width:210px;height:128px;margin:14px auto 12px;border:1.5px solid var(--cocoa);border-radius:4px;background:var(--blush);cursor:pointer;overflow:hidden;animation:drWiggle 2.4s ease-in-out infinite}
@@ -1420,6 +1438,53 @@ var DRAW_T={
 };
 var LUCK_EL={'목':{c:'세이지 그린',hex:'#9DBF9E',n:'3 · 8',time:'아침 5~9시'},'화':{c:'체리 레드',hex:'#E5677D',n:'2 · 7',time:'낮 11시~3시'},'토':{c:'베이지 · 카멜',hex:'#D8B98E',n:'5 · 10',time:'오후 1~3시'},'금':{c:'실버 · 화이트',hex:'#C9CED6',n:'4 · 9',time:'저녁 5~9시'},'수':{c:'네이비 · 블랙',hex:'#3E4A6B',n:'1 · 6',time:'밤 9~11시'}};
 function hashStr(s){ var h=2166136261; for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+/* 오늘의 편지 전 기분 질문 2개 (오전·오후·밤 세트). 답은 이 브라우저에만 저장, 측정엔 시간대·건너뜀만 */
+var MOOD_Q={
+ am:[{q:'일어나자마자 내 배터리는?',o:[['hi','풀충전, 오늘 뭐든 됨'],['low','반쯤… 커피부터'],['empty','눈만 겨우 뜬 상태']]},
+     {q:'오늘 제일 신경 쓰이는 건?',o:[['love','그 사람 연락'],['work','해야 할 일'],['money','통장 잔고'],['me','그냥 내 마음']]}],
+ pm:[{q:'지금 내 배터리 남은 거?',o:[['hi','아직 쌩쌩'],['low','살짝 방전 중'],['empty','퇴근만 기다림']]},
+     {q:'남은 오늘, 제일 신경 쓰이는 건?',o:[['love','연락 올까 말까'],['work','못 끝낸 일'],['money','이번 달 카드값'],['me','내 기분 관리']]}],
+ night:[{q:'오늘 하루 끝난 내 배터리는?',o:[['hi','생각보다 멀쩡'],['low','적당히 지침'],['empty','완전 방전']]},
+     {q:'자기 전 머릿속에 남은 건?',o:[['love','그 사람 생각'],['work','내일 할 일'],['money','오늘 쓴 돈'],['me','그냥 내 기분']]}]
+};
+function moodSlot(){ var h=new Date().getHours(); return h>=5&&h<12?'am':h>=12&&h<18?'pm':'night'; }
+var moodAsk=false, moodAns={};
+function moodToday(){ var m=(state.moods||{})[todayKey()]; return m||null; }
+function moodHTML(){
+  var Q=MOOD_Q[moodSlot()];
+  return '<section class="draw asking"><div class="dr-tag">TODAY\'S LETTER · 뜯기 전에 두 개만</div>'+
+   '<p class="dr-p" style="margin:6px 0 12px">고른 답이 오늘 편지에 그대로 들어가요</p>'+
+   Q.map(function(x,qi){ return '<div class="md-q"><b>'+(qi+1)+'. '+x.q+'</b><div class="md-o">'+x.o.map(function(o){ return '<button class="md-c'+(moodAns[qi]===o[0]?' on':'')+'" data-act="mood" data-mq="'+qi+'" data-v="'+o[0]+'">'+o[1]+'</button>'; }).join('')+'</div></div>'; }).join('')+
+   '<button class="btn" data-act="moodGo"'+(moodAns[0]&&moodAns[1]?'':' disabled')+' style="margin-top:6px">오늘 편지 뜯기 ♡</button>'+
+   '<button class="dr-more" data-act="moodSkip">건너뛰고 바로 뜯기</button></section>';
+}
+function finishDraw(skipped){
+  var dd=drawDays(), k=todayKey();
+  if(!skipped){ state.moods=state.moods||{}; var keep={}; keep[k]={slot:moodSlot(),energy:moodAns[0],focus:moodAns[1]}; state.moods=keep; }
+  if(dd.indexOf(k)<0){ dd.push(k); state.draws=dd.slice(-60); jl('daily_letter_opened',{ilgan:ilganOf(cur()),streak:drawStreak()}); }
+  jl('mood_answered',{slot:moodSlot(),skipped:!!skipped});
+  save(); moodAsk=false; moodAns={}; track('draw'); render();
+}
+var CAT=[['love','두근 지수'],['work','집중 모드'],['money','지갑 사정'],['energy','배터리'],['social','인맥 온도'],['sense','직감 레이더']];
+var CAT_T={
+ love:['먼저 연락해도 손해 안 보는 날. 답장 속도는 신경 꺼.','설렘은 있는데 확신은 아직. 오늘은 살짝 떠보기만.','오늘은 연애 얘기 쉬어가. 괜히 서운한 말 나와.'],
+ work:['집중력 올라오는 날. 제일 어려운 거 하나 먼저 해치워.','평타는 치는 날. 마감만 지키면 충분해.','실수 나기 쉬워. 보내기 전에 한 번 더 읽기.'],
+ money:['들어오는 운. 포인트·환급 같은 작은 돈부터 챙겨.','쓸 땐 쓰고 아낄 땐 아끼는 보통 날.','장바구니는 내일 다시 보기. 오늘 결제는 미루자.'],
+ energy:['몸이 따라와 주는 날. 미뤄둔 운동 딱 좋아.','오후에 한 번 꺼지니까 간식 하나 챙겨.','오늘은 충전이 일이야. 일찍 눕는 게 개운법.'],
+ social:['사람 만나면 일이 풀려. 약속 잡아도 좋아.','편한 사람 한두 명이면 충분해.','단톡은 읽기만. 말 아끼면 반은 간다.'],
+ sense:['촉이 맞는 날. 처음 든 느낌 믿어.','헷갈리면 메모해두고 내일 정해.','오늘 촉은 쉬는 중. 믿는 사람 말 듣고 정하자.']
+};
+var SOC={'비견':70,'겁재':64,'식신':80,'상관':72,'편재':82,'정재':66,'편관':58,'정관':74,'편인':54,'정인':76};
+var SEN={'비견':62,'겁재':60,'식신':70,'상관':76,'편재':64,'정재':58,'편관':66,'정관':60,'편인':86,'정인':78};
+var FOOD={'목':{l:['쌈밥 정식','비빔밥','샐러드 랩','나물 덮밥'],d:['월남쌈','샤브샤브','두부 버섯 전골','쌀국수']},
+ '화':{l:['떡볶이','김치찌개','마라탕','제육볶음'],d:['양념치킨','훠궈','토마토 파스타','닭갈비']},
+ '토':{l:['된장찌개 백반','카레라이스','소고기 국밥','고구마 샌드위치'],d:['단호박 수프','감자탕','불고기 덮밥','호박죽']},
+ '금':{l:['잔치국수','크림 리조또','닭가슴살 포케','콩국수'],d:['백숙','두부 스테이크','크림 우동','배추전']},
+ '수':{l:['회덮밥','미역국 정식','냉모밀','초밥'],d:['해물 칼국수','연어 덮밥','어묵탕','장어덮밥']}};
+var SPOT={'목':['공원 벤치','식물 많은 카페','서점 소설 코너','동네 산책로'],'화':['햇빛 드는 창가 자리','조명 예쁜 카페','사진 찍기 좋은 골목','코인 노래방'],'토':['우리 집 소파','동네 단골 빵집','넓은 테이블 있는 카페','도자기 공방'],'금':['깨끗이 치운 책상','네일숍','향 좋은 편집숍','헬스장'],'수':['물가 산책길','반신욕 하는 욕실','도서관','밤 드라이브']};
+var GUIIN={'비견':'나랑 비슷한 고민 하는 친구','겁재':'라이벌인 줄 알았는데 힌트 주는 사람','식신':'맛집 같이 가주는 사람','상관':'내 말에 리액션 잘해주는 사람','편재':'갑자기 연락 온 오랜 지인','정재':'계산 확실한 사람','편관':'잔소리하는 선배 (근데 맞는 말임)','정관':'약속 잘 지키는 어른','편인':'혼자 있게 내버려 두는 사람','정인':'먼저 챙겨주는 엄마 같은 사람'};
+var ENERGY_L={hi:'배터리 넉넉한 날이니까 ',low:'반쯤 남은 배터리로도 충분해. ',empty:'방전된 날엔 버티기만 해도 100점. '};
+var FOCUS_KO={love:'연애',work:'일 · 공부',money:'돈',me:'내 마음'};
 function drawOf(p){
   var c=chartOf(p), t=E.today(c), T=DRAW_T[t.ganTen]||DRAW_T['비견'], Z=DRAW_T[t.zhiTen]||T, h=hashStr(p.id+todayKey());
   var strong={'장생':5,'관대':5,'건록':6,'제왕':6,'목욕':3}, weak={'병':-4,'사':-5,'묘':-4,'절':-6};
@@ -1428,9 +1493,16 @@ function drawOf(p){
   function cl(v){ return Math.max(38, Math.min(97, Math.round(v))); }
   var j=function(k){ return ((h>>k)&7)-3; };
   var g=E.gaeun(c), el=g.helpful[Math.floor(Date.now()/864e5)%g.helpful.length]||g.main;
-  return { t:t, T:T, Z:Z, el:el, K:LUCK_EL[el]||LUCK_EL['목'],
-    love:cl(T.L*0.7+Z.L*0.3+u+j(0)+(loveStar?8:0)), work:cl(T.W*0.7+Z.W*0.3+u+j(3)), money:cl(T.M*0.7+Z.M*0.3+u+j(6)) };
+  var M=moodToday()||{}, eAdj={hi:8,low:-4,empty:-12}[M.energy]||0;
+  var S={love:cl(T.L*0.7+Z.L*0.3+u+j(0)+(loveStar?8:0)), work:cl(T.W*0.7+Z.W*0.3+u+j(3)), money:cl(T.M*0.7+Z.M*0.3+u+j(6)),
+    energy:cl(64+u*2+eAdj+j(9)), social:cl((SOC[t.ganTen]||66)*0.7+(SOC[t.zhiTen]||66)*0.3+j(12)), sense:cl((SEN[t.ganTen]||64)*0.7+(SEN[t.zhiTen]||64)*0.3+j(15))};
+  var fd=FOOD[el]||FOOD['목'], pick=function(a,k){ return a[(h>>>k)%a.length]; };
+  var line2 = M.energy ? ENERGY_L[M.energy]+(M.energy==='empty'?'오늘은 '+T.dont+'만 피하자.':T.doo+'부터 해보자.') : '';
+  return { t:t, T:T, Z:Z, el:el, K:LUCK_EL[el]||LUCK_EL['목'], S:S, love:S.love, work:S.work, money:S.money, M:M, line2:line2,
+    lunch:pick(fd.l,2), dinner:pick(fd.d,5), spot:pick(SPOT[el]||SPOT['목'],8), guiin:GUIIN[t.zhiTen]||GUIIN[t.ganTen]||'', ritual:todayMission(p).text };
 }
+function band(v){ return v>=75?0:v>=60?1:2; }
+function catOrder(r){ var f=r.M.focus; return CAT.slice().sort(function(a,b){ return (b[0]===f)-(a[0]===f); }); }
 function drawDays(){ return (state.draws=state.draws||[]); }
 function drawnToday(){ return drawDays().indexOf(todayKey())>=0; }
 function drawStreak(){
@@ -1448,18 +1520,25 @@ function stamps(n){
 function drScore(label,v){ return '<div class="dr-bar"><span>'+label+'</span><span class="tr"><i style="width:'+v+'%"></i></span><b>'+v+'</b></div>'; }
 function dailyDraw(p){
   var n=drawStreak(), d=new Date(), dd=(d.getMonth()+1)+'.'+d.getDate();
+  if(!drawnToday() && moodAsk) return moodHTML();
   if(!drawnToday()){
     return '<section class="draw sealed"><div class="dr-tag">TODAY\'S LETTER · '+dd+'</div>'+
       '<button class="dr-env" data-act="draw" aria-label="오늘의 편지 뜯기"><span class="dr-flap"></span><span class="dr-seal">'+SVG.heart+'</span><span class="dr-hint">탭해서 뜯기</span></button>'+
       '<h2 class="dr-h">오늘 '+esc(p.name)+'한테 온 편지 한 장</h2><p class="dr-p">매일 무료 · 하루 한 장 · 자정에 새 편지</p>'+
       stamps(n)+'<p class="dr-streak">'+(n?'<b>'+n+'일째</b> 편지 받는 중 · 오늘 뜯으면 '+(n+1)+'일째':'7일 연속 받으면 도장판 완성')+'</p></section>';
   }
-  var r=drawOf(p);
-  return '<section class="draw open"><div class="dr-tag">TODAY\'S LETTER · '+dd+' · '+r.t.dayKo+'일</div>'+
-    '<div class="dr-kw">#'+r.T.kw+'</div><p class="dr-line">'+r.T.line+'</p>'+
-    '<div class="dr-bars">'+drScore('연애',r.love)+drScore('일 · 공부',r.work)+drScore('돈',r.money)+'</div>'+
+  var r=drawOf(p), S=r.S, f=r.M.focus;
+  var me = r.M.energy ? '<div class="dr-me"><span>오늘 너</span><b>'+({hi:'배터리 넉넉',low:'배터리 반쯤',empty:'배터리 방전'})[r.M.energy]+'</b><b>'+FOCUS_KO[f]+' 신경 쓰임</b></div>' : '';
+  var focusCard = f ? '<div class="dr-focus"><b>네가 고른 고민 · '+FOCUS_KO[f]+'</b><p>'+(f==='me'?CAT_T.sense[band(S.sense)]+' 오늘 개운 하나: '+r.ritual+'.':CAT_T[f][band(S[f])])+'</p></div>' : '';
+  return '<section class="draw open"><div class="dr-tag">TODAY\'S LETTER · '+dd+' · '+r.t.dayKo+'일</div>'+me+
+    '<div class="dr-kw">#'+r.T.kw+'</div><p class="dr-line">'+r.T.line+'</p>'+(r.line2?'<p class="dr-line2">'+r.line2+'</p>':'')+focusCard+
+    '<div class="dr-cats">'+catOrder(r).map(function(k){ return '<div class="dr-cat'+(k[0]===f?' f':'')+'"><div class="dr-ch"><b>'+k[1]+'</b><span class="tr"><i style="width:'+S[k[0]]+'%"></i></span><em>'+S[k[0]]+'</em></div><p>'+CAT_T[k[0]][band(S[k[0]])]+'</p></div>'; }).join('')+'</div>'+
     '<div class="dr-grid"><div><b>오늘 할 것</b><span>'+r.T.doo+'</span></div><div><b>오늘 참을 것</b><span>'+r.T.dont+'</span></div>'+
     '<div><b>행운 컬러</b><span><i class="kit-dot" style="background:'+r.K.hex+'"></i>'+r.K.c+'</span></div><div><b>골든 타임</b><span>'+r.K.time+'</span></div></div>'+
+    '<div class="dr-life"><div class="dr-life-h">오늘 생활 처방 · '+r.el+' 기운 채우기</div>'+
+      '<div class="dr-li"><b>점심</b><span>'+r.lunch+'</span></div><div class="dr-li"><b>저녁</b><span>'+r.dinner+'</span></div>'+
+      '<div class="dr-li"><b>럭키 스팟</b><span>'+r.spot+'</span></div><div class="dr-li"><b>오늘의 귀인</b><span>'+r.guiin+'</span></div>'+
+      '<div class="dr-li"><b>개운 한 가지</b><span>'+esc(r.ritual)+'</span></div></div>'+
     '<div class="grid2" style="margin-top:12px"><button class="btn" data-act="drawCard">카드로 저장</button><button class="btn ghost" data-act="drawShare">친구한테 보내기</button></div>'+
     '<button class="dr-more" data-act="today">이 기운 더 자세히 · 주주의 아침 편지 →</button>'+
     '<div id="todayOut" class="fortune-text">'+(state.today[p.id+'_'+todayKey()]?'<div class="paper" style="font-size:13px">'+md(state.today[p.id+'_'+todayKey()])+'</div>':'')+'</div>'+
@@ -1486,21 +1565,21 @@ function drawCardImage(p){
   x.fillStyle='#3d2f2c'; x.font='800 58px '+F; x.fillText('오늘 '+p.name+'한테 온 편지',540,370);
   x.fillStyle='#B4466F'; x.font='800 84px '+F; x.fillText('#'+r.T.kw,540,500);
   x.fillStyle='#2c2221'; x.font='700 46px '+F; var ls=wrapText(x,r.T.line,760); ls.forEach(function(l,i){ x.fillText(l,540,610+i*68); });
-  var by=640+ls.length*68+40;
-  [['연애',r.love],['일 · 공부',r.work],['돈',r.money]].forEach(function(b,i){ var Y=by+i*84;
-    x.textAlign='left'; x.fillStyle='#6E5650'; x.font='600 36px '+F; x.fillText(b[0],170,Y+12);
-    x.fillStyle='#F8E1E8'; x.fillRect(380,Y-16,440,34); x.fillStyle='#E2A9BB'; x.fillRect(380,Y-16,440*b[1]/100,34);
-    x.textAlign='right'; x.fillStyle='#3d2f2c'; x.font='800 40px '+F; x.fillText(String(b[1]),910,Y+14); });
-  var gy=by+3*84+30;
-  [['오늘 할 것',r.T.doo],['오늘 참을 것',r.T.dont],['행운 컬러',r.K.c],['골든 타임',r.K.time]].forEach(function(b,i){
-    var X=170+(i%2)*380, Y=gy+Math.floor(i/2)*150; x.fillStyle='#F8E1E8'; x.fillRect(X,Y,360,130);
-    x.textAlign='left'; x.fillStyle='#B4466F'; x.font='700 30px '+F; x.fillText(b[0],X+24,Y+48);
-    x.fillStyle='#3d2f2c'; x.font='500 30px '+F; var l2=wrapText(x,b[1],310); x.fillText(l2[0]+(l2.length>1?'…':''),X+24,Y+96); });
+  var by=640+ls.length*68+30;
+  catOrder(r).forEach(function(k,i){ var Y=by+i*70, v=r.S[k[0]], on=k[0]===r.M.focus;
+    x.textAlign='left'; x.fillStyle=on?'#B4466F':'#6E5650'; x.font=(on?'800':'600')+' 34px '+F; x.fillText(k[1],170,Y+12);
+    x.fillStyle='#F8E1E8'; x.fillRect(400,Y-15,420,32); x.fillStyle=on?'#B4466F':'#E2A9BB'; x.fillRect(400,Y-15,420*v/100,32);
+    x.textAlign='right'; x.fillStyle='#3d2f2c'; x.font='800 38px '+F; x.fillText(String(v),910,Y+13); });
+  var gy=by+6*70+10;
+  [['오늘 할 것',r.T.doo],['점심 메뉴',r.lunch]].forEach(function(b,i){
+    var X=170+i*380; x.fillStyle='#F8E1E8'; x.fillRect(X,gy,360,130);
+    x.textAlign='left'; x.fillStyle='#B4466F'; x.font='700 30px '+F; x.fillText(b[0],X+24,gy+48);
+    x.fillStyle='#3d2f2c'; x.font='500 30px '+F; var l2=wrapText(x,b[1],310); x.fillText(l2[0]+(l2.length>1?'…':''),X+24,gy+96); });
   var c=chartOf(p), P=STEM_P[c.dayGanKo], pn=(P?(BR_MOD[c.pillars[1].zhi]||'')+' '+P.img+'  ·  ':'')+c.pillars[1].ko+'일주';
-  x.textAlign='center'; x.fillStyle='#8a7a7c'; x.font='600 34px '+F; x.fillText(pn,540,gy+345);
-  var n=drawStreak(); for(var si=0;si<7;si++){ var sx=540+(si-3)*84, sy=gy+418, on=si<((n-1)%7)+1; x.beginPath(); x.arc(sx,sy,30,0,7); x.fillStyle=on?'#FFD6E8':'#fff'; x.fill(); x.lineWidth=3; x.strokeStyle=on?'#B4466F':'#d8c3c8'; x.stroke(); if(on){ x.fillStyle='#B4466F'; x.font='700 30px '+F; x.fillText(String.fromCharCode(9829),sx,sy+11); } }
-  x.fillStyle='#B4466F'; x.font='700 32px '+F; x.fillText(n+'일째 편지 받는 중',540,gy+484);
-  x.fillStyle='#6E5650'; x.font='italic 400 64px "Pinyon Script",Georgia,serif'; x.fillText("Juju's Letter",540,Math.min(1712,gy+566));
+  x.textAlign='center'; x.fillStyle='#8a7a7c'; x.font='600 34px '+F; x.fillText(pn,540,gy+200);
+  var n=drawStreak(); for(var si=0;si<7;si++){ var sx=540+(si-3)*84, sy=gy+268, on2=si<((n-1)%7)+1; x.beginPath(); x.arc(sx,sy,30,0,7); x.fillStyle=on2?'#FFD6E8':'#fff'; x.fill(); x.lineWidth=3; x.strokeStyle=on2?'#B4466F':'#d8c3c8'; x.stroke(); if(on2){ x.fillStyle='#B4466F'; x.font='700 30px '+F; x.fillText(String.fromCharCode(9829),sx,sy+11); } }
+  x.fillStyle='#B4466F'; x.font='700 32px '+F; x.fillText(n+'일째 편지 받는 중',540,gy+334);
+  x.fillStyle='#6E5650'; x.font='italic 400 64px "Pinyon Script",Georgia,serif'; x.fillText("Juju's Letter",540,Math.min(1712,gy+412));
   x.fillStyle='#8a7a7c'; x.font='500 30px '+F; x.fillText('생일만 넣으면 너한테도 매일 편지가 와  ·  '+location.host,540,1830);
   return cv.toDataURL('image/png');
 }
@@ -2253,7 +2332,10 @@ document.addEventListener('click', function(e){
   if(a==='switch') go('people');
   else if(a==='photo') document.getElementById('photoInput').click();
   else if(a==='today') runToday(!!t.dataset.force);
-  else if(a==='draw'){ var dd=drawDays(); if(dd.indexOf(todayKey())<0){ dd.push(todayKey()); state.draws=dd.slice(-60); save(); jl('daily_letter_opened',{ilgan:ilganOf(cur()),streak:drawStreak()}); } track('draw'); var env=t; env.classList.add('tearing'); setTimeout(render, 380); }
+  else if(a==='draw'){ if(drawnToday()) return; moodAsk=true; moodAns={}; var env=t; env.classList.add('tearing'); setTimeout(render, 380); }
+  else if(a==='mood'){ moodAns[+t.dataset.mq]=t.dataset.v; render(); }
+  else if(a==='moodGo'){ if(moodAns[0]&&moodAns[1]) finishDraw(false); }
+  else if(a==='moodSkip'){ finishDraw(true); }
   else if(a==='drawCard'){ track('draw_card'); jl('card_viewed',{card:'daily'}); var src=drawCardImage(cur()); showSheet('<p style="margin:0 0 10px;font-weight:800;font-size:15px">이미지를 꾹 눌러 저장해줘</p><img alt="오늘의 편지 카드" src="'+src+'"><p class="tiny muted" style="margin:10px 0 0">스토리에 올리고 @jujusletter 태그해줘 ♡</p>'); }
   else if(a==='drawShare'){ track('draw_share'); jl('share_clicked',{card:'daily'}); var u=shareLink(), tx='오늘 나한테 온 사주 편지 보고 가 '+String.fromCharCode(9825)+' 생일만 넣으면 너도 받아'; if(navigator.share){ navigator.share({title:"Juju's Letter",text:tx,url:u}).catch(function(){}); } else copy(tx+'\n'+u,'링크 복사했어. 단톡에 붙여넣어줘'); }
   else if(a==='sinsalBase'){ state.settings.sinsalBase = state.settings.sinsalBase==='day'?'year':'day'; save(); render(); }
@@ -2355,7 +2437,7 @@ async function runToday(force){
   if(busy) return; var p=cur(), c=chartOf(p), t=E.today(c), key=p.id+'_'+todayKey();
   if(state.today[key] && !force) return;
   var prompt = PRINCIPLES.split('\n').slice(0,2).join('\n')+'\n말투는 친한 언니가 카톡하듯 "~하면서", "~거든", "~잖아"로 다정하게, 내용은 솔직하게. 한자 금지. 전문 용어는 바로 쉬운 말로 풀어라.\n\n'+context(p)+
-    '\n\n[오늘의 일진] '+t.dayKo+'일 (월 '+t.monthKo+', 년 '+t.yearKo+') → 일간 기준 천간 '+t.ganTen+', 지지 '+t.zhiTen+', 12운성 '+t.unseong+', 12신살 '+t.sinsal+
+    (function(){ var M=moodToday(); return M?'\n\n[오늘 기분] 배터리: '+({hi:'넉넉함',low:'반쯤',empty:'방전'})[M.energy]+' / 제일 신경 쓰이는 것: '+FOCUS_KO[M.focus]+' → 이 두 가지를 편지 첫 문단에 자연스럽게 짚어라.':''; })()+'\n\n[오늘의 일진] '+t.dayKo+'일 (월 '+t.monthKo+', 년 '+t.yearKo+') → 일간 기준 천간 '+t.ganTen+', 지지 '+t.zhiTen+', 12운성 '+t.unseong+', 12신살 '+t.sinsal+
     '\n\n오늘 하루 운세를 아래 형식으로만 써라. 말투는 친한 언니 MZ 말투, 이모지 금지, 전문용어는 **굵게**+괄호로 쉬운 풀이.\n## 오늘 너 이럼\n> 오늘 일진 특: (뜨끔한 저격 한 줄)\n키워드 3개를 · 로 구분, 그리고 일진 '+t.dayKo+'일이 원국·대운이랑 어떻게 엮이는지 근거 한 줄\n## 시간대별 공략\n- **오전:** 한 줄\n- **오후:** 한 줄\n- **밤:** 한 줄\n## 분야별\n- **일/공부:** 한 줄\n- **돈:** 한 줄\n- **연애/사람:** 한 줄\n- **컨디션:** 한 줄\n## 오늘의 행운템\n- **메뉴 추천:** 부족한 오행을 채우는 오늘 점심/저녁 메뉴 하나와 이유\n- **컬러·장소:** 한 줄\n!! 오늘의 한 줄 쪽지';
   var text = await stream('todayOut', prompt, { modelTier:'quick', cache:false }, true);
   if(text){ state.today[key]=text; Object.keys(state.today).forEach(function(k){ if(k.slice(-10)!==todayKey()) delete state.today[k]; }); save(); if(route==='home') render(); }
@@ -2406,6 +2488,7 @@ async function runMatch(){
 }
 
 /* 시작 */
+try{ if(/[?&]cap=1/.test(location.search)) sessionStorage.setItem('jj-cap','1'); if(/[?&]cap=0/.test(location.search)) sessionStorage.removeItem('jj-cap'); if(sessionStorage.getItem('jj-cap')) document.documentElement.classList.add('cap'); }catch(e){}
 route = (location.hash.replace('#','')||'home'); if(route==='love'){ route='ask'; sub='love'; } if(!({read:1, muse:1, luck:1, home:1,chart:1,letters:1,ask:1,reunion:1,talk:1,people:1,match:1})[route]) route='home';
 render();
 if(window.JL) JL.start('app', GO);

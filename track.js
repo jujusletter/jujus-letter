@@ -20,6 +20,7 @@ var EVENTS={
   saju_created:{place:PLACE,landing:LANDING,ilgan:oneOf(ILGAN),is_first:bool},
   app_opened_from_ilgan:{to:oneOf(['today','home'])},
   daily_letter_opened:{ilgan:oneOf(ILGAN),streak:num},
+  mood_answered:{slot:oneOf(['am','pm','night']),skipped:bool}, /* 고른 답 자체는 안 보냄 */
   card_viewed:{card:oneOf(['daily'])},
   share_clicked:{card:oneOf(['daily'])},
   letter_received:{letter:oneOf(LETTERS),ilgan:oneOf(ILGAN)},

@@ -37,6 +37,7 @@
 | `saju_created` | 생일 입력 완료 (= 이용자) | place, landing, ilgan, is_first |
 | `app_opened_from_ilgan` | 일간 찾기 → 앱 | to |
 | `daily_letter_opened` | 오늘의 편지 뜯기 | ilgan, streak |
+| `mood_answered` | 뜯기 전 기분 질문 답함/건너뜀 (답 내용은 안 보냄) | slot(am/pm/night), skipped |
 | `card_viewed` / `share_clicked` | 카드 보기 / 친구한테 보내기 | card |
 | `letter_received` / `letter_failed` | AI 편지 도착 / 실패 | letter, ilgan / letter, reason |
 | `letter_finished` | 편지함에서 연 편지를 5초 이상, 맨 아래까지 | letter, ilgan |

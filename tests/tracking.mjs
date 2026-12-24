@@ -42,8 +42,9 @@ const wait = (p, ms = 500) => p.waitForTimeout(ms);
   await p.click("[data-land]"); await wait(p);
   await p.fill("#q_name", NAME); await p.fill("#q_birth", BIRTH); await p.click("#qform [type=submit]"); await wait(p);
   await p.click("[data-act=draw]"); await wait(p, 900);
+  await p.click("[data-act=mood][data-mq=\"0\"]"); await p.click("[data-act=mood][data-mq=\"1\"]"); await p.click("[data-act=moodGo]"); await wait(p);
   await p.click("[data-act=drawShare]"); await wait(p);
-  assert.deepEqual(d.names(), ["visit", "saju_created", "app_opened_from_ilgan", "start_clicked", "saju_created", "daily_letter_opened", "share_clicked"]);
+  assert.deepEqual(d.names(), ["visit", "saju_created", "app_opened_from_ilgan", "start_clicked", "saju_created", "daily_letter_opened", "mood_answered", "share_clicked"]);
   assert.equal(new Set(d.sent.map((e) => e.$device_id)).size, 1, "일간 찾기와 앱이 같은 사람으로 이어져야 함");
   assert.ok(d.sent.every((e) => e.content === "ep03_soltal"), "앱으로 넘어가도 콘텐츠 이름 유지");
 
