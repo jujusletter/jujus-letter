@@ -27,7 +27,7 @@ cd .. && git add -A && git commit -m "..." && git push
 
 ## 앱 현재 상태
 - 랜딩: `?go=love|year|luck|squad|muse|reunion|month&src=<유입처>`. 화면 하나에 버튼 하나.
-- 디자인 기준 = 기존 아티팩트(11/18판, 커밋 4a38170의 index.html). Hello 필기체 헤더, 필기체 섹션 제목, 얇은 #8d7a75 테두리 둥근 카드(18~20px, 진한 그림자 없음), .exe 창. 조선굴림체(`--point`)는 이름·일주·카드 제목·한자에만. 새 화면도 이 규칙으로.
+- 디자인 기준 = 기존 아티팩트(11/18판, 커밋 4a38170의 index.html). Hello 필기체 헤더, 필기체 섹션 제목, 얇은 #8d7a75 테두리 둥근 카드(18~20px, 진한 그림자 없음), .exe 창. `--point`(이름·일주·카드 제목·한자 자리)는 12/24부터 부크크 명조 Light(C안: 제목 자리 + 편지 본문 `--myeongjo`만 명조, 버튼·작은 글씨는 노토 산스). 굵게 쓰지 않는다. 부크크 명조는 재배포 불가라 저장소에 파일 없이 눈누 CDN(jsdelivr projectnoonnu/noonfonts_2302@1.0)에서 불러온다. 조선굴림체는 대체 글꼴로만 남음. 새 화면도 이 규칙으로.
 - 12/24 키컬러 핑크·블랙·화이트: 바탕은 옅은 종이 질감(#F4F1EB, 분홍 도트 대신), 카드는 흰색, 선·글자 #161616, 포인트 #D6457E·#FFD6E8.
 - 12/24 편지지 느낌: 직접 만든 십자수 꽃 무늬 `art/st/`(편지지·선물 메시지 = `frame_pink.svg` border-image `72 40 round`, 섹션 제목 옆 `trail_gray.svg`, 장식 `div_*.svg`). 무늬는 `python3 scripts/stitch.py`로 다시 만든다. 참고 이미지 무늬를 잘라 쓰거나 따라 그리지 않기.
 - 필기체 `--display`는 "En Clair"(Anmark, 유료) 자리. 사기 전엔 무료 Petit Formal Script로 보임. En Clair 파일은 라이선스상 공개 저장소에 올리지 않는다.
