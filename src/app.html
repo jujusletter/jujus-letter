@@ -356,6 +356,15 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .hello h1 .nm,.field div.sc,.bubble .kw,.env-body .big,.sq-big,.sq-h,.memo,.paper details.tg summary,.paper blockquote,.row .t b,.sec-h .sel,.ch .hz,.du .gz,.m-ko,.w-sub,.lace .script+div{font-family:var(--point)}
 .ps-name,.ps-one,.ps-box b,.dr-h,.dr-kw,.dr-line,.dr-me b,.dr-focus b,.dr-ch b,.dr-ch em,.dr-grid b,.dr-li b,.md-q>b,.md-c,.door b,.mi b,.wel h1,.wel-q,.land-h,.dr-streak b,.free-chip b{font-family:var(--point);font-weight:700}
 .ps-name,.dr-kw{font-weight:400;letter-spacing:-0.03em}
+.tone{display:flex;align-items:center;gap:6px;margin:-4px 0 14px}.tone .pixel{margin-right:4px;color:#8b7f7c}.tone .pill{background:#fff}.tone .pill.on{background:#FFD6E8;border-color:#B4466F;color:#B4466F;font-weight:700}
+.memo-card{background:#FFF6E3;border:1.5px dashed #d9b98a;border-radius:18px;padding:12px 14px 6px;margin:0 0 12px;text-align:left}.memo-card .pixel{color:#86682F;margin-bottom:4px}
+.lp-row{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 0;border-top:1px dashed #ecd3db}.lp-row:first-of-type{border-top:none}
+.lp-d{text-align:center;font-family:var(--point)}.lp-d b{display:block;font-size:15px;color:#3d3231}.lp-d small{font-size:10.5px;color:#8b7f7c}
+.lp-t{display:flex;flex-direction:column;gap:3px;text-align:left}.lp-t b{font-family:var(--point);font-size:13.5px;color:#3d3231}
+.lp-tag{align-self:flex-start;font-family:var(--pixel);font-size:10px;border:1.2px solid #8d7a75;border-radius:999px;padding:1px 8px;background:#fff;color:#6E5650}
+.lp-row.top .lp-tag{background:#FFD6E8;border-color:#B4466F;color:#B4466F}.lp-row.top .lp-d b{color:#B4466F}
+.lp-when{font-size:11.5px;color:#6E5650}.lp-why{font-size:11.5px;color:#8b7f7c;line-height:1.5}
+
 .paper{letter-spacing:-.01em}
 
 /* 가독성: 하이라이트 제목 · 큰 체크 · 한눈에 보기 */
@@ -900,7 +909,7 @@ function header(){
   var p=cur(), d=new Date(), c=chartOf(p), t=E.today(c);
   return '<header class="hello"><div><h1>Hello,<span class="nm">'+esc(p.name)+'.</span></h1>'+
     '<div class="date">'+DAYS[d.getDay()]+', '+MONTHS[d.getMonth()]+' '+d.getDate()+' · 음력 '+t.lunar+' · '+t.dayKo+'일</div></div>'+
-    '<button class="iconbtn" data-act="switch" aria-label="다른 사람 사주 보기">'+SVG.nav.people+'</button></header>';
+    '<button class="iconbtn" data-act="switch" aria-label="다른 사람 사주 보기">'+SVG.nav.people+'</button></header>'+(({letters:1,ask:1,talk:1,reunion:1,match:1,luck:1})[route]?toneChip():'');
 }
 
 /* ============ 일주 페르소나 카드 ============ */
@@ -1131,7 +1140,7 @@ function menuGrid(){
   var ny=new Date().getFullYear()+1;
   var M=[['ask','year',String(ny)+' 신년운세','정미년 월별 흐름','NEW'],['match','','궁합 편지','점수 + 조율 포인트',''],['letters','s_fact','팩폭 한 장','좋은 말 빼고 핵심만',''],['letters','s_money','돈 버는 시기','재테크 스타일 · 월 단위',''],['squad','','우리 무리 관계도','친구 2~5명','HOT'],['muse','','내 추구미','일간별 예쁜 무드','']];
   return '<div class="sec-h"><h2>Menu</h2><span class="sel">주주 편지 메뉴 · 지금은 오픈 기념 무료</span></div><div class="menu">'+M.map(function(m){
-    return '<button class="mi" data-go="'+m[0]+'"'+(m[1]?' data-sub="'+m[1]+'"':'')+'>'+(m[4]?'<span class="mi-b">'+m[4]+'</span>':'')+'<b>'+m[2]+'</b><span>'+m[3]+'</span><i>FREE</i></button>'; }).join('')+'</div>';
+    return '<button class="mi" data-act="menuPick" data-to="'+m[0]+'"'+(m[1]?' data-sb="'+m[1]+'"':'')+'>'+(m[4]?'<span class="mi-b">'+m[4]+'</span>':'')+'<b>'+m[2]+'</b><span>'+m[3]+'</span><i>FREE</i></button>'; }).join('')+'</div>';
 }
 function vHome(){
   var p=cur(), c=chartOf(p), t=E.today(c), tk=p.id+'_'+todayKey(), saved=state.today[tk];
@@ -1512,12 +1521,46 @@ function vLuck(){
       '<div style="display:flex;align-items:center;gap:14px"><span class="ch el-'+g.main+'" style="width:64px;text-align:center;flex:none"><span class="hz" style="display:block">'+g.main+'</span><span class="k">개운</span></span>'+
       '<p style="margin:0;font-size:12.5px">'+(g.strong?'내 기운이 센 편(신강 쪽, 나를 돕는 기운 '+g.ratio+'%)이라 힘을 <b>빼서 쓰게 하는</b> 기운이 운을 열어요.':'내 기운이 약한 편(신약 쪽, 나를 돕는 기운 '+g.ratio+'%)이라 나를 <b>채워주는</b> 기운이 운을 열어요.')+' 그중 원국에 '+(c.elements[g.main]===0?'아예 없는':'가장 적은')+' <b>'+g.main+'('+G.hz+')</b>이 1순위예요.</p></div>'+
       (g.excess?'<div class="note" style="margin:4px 0 0">넘치는 기운 <b>'+g.excess+'</b> → '+EXCESS_TIP[g.excess]+'</div>':'')+'</section>'+
-    win('today_mission.exe','<div class="bubble-area" style="padding:16px 14px 40px 30px"><div class="bubble" style="min-height:110px"><div class="pixel tiny">TODAY MISSION · '+tm.el+'</div><div class="kw">'+esc(tm.text)+'</div></div></div>')+
+    win('today_mission.exe','<div class="bubble-area" style="padding:16px 14px 40px 30px"><div class="bubble" style="min-height:110px"><div class="pixel tiny">TODAY MISSION · '+tm.el+'</div><div class="kw">'+esc(tm.text)+'</div></div></div>')+'<div class="sec-h"><h2>Plan</h2><span class="sel">이번 주 개운 · 무엇 · 언제 · 왜</span></div>'+luckPlan(p)+
     '<div class="sec-h"><h2>Swap</h2><span class="sel">이거 말고, 이거 하세요</span></div>'+swaps+selfcareHtml(p)+
     win('gaeun_'+g.main+'.exe','<table class="seun"><tbody>'+rowT('컬러',G.color)+rowT('방향',G.dir)+rowT('시간대',G.time)+rowT('장소',G.place)+rowT('운동',G.move)+rowT('음식',G.food)+rowT('물건',G.obj)+'</tbody></table><p class="tiny muted" style="margin:8px 0 0">2순위 기운 '+g.helpful.filter(function(k){return k!==g.main;}).join('·')+'도 같이 챙기면 좋아요.</p>')+
     win('this_year.exe', se.map(function(s){ return '<p style="margin:0 0 6px"><b>'+s.year+' '+s.ko+'년</b> · '+s.ganTen+'/'+s.zhiTen+' — '+(function(){ var ye={'甲':'목','乙':'목','丙':'화','丁':'화','戊':'토','己':'토','庚':'금','辛':'금','壬':'수','癸':'수'}[s.gz[0]]; return ye===g.main?'올해 기운('+ye+')이 내 1순위 개운 오행이에요. 크게 밀어붙일 해.':g.helpful.indexOf(ye)>=0?'나를 돕는 기운('+ye+')이 들어오는 해. 기회는 잡되 '+g.main+' 루틴으로 받쳐주기.':'올해 기운('+ye+')은 내게 부담이 되는 쪽. 위 '+g.main+' 루틴으로 균형 잡기.'; })()+'</p>'; }).join(''))+
     '<div id="luckOut">'+(R?envRow('r|'+p.id+'|luck','개운 처방전'):'')+'</div>'+
     '<button class="btn" style="margin-top:10px" data-act="luckLetter">'+(R?'개운 처방전 다시 받기':'AI 개운 처방전 받기 (용신 정밀 분석)')+'</button>';
+}
+
+/* ============ 개운 이번 주 플랜 (AI 없이: 무엇·언제·왜) ============ */
+var GAN_EL={'甲':'목','乙':'목','丙':'화','丁':'화','戊':'토','己':'토','庚':'금','辛':'금','壬':'수','癸':'수'};
+var EL_WHY={'목':'뻗어 나가는 기운이라 시작·배움·몸 늘리기가 잘 붙어요','화':'드러나는 기운이라 사람 만나기·보여주기·땀 내기가 잘 붙어요','토':'중심 잡는 기운이라 규칙·정리·제때 먹기가 잘 붙어요','금':'끊고 다듬는 기운이라 버리기·결정·자세 바로잡기가 잘 붙어요','수':'가라앉히는 기운이라 쉬기·기록·혼자 생각하기가 잘 붙어요'};
+function luckPlan(p){
+  var c=chartOf(p), g=E.gaeun(c), G=GAEUN[g.main], D=['일','월','화','수','목','금','토'], base=dayNo(), out=[];
+  for(var i=0;i<7;i++){
+    var d=new Date(Date.now()+i*864e5), t=E.today(c,d), ye=GAN_EL[t.dayGz[0]]||'';
+    var lv= ye===g.main?2 : g.helpful.indexOf(ye)>=0?1 : 0;
+    var what= G.missions[(base+i*2+(lv?0:1))%G.missions.length];
+    var why = lv===2? t.dayKo+'일, 내 1순위 '+g.main+' 기운이 직접 들어오는 날이에요. 하나만 해도 효과가 제일 커요.'
+            : lv===1? t.dayKo+'일, 나를 돕는 '+ye+' 기운이 들어와요. '+EL_WHY[ye]+'.'
+            : t.dayKo+'일, '+ye+' 기운이라 나랑 결이 달라요. 크게 벌이지 말고 '+g.main+' 루틴으로 균형만 잡아요.';
+    out.push('<div class="lp-row'+(lv===2?' top':'')+'"><div class="lp-d"><b>'+(i?D[d.getDay()]:'오늘')+'</b><small>'+(d.getMonth()+1)+'.'+d.getDate()+'</small></div>'+
+      '<div class="lp-t"><span class="lp-tag">'+(lv===2?'채우기 최고':lv?'채우는 날':'지키는 날')+'</span><b>'+esc(what)+'</b><span class="lp-when">언제 · '+(lv?G.time:'자기 전 10분')+(lv===2?' · 장소 '+G.place.split(',')[0]:'')+'</span><span class="lp-why">왜 · '+why+'</span></div></div>');
+  }
+  return win('this_week_plan.exe','<p class="tiny muted" style="margin:0 0 8px">매일 일진을 내 개운 오행('+g.main+')과 비교해서 골랐어요. 굵은 날만 챙겨도 충분해요.</p>'+out.join(''));
+}
+/* ============ 추구미 무드 비교 (AI 없이) ============ */
+var MOOD_EL={
+ '목':{mood:'내추럴 · 청량',color:'올리브, 세이지, 아이보리',makeup:'피부 결 살린 얇은 베이스, 코랄 립밤',fashion:'린넨 셔츠, 일자 실루엣, 운동화',talk:'담백하고 곧은 말투',sns:'산책·식물·아침 루틴 사진',avoid:'과한 글리터와 각 잡힌 포즈'},
+ '화':{mood:'화사 · 생기',color:'코랄, 체리, 핫핑크 한 점',makeup:'볼 혈색 강조, 촉촉한 립',fashion:'포인트 컬러 하나, 몸선 드러나는 핏',talk:'리액션 크고 밝은 말투',sns:'얼굴 클로즈업·공연·밝은 셀카',avoid:'톤다운 무채색만 입기'},
+ '토':{mood:'포근 · 단정',color:'베이지, 카멜, 머스터드',makeup:'세미 매트 베이스, 브라운 음영',fashion:'니트, 롱스커트, 레이어드',talk:'차분하고 믿음 가는 말투',sns:'카페·집·정돈된 테이블',avoid:'유행 따라 매일 바뀌는 스타일'},
+ '금':{mood:'시크 · 또렷',color:'화이트, 실버, 블랙',makeup:'정리된 눈썹, 깔끔한 아이라인',fashion:'셔츠, 각 잡힌 재킷, 실버 액세서리',talk:'짧고 분명한 말투',sns:'여백 많은 흑백·미니멀 사진',avoid:'과한 프릴과 색 여러 개 섞기'},
+ '수':{mood:'몽환 · 깊음',color:'네이비, 그레이, 라벤더',makeup:'물광 피부, 젖은 눈매',fashion:'흐르는 소재, 오버핏',talk:'느리고 낮은 말투',sns:'밤 풍경·흐린 날·필름 감성',avoid:'쨍한 원색 풀착장'}};
+function museDeep(p,m,mc,me,want){
+  var keys=want.length?want:[mc.dayEl], k=keys[0], M=MOOD_EL[k]||MOOD_EL['목'], mine=MOOD_EL[me.dayEl]||M;
+  var Pm=STEM_P[mc.dayGanKo]||{}, Pi=STEM_P[me.dayGanKo]||{};
+  function li(a,b){ return '<div class="dr-li"><b>'+a+'</b><span>'+esc(b)+'</span></div>'; }
+  return win('borrow_mood.exe','<p class="tiny muted" style="margin:0 0 6px">'+esc(m.ko)+'의 '+(Pm.img||mc.dayEl)+' 결에서 '+k+' 기운('+M.mood+')만 빌려와요</p>'+
+      li('컬러',M.color)+li('메이크업',M.makeup)+li('패션',M.fashion)+li('말투',M.talk)+li('SNS 톤',M.sns))+
+    win('dont_copy.exe','<p style="margin:0 0 6px">그대로 따라 하면 안 맞는 것</p>'+li('이건 빼기',M.avoid)+li('내 결 지키기',(Pi.img||me.dayEl)+' 일간은 '+mine.mood+' 쪽이 기본이에요. '+mine.avoid+'만 피하면 돼요.'))+
+    '<div class="note" style="margin:0 0 16px"><b>내 버전 공식</b> · 내 '+(Pi.img||me.dayEl)+'의 '+mine.mood+' + '+esc(m.ko)+'의 '+M.mood+' 한 스푼. 오늘은 '+M.color.split(',')[0]+' 하나만 걸쳐 봐요.</div>';
 }
 async function runLuck(){
   if(busy) return; var p=cur(), c=chartOf(p), g=E.gaeun(c);
@@ -1573,7 +1616,7 @@ function vMuse(){
       win(esc(m.en||m.ko)+'_manse.exe', mini)+
       win('me_vs_muse.exe','<div style="display:flex;align-items:baseline;gap:10px"><span class="script" style="font-size:39.5px;line-height:1">'+cs.score+'</span><span class="muted">'+esc(p.name)+' ♡ '+esc(m.ko)+' 기운 궁합</span></div>'+
         '<p style="margin:8px 0 0">'+(same?'둘 다 <b>'+me.dayEl+'</b> 일간이에요. 타고난 결이 같아서 따라 하기 쉬운 추구미.':esc(m.ko)+'는 <b>'+mc.dayEl+'</b> 일간, '+esc(p.name)+'은 <b>'+me.dayEl+'</b> 일간이에요. 결이 달라서 그대로 따라 하기보다 기운을 빌려오는 게 맞아요.')+'</p>'+
-        (want.length?'<p style="margin:6px 0 0">'+esc(m.ko)+'에게 많고 나에게 부족한 기운: <b>'+want.join('·')+'</b> → 이게 내가 끌리는 그 분위기의 정체예요.</p>':'<p style="margin:6px 0 0">오행 구성이 비슷해서 이미 같은 무드를 가지고 있어요.</p>'))+
+        (want.length?'<p style="margin:6px 0 0">'+esc(m.ko)+'에게 많고 나에게 부족한 기운: <b>'+want.join('·')+'</b> → 이게 내가 끌리는 그 분위기의 정체예요.</p>':'<p style="margin:6px 0 0">오행 구성이 비슷해서 이미 같은 무드를 가지고 있어요.</p>'))+museDeep(p,m,mc,me,want)+
       '<div id="museOut">'+(R?envRow('muse|'+p.id+'|'+m.id,'추구미 편지 · '+m.ko):'')+'</div>'+
       '<button class="btn" style="margin-top:10px" data-act="museLetter" data-id="'+m.id+'">'+(R?'추구미 편지 다시 받기':'추구미 사주 편지 받기')+'</button>';
   }
@@ -1862,6 +1905,9 @@ document.addEventListener('click', function(e){
   var a=t.dataset.act;
   if(GO && a) track('act_'+a+(t.dataset.k?'_'+t.dataset.k:''));
   if(a==='switch') go('people');
+  if(a==='tone'){ state.settings=state.settings||{}; state.settings.tone=t.dataset.v; save(); render(); toast(t.dataset.v==='fact'?'이제 팩폭으로 써줄게':'이제 다정하게 써줄게'); }
+  if(a==='pickWhoGo'){ var sh=document.getElementById('sheet'); if(sh) sh.remove(); state.currentId=t.dataset.id; save(); go(t.dataset.to, t.dataset.sb||null); }
+  if(a==='menuPick'){ pickWho(t.dataset.to, t.dataset.sb||null); }
   else if(a==='photo') document.getElementById('photoInput').click();
   else if(a==='today') runToday(!!t.dataset.force);
   else if(a==='draw'){ if(drawnToday()) return; moodAsk=true; moodAns={}; var env=t; env.classList.add('tearing'); setTimeout(render, 380); }
@@ -1945,15 +1991,38 @@ function copy(text, msg){
 
 /* AI 호출 공통 */
 var busy=false;
+
+/* ============ 말투 고르기 · 주주 메모 · 누구 편지 고르기 ============ */
+var TONE_P={soft:'[말투 선택: 다정] 위로를 먼저 하고, 아픈 얘기는 "근데 이건 알아두자"처럼 부드럽게 감싸서 말해라.',fact:'[말투 선택: 팩폭] 돌려 말하지 말고 결론부터 짧고 세게 말해라. 단 욕설·비하는 금지, 마지막 한 줄은 응원으로 끝내라.'};
+function toneOf(){ return (state.settings&&state.settings.tone)||'soft'; }
+function toneChip(){ var t=toneOf(); return '<div class="tone"><span class="pixel tiny">LETTER TONE</span><button class="pill'+(t==='soft'?' on':'')+'" data-act="tone" data-v="soft">다정하게</button><button class="pill'+(t==='fact'?' on':'')+'" data-act="tone" data-v="fact">팩폭으로</button></div>'; }
+function jujuMemo(p){
+  if(!p) return ''; var c=chartOf(p), g=E.gaeun(c), du=curDaeun(c), y=new Date().getFullYear(), se=E.seun(c,y,y)[0], t=E.today(c);
+  function r(a,b){ return '<div class="dr-li"><b>'+a+'</b><span>'+b+'</span></div>'; }
+  return '<div class="memo-card"><div class="pixel tiny">JUJU MEMO · 편지 쓰기 전에 계산한 것</div>'+
+    r('일간',c.dayGanKo+' ('+c.dayEl+') · '+c.pillars[1].ko+'일주')+
+    r('힘',(g.strong?'센 편':'약한 편')+' · 나를 돕는 기운 '+g.ratio+'%')+
+    r('개운 오행',g.main+' 1순위'+(g.helpful.length>1?' · '+g.helpful.filter(function(k){return k!==g.main;}).join('·')+' 보조':''))+
+    (du?r('지금 대운',du.ko+' ('+du.startYear+'~'+du.endYear+') · '+du.ganTen):'')+
+    r('올해',se.ko+'년 · '+se.ganTen+'/'+se.zhiTen)+
+    r('오늘',t.dayKo+'일 · '+t.ganTen)+
+    r('말투',toneOf()==='fact'?'팩폭':'다정')+'</div>';
+}
+function pickWho(to, sb){
+  var P=state.profiles; if(P.length<2){ go(to,sb); return; }
+  showSheet('<div class="pixel tiny" style="margin-bottom:6px">WHO · 누구 편지 볼까?</div>'+P.map(function(x){ var c=chartOf(x); return '<button class="row" data-act="pickWhoGo" data-id="'+x.id+'" data-to="'+to+'" data-sb="'+(sb||'')+'"><span class="t"><b>'+esc(x.name)+'</b><span>'+esc(x.relation||'')+' · '+c.pillars[1].ko+'일주</span></span><span class="check">'+(x.id===state.currentId?'NOW':'GO')+'</span></button>'; }).join(''));
+}
 async function stream(outId, prompt, opts, wrapPaper){
+  prompt = TONE_P[toneOf()]+'\n\n'+prompt;
+  var memo = wrapPaper ? jujuMemo(cur()) : '';
   var s = await ai();
   var out=document.getElementById(outId);
   if(!s){ if(out) out.innerHTML='<div class="paper"><p>AI 풀이는 claude.ai에 로그인한 상태에서 이 앱을 열었을 때 쓸 수 있어요.</p><p>지금은 <strong>만세력 탭 → AI용 만세력 텍스트 복사</strong>로 \'사주 보기\' 프로젝트에 붙여넣어 보세요.</p></div>'; return null; }
   busy=true; var raf=0, latest='';
   var wTitle=(opts&&opts.title)||'편지';
-  if(out) out.innerHTML = wrapPaper ? writingEnv(wTitle,0) : '<p class="muted">사주 보는 중<span class="loading-dots"></span></p>';
+  if(out) out.innerHTML = wrapPaper ? memo+writingEnv(wTitle,0) : '<p class="muted">사주 보는 중<span class="loading-dots"></span></p>';
   try{
-    var res = await s(prompt, Object.assign({ onText:function(ev){ latest=ev.text; if(!raf) raf=requestAnimationFrame(function(){ raf=0; var o=document.getElementById(outId); if(o) o.innerHTML = wrapPaper ? writingEnv(wTitle, latest.length) : md(latest); }); } }, (function(){ var c=Object.assign({},opts); delete c.title; return c; })()));
+    var res = await s(prompt, Object.assign({ onText:function(ev){ latest=ev.text; if(!raf) raf=requestAnimationFrame(function(){ raf=0; var o=document.getElementById(outId); if(o) o.innerHTML = wrapPaper ? memo+writingEnv(wTitle, latest.length) : md(latest); }); } }, (function(){ var c=Object.assign({},opts); delete c.title; return c; })()));
     if(raf){ cancelAnimationFrame(raf); raf=0; }
     busy=false; jl('letter_received',{letter:letterKind(outId),ilgan:ilganOf(cur())}); return res.text + (res.truncated?'\n\n> (분량 제한으로 여기서 끊겼어요. "다시 받기"로 새로 받을 수 있어요.)':'');
   }catch(err){

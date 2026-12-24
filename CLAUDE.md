@@ -27,8 +27,11 @@ cd .. && git add -A && git commit -m "..." && git push
 
 ## 앱 현재 상태
 - 랜딩: `?go=love|year|luck|squad|muse|reunion|month&src=<유입처>`. 화면 하나에 버튼 하나.
-- 상단 메뉴: 홈 / 연애 / 재회 / 내 사주. `love` 라우트는 ask/love를 묶고 해시는 `#love`.
-- 홈: 일주 페르소나 카드 → 문 3개(연애운 편지, 재회운, 남은 11·12월) → 나머지 기능은 `<details class="more">`에 접혀 있음.
+- 디자인 기준 = 기존 아티팩트(11/18판, 커밋 4a38170의 index.html). Hello 필기체 헤더, 필기체 섹션 제목, 얇은 #8d7a75 테두리 둥근 카드(18~20px, 진한 그림자 없음), .exe 창. 조선굴림체(`--point`)는 이름·일주·카드 제목·한자에만. 새 화면도 이 규칙으로.
+- 하단 메뉴 6칸: Home / Manse / Letter / Ask / Talk / Friends. `love` 라우트는 ask/love를 묶고 해시는 `#love`(홈 문 카드로 들어감).
+- 홈: 학생증 → 일주 페르소나 → today_letter.exe(오늘의 편지 뽑기) → 문 3개 → 무리 배너 → Lucky Pouch → 폴더 → 편지 메뉴 → Flow. 접힌 영역 없음.
+- 개운법: this_week_plan.exe(7일 일진별 무엇·언제·왜, `luckPlan`). 추구미 상세: borrow_mood.exe·dont_copy.exe·내 버전 공식(`museDeep`, `MOOD_EL`).
+- 말투 고르기(`state.settings.tone` soft|fact, `toneChip`, 프롬프트 앞에 `TONE_P`). 편지 쓰는 동안 주주 메모 계산 카드(`jujuMemo`). 편지 메뉴는 사람 수첩에서 고르기(`pickWho`).
 - 홈 페르소나 카드 바로 아래 '오늘의 편지 뽑기'(`dailyDraw`): 하루 1장 무료, AI 없이 일진 십성으로 계산(`DRAW_T`), 7칸 도장판(`state.draws`), 1080×1920 공유 카드(`drawCardImage`). 랜딩 `?go=today`.
 - 편지 뽑기 전 기분 질문 2개(`MOOD_Q`, 아침·오후·밤 세트, `state.moods`), 건너뛰기 가능. 답은 배터리 점수와 AI 아침 편지 첫 문단에 반영. 결과 = 6칸 점수(`CAT`: 두근·집중·지갑·배터리·인맥·직감, 고른 고민 칸 먼저) + 생활 처방(점심·저녁·럭키 스팟·귀인·개운 한 가지).
 - 캡처 모드 `?cap=1`: 하단 메뉴·떠 있는 버튼·토스트를 숨김(세션 동안 유지, `?cap=0`으로 끔). 카드뉴스용 화면 캡처는 이걸로.
