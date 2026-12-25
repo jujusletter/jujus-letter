@@ -1,11 +1,12 @@
 // 후킹 질문 세기 → 주소: /hook
-// POST /hook : {seen:[id], clicked:[id]} → 하루 합계에 1씩 더함. 누가 봤는지는 남기지 않는다.
+// POST /hook : {seen:[id], clicked:[id], src?} → 하루 합계에 1씩 더함. 누가 봤는지는 남기지 않는다.
 // GET  /hook : 질문별 합계. x-code 헤더에 순위 화면(stats.html) 코드가 있어야 하고, 확인은 Supabase의 hook_stats가 한다.
 // 키는 SUPABASE_SECRET_KEY가 있으면 그것, 없으면 SUPABASE_PUBLISHABLE_KEY(hook_ 함수 두 개만 부를 수 있음).
 import { corsHeaders, json } from "./letter.js";
 import { call, kstDay } from "./store.js";
 
 const ID = /^[a-z][a-z0-9_]{1,31}$/;
+const SRC = /^[a-z0-9가-힣_.-]{1,130}$/; // 들어온 링크 이름표 (track.js의 JL.src)
 const ids = (v) => (Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === "string" && ID.test(x)))].slice(0, 6) : []);
 
 export async function handleHook(request, env) {
@@ -26,7 +27,8 @@ export async function handleHook(request, env) {
     try { body = JSON.parse(text); } catch { return json(400, { error: "bad_request" }, cors); }
     const seen = ids(body && body.seen), clicked = ids(body && body.clicked);
     if (!seen.length && !clicked.length) return json(400, { error: "bad_request" }, cors);
-    await call(env, "rpc/hook_hit", { p_day: kstDay(), p_seen: seen, p_clicked: clicked }, "return=minimal", key);
+    const src = typeof body.src === "string" && SRC.test(body.src) ? body.src : "";
+    await call(env, "rpc/hook_hit", { p_day: kstDay(), p_seen: seen, p_clicked: clicked, p_src: src }, "return=minimal", key);
     return new Response(null, { status: 204, headers: cors });
   } catch (e) {
     console.log("hook error", e && e.message);

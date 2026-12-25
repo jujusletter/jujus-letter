@@ -39,6 +39,7 @@ const wait = (p, ms = 500) => p.waitForTimeout(ms);
   assert.equal(d.sent[0].is_returning, false);
   await p.fill("#f_birth", BIRTH); await p.click("#fform [type=submit]"); await wait(p);
   assert.equal(d.sent.at(-1).name, "saju_created"); assert.equal(d.sent.at(-1).place, "ilgan"); assert.ok(d.sent.at(-1).ilgan);
+  await p.locator("[data-hook]").first().scrollIntoViewIfNeeded(); await wait(p, 900); // 결과 화면이 길어져 질문이 첫 화면 아래에 있음
   assert.equal(d.hooks[0].name, "hook_shown"); assert.match(d.hooks[0].question, /^[a-z0-9_]+$/); assert.equal(d.hooks[0].place, "ilgan");
   await p.click("[data-ev=to_today]"); await p.waitForURL(/go=today/); await wait(p);
   await p.click("[data-land]"); await wait(p);

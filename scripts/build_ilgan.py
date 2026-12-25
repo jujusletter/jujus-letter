@@ -62,7 +62,7 @@ var made=0;
 function track(ev){ evQ.push('ev/ilgan/'+ev+(SRC?'?src='+SRC:'')); flushEv(); }
 function flushEv(){ if(!(window.goatcounter&&window.goatcounter.count)) return; while(evQ.length){ var p=evQ.shift(); try{ window.goatcounter.count({path:p,title:p,event:true}); }catch(e){} } }
 window.addEventListener('load',function(){ setTimeout(flushEv,800); setTimeout(flushEv,3000); });
-track('land'); if(window.JujuHooks) JujuHooks.step('land'); if(window.JL) JL.start('ilgan','none');
+track('land'); if(window.JL) JL.start('ilgan','none'); if(window.JujuHooks) JujuHooks.step('land');
 var $app=document.getElementById('app');
 """
 body = '''<body>
