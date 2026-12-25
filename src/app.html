@@ -784,9 +784,11 @@ function joinBroken(L){
 }
 function md(src){
   var lines = joinBroken(esc(src||'').split('\n')), out=[], i=0, list=null, openTg=false, tgN=0, openSq=false, openGrid=false, sqN=0;
-  var sqStart=-1;
-  function endCard(){ if(openSq){ var txt=out.slice(sqStart).join('').replace(/<[^>]+>/g,''); if(txt.length>80) out[sqStart]=out[sqStart].replace('class="sq"','class="sq wide"'); out.push('</div>'); openSq=false; } }
-  function closeSq(){ endCard(); if(openGrid){ out.push('</div>'); openGrid=false; } }
+  var sqStart=-1, half=[];
+  // 짧은 카드는 반 칸. 짝이 없는 반 칸 카드는 옆이 비어 보여서 한 줄을 다 쓰게 넓힌다.
+  function pairHalf(){ if(half.length%2) out[half[half.length-1]]=out[half[half.length-1]].replace('class="sq"','class="sq wide"'); half=[]; }
+  function endCard(){ if(openSq){ var txt=out.slice(sqStart).join('').replace(/<[^>]+>/g,''); if(txt.length>80){ pairHalf(); out[sqStart]=out[sqStart].replace('class="sq"','class="sq wide"'); } else half.push(sqStart); out.push('</div>'); openSq=false; } }
+  function closeSq(){ endCard(); pairHalf(); if(openGrid){ out.push('</div>'); openGrid=false; } }
   function inline(t){ return t.replace(/\[\[(ribbon|key|pearl|cd|camera|locket|clip)\]\]/g,function(_,k){ return '<span class="ico">'+OBJ[k](k==='clip'?12:k==='key'?26:18)+'</span>'; }).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*(?!\s)(.+?)\*/g,'$1<em>$2</em>').replace(/`(.+?)`/g,'<code>$1</code>'); }
   function closeList(){ if(list){ out.push('</'+list+'>'); list=null; } }
   while(i<lines.length){
