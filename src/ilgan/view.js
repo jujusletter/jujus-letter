@@ -104,8 +104,8 @@ function wrapW(c,text,maxW){ var ws=String(text).split(' '), ls=[], l=''; ws.for
   if(ls.length>1 && ls[ls.length-1].indexOf(' ')<0){ var pv=ls[ls.length-2].split(' '); if(pv.length>2){ var w=pv.pop(), cand=w+' '+ls[ls.length-1]; if(c.measureText(cand).width<=maxW){ ls[ls.length-2]=pv.join(' '); ls[ls.length-1]=cand; } } } return ls; }
 function drawCard(r){
   var g=G[r.i%10], j=J[r.i%12], gd=GAN[g], jd=JI[j], ilju=g+j, kj=gd.ko[0]+jd.ko;
-  var M='BookkMyungjo,"Noto Serif KR",serif', F='"Noto Sans KR",sans-serif';
-  var fonts=['300 60px BookkMyungjo','400 60px "Petit Formal Script"','400 30px "Noto Sans KR"','400 30px Silkscreen'];
+  var M='BookkMyungjo,"Noto Serif KR",serif', F='"Pretendard Variable",sans-serif';
+  var fonts=['300 60px BookkMyungjo','400 60px "Petit Formal Script"','400 30px "Pretendard Variable"','400 30px Silkscreen'];
   Promise.all(fonts.map(function(f){ return document.fonts.load(f,'가Ju1').catch(function(){}); })).then(function(){ return Promise.all([cImg(ART+'st/card_pink.svg'),cImg(ART+ICON[g]+'.webp'),cImg(ART+'deco_rabbit_run.webp')]); }).then(function(im){
       var cv=document.createElement('canvas'); cv.width=1080; cv.height=1920; var c=cv.getContext('2d');
       c.fillStyle='#F4F1EB'; c.fillRect(0,0,1080,1920);
