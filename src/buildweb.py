@@ -4,7 +4,7 @@ s=open('app.html').read()
 LETTER_API='/letter'
 # 같은 사이트에 편지 서버가 없을 때(예전 GitHub Pages 주소) 대신 부를 주소.
 # Cloudflare에 올린 뒤 그 주소를 적는다. 예: 'https://jujus-letter.<계정>.workers.dev/letter'. 비워 두면 안 부른다.
-LETTER_API_ALT=''
+LETTER_API_ALT='https://jujus-letter.jujusletter.workers.dev/letter'
 def rep(a,b):
     global s
     assert a in s, a[:70]; s=s.replace(a,b,1)

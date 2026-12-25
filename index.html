@@ -1890,7 +1890,7 @@ function elChip(gz){ return gz; }
 /* ============ AI (web) ============ */
 var KEY_STORE='saju-diary-apikey', lastPrompt='', lastOpts=null;
 // 편지 서버 주소 (buildweb.py 맨 위에서 설정).
-var LETTER_API='/letter', LETTER_APIS=[LETTER_API,''].filter(Boolean);
+var LETTER_API='/letter', LETTER_APIS=[LETTER_API,'https://jujus-letter.jujusletter.workers.dev/letter'].filter(Boolean);
 var serverOK, freeLimit=3;
 // 하루 무료 편지권 (서버 IP 한도와 같은 수, 브라우저에서 대략 세기)
 function freeLeft(){ var u=state.freeUse||{}; var n=u.d===todayKey()?u.n:0; return {left:Math.max(0,freeLimit-n), limit:freeLimit}; }
