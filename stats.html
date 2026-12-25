@@ -31,7 +31,7 @@ function draw(){
   out.innerHTML='<div class="box f"><div><b>'+v('step_land').s+'</b><span>사이트에 온 사람</span></div><div><b>'+v('step_ilgan').s+'</b><span>일간 확인한 사람</span></div><div><b>'+clicks+'</b><span>질문 누른 횟수</span></div></div>'+
    L.map(function(x,i){ var few=x.s<MIN; return '<div class="box'+(few?' few':i===0?' top':'')+'"><div class="q"><b>'+(few?'':(i+1)+'. ')+x.q+'</b><strong>'+pct(x.c,x.s)+'</strong></div><div class="bar"><i style="width:'+Math.round(x.r/max*100)+'%"></i></div><div class="n">본 사람 '+x.s+' · 누른 사람 '+x.c+'</div></div>'; }).join('')+
    '<h2>어느 콘텐츠에서 왔나</h2><p class="s">콘텐츠마다 다른 링크를 걸어야 나뉘어요. 예: 스토리는 주소/s/ep03_soltal</p>'+
-   (C.length?C.map(function(x){ return '<div class="box"><div class="q"><b>'+name(x.k)+'</b><strong>'+pct(x.ilgan,x.land)+'</strong></div><div class="n">온 사람 '+x.land+' · 일간 확인 '+x.ilgan+' · 질문 누름 '+x.c+'</div><div class="n">제일 많이 누른 질문: '+esc(x.top)+'</div></div>'; }).join(''):'<div class="box n">아직 방문이 없어요.</div>');
+   (C.length?C.map(function(x){ return '<div class="box"><div class="q"><b>'+name(x.k)+'</b><strong>'+pct(x.ilgan,x.land)+'</strong></div><div class="n" style="text-align:right;margin-top:-4px">일간까지 본 비율</div><div class="n">온 사람 '+x.land+' · 일간 확인 '+x.ilgan+' · 질문 누름 '+x.c+'</div><div class="n">제일 많이 누른 질문: '+esc(x.top)+'</div></div>'; }).join(''):'<div class="box n">아직 방문이 없어요.</div>');
 }
 var WHERE={'instagram.story':'인스타 스토리','instagram.bio':'인스타 프로필 링크','instagram.dm':'인스타 DM','instagram.ad':'인스타 광고','instagram_main.story':'본계정 스토리','threads.post':'스레드 글','youtube.bio':'유튜브 프로필','friend.share':'친구가 보낸 카드'};
 function esc(t){ return String(t).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
