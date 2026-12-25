@@ -117,7 +117,7 @@ for (const b of bodies.filter((b) => !b.includes("p_code"))) assert.deepEqual(Ob
 if (process.env.CODE) {
   sql("truncate public.hook_daily");
   const S='instagram.story.ep03_soltal', T='threads.post.th1226_nampyeon';
-  sql(`insert into public.hook_daily (day,item,src,seen,clicked) values (current_date,'ex_only_me','${S}',240,62),(current_date,'fated_type','${S}',231,38),(current_date,'husband_luck','${T}',228,71),(current_date,'turn_2027','',40,30),(current_date,'step_land','${S}',500,0),(current_date,'step_land','${T}',400,0),(current_date,'step_ilgan','${S}',310,0),(current_date,'step_ilgan','${T}',300,0)`);
+  sql(`insert into public.hook_daily (day,item,src,seen,clicked) values (current_date,'ex_only_me','${S}',240,62),(current_date,'avoid_man','${S}',231,38),(current_date,'husband_luck','${T}',228,71),(current_date,'turn_2027','',40,30),(current_date,'step_land','${S}',500,0),(current_date,'step_land','${T}',400,0),(current_date,'step_ilgan','${S}',310,0),(current_date,'step_ilgan','${T}',300,0)`);
   const { ctx, page: p } = await phone();
   await p.goto(BASE + "/stats.html#" + process.env.CODE); await p.waitForSelector(".box.top");
   assert.match(await p.textContent(".box.top"), /남편복.*31\.1%/s, "100명 안 된 질문은 1등이 아님");

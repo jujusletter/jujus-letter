@@ -5,16 +5,18 @@
 'use strict';
 var SHOW=3, DAY_KEY='jl-hooks';
 /* go = 앱 화면, sub = 편지 id, t = 맛보기 주제(love·reunion·money·fact·year·luck·marry). 12/26 2판: 스레드에서 자주 올라오는 주제(남편복·결혼 시기·도화살·이별 뒤·2027·재물복)와 영은이 모아둔 주제로 새로 씀.
+   3판(같은 날): 영은이 12/14에 모은 스레드 글 반응 숫자(jujus_sources/threads_topics_1214.md) 큰 순으로 다시 맞춤. 2판에서 뺀 id(marry_when, fated_type, charm_star, money_age, home_quiet)도 다시 쓰지 않는다.
    1판 id(ex_contact, love_pattern, money_leak, flaw_honest, year_2027, luck_first)는 다시 쓰지 않는다 */
 var LIST=[
-  {id:'husband_luck', t:'marry', q:'내 사주에 남편복, 진짜 있을까?', a:'결혼운 · 배우자 자리부터 확인', ic:'topic_marriage', go:'letters', sub:'c6'},
-  {id:'marry_when', t:'marry', q:'나는 몇 살쯤 결혼 얘기가 나올 사주일까?', a:'결혼운 · 인연이 들어오는 시기', ic:'match_hap', go:'letters', sub:'c6'},
-  {id:'fated_type', t:'love', q:'내가 운명이라고 착각하기 쉬운 남자는?', a:'연애운 · 끌리는 사람과 반복되는 패턴', ic:'topic_love', go:'letters', sub:'c5'},
-  {id:'charm_star', t:'love', q:'내 사주에도 도화살이 있을까?', a:'연애운 · 내 매력 별 찾기', ic:'score_heart', go:'letters', sub:'c5'},
+  {id:'spouse_solo', t:'marry', q:'배우자복은 좋다는데 왜 아직 혼자일까?', a:'결혼운 · 배우자 자리와 인연이 들어오는 때', ic:'topic_marriage', go:'letters', sub:'c6'},
+  {id:'husband_luck', t:'marry', q:'내 사주에 남편복, 진짜 있을까?', a:'결혼운 · 배우자 자리부터 확인', ic:'match_hap', go:'letters', sub:'c6'},
+  {id:'luck_drain', t:'luck', q:'요즘 이유 없이 짜증 난다면, 운이 빠지는 중일까?', a:'개운법 · 이번 주에 할 것', ic:'home_luck', go:'luck'},
+  {id:'alone_star', t:'fact', q:'약속 취소되면 속으로 신나는 나, 사주 때문일까?', a:'내 사주 원국 · 타고난 별 찾기', ic:'star_noble', go:'letters', sub:'c1'},
+  {id:'mom_weapon', t:'fact', q:'내 사주에 엄마가 몰래 넣어둔 무기는?', a:'내 사주 원국 · 물려받은 강점', ic:'topic_me', go:'letters', sub:'c1'},
+  {id:'charm_two', t:'love', q:'도화살일까 홍염살일까, 내 사주의 매력 별은?', a:'연애운 · 내 매력 별 찾기', ic:'score_heart', go:'letters', sub:'c5'},
+  {id:'avoid_man', t:'love', q:'내 일간이 유독 약해지는 남자는?', a:'연애운 · 끌리는 사람과 반복되는 패턴', ic:'topic_love', go:'letters', sub:'c5'},
   {id:'ex_only_me', t:'reunion', q:'왜 나만 못 잊고 걔는 멀쩡할까?', a:'재회운 · 연락이 오가기 쉬운 달', ic:'topic_reunion', go:'reunion'},
-  {id:'turn_2027', t:'year', q:'안 풀리던 일, 2027년엔 풀리는 사주일까?', a:'신년 편지 · 월별 흐름', ic:'menu_newyear', go:'letters', sub:'s_new2027'},
-  {id:'money_age', t:'money', q:'내 재물복은 언제부터 트일까?', a:'돈 버는 시기 · 나한테 맞는 돈 습관', ic:'topic_money', go:'letters', sub:'s_money'},
-  {id:'home_quiet', t:'fact', q:'밖에선 제일 웃긴데 집에 오면 말이 없어지는 이유', a:'팩폭 한 장 · 좋은 말 빼고', ic:'topic_me', go:'letters', sub:'s_fact'}
+  {id:'turn_2027', t:'year', q:'안 풀리던 일, 2027년엔 풀리는 사주일까?', a:'신년 편지 · 월별 흐름', ic:'menu_newyear', go:'letters', sub:'s_new2027'}
 ];
 var API=(/\.github\.io$/.test(location.hostname)?'https://jujus-letter.jujusletter.workers.dev':'')+'/hook';
 var picks=null, place='app', timers={};
