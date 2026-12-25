@@ -1890,7 +1890,7 @@ function elChip(gz){ return gz; }
 /* ============ AI (web) ============ */
 var KEY_STORE='saju-diary-apikey', lastPrompt='', lastOpts=null;
 // 편지 서버 주소 (buildweb.py 맨 위에서 설정).
-var LETTER_API='/letter';
+var LETTER_API='/letter', LETTER_APIS=[LETTER_API,''].filter(Boolean);
 var serverOK, freeLimit=3;
 // 하루 무료 편지권 (서버 IP 한도와 같은 수, 브라우저에서 대략 세기)
 function freeLeft(){ var u=state.freeUse||{}; var n=u.d===todayKey()?u.n:0; return {left:Math.max(0,freeLimit-n), limit:freeLimit}; }
@@ -1898,17 +1898,30 @@ function useFree(all){ var u=state.freeUse||{}; if(u.d!==todayKey()) u={d:todayK
 if(LETTER_API) setTimeout(function(){ serverReady().then(function(ok){ if(ok && route==='home') render(); }); }, 0);
 async function serverReady(){
   if(serverOK!==undefined) return serverOK;
-  try{ var r=await fetch(LETTER_API,{cache:'no-store'}); var jj=await r.json(); serverOK = r.ok && !!jj.ok; if('free' in jj) freeLimit=+jj.free||0; }catch(e){ serverOK=false; }
+  serverOK=false;
+  for(var i=0;i<LETTER_APIS.length && !serverOK;i++){
+    try{ var r=await fetch(LETTER_APIS[i],{cache:'no-store'}); var jj=await r.json(); if(r.ok && jj.ok){ serverOK=true; LETTER_API=LETTER_APIS[i]; if('free' in jj) freeLimit=+jj.free||0; } }catch(e){}
+  }
   return serverOK;
 }
+// 하루 무료 횟수를 기기별로 세려고 편지 서버에 보내는 무작위 번호 (이 브라우저에서 만든 것, 이름·생일과 무관)
+function devId(){ try{ var v=localStorage.getItem('jl-dev'); if(!v){ var a=new Uint8Array(12); crypto.getRandomValues(a); v=Array.prototype.map.call(a,function(x){ return ('0'+x.toString(16)).slice(-2); }).join(''); localStorage.setItem('jl-dev',v); } return v; }catch(e){ return ''; } }
 async function serverSample(prompt, opts){
   opts=opts||{};
-  var body={tier:opts.modelTier||'default'};
+  var body={tier:opts.modelTier||'default'}, did=devId();
+  if(did) body.did=did;
+  try{ if(lastOpts) body.kind=letterKind(lastOpts[0]); }catch(e){}
   if(typeof prompt==='string') body.prompt=prompt; else body.messages=prompt;
   var r;
   try{ r = await fetch(LETTER_API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}); }
   catch(e){ throw {code:'network'}; }
-  if(!r.ok){ var j={}; try{ j=await r.json(); }catch(e){} if(j.error==='quota') useFree(true); throw {code: j.error==='quota'?'quota':r.status===429?'rate_limited':'http', limit:j.limit}; }
+  if(!r.ok){
+    var j={}; try{ j=await r.json(); }catch(e){}
+    if(j.error==='quota') useFree(true);
+    // 서버가 쉬는 중(키·충전금·저장소 문제)이면 다음부터는 복사·붙여넣기 방식으로 넘어간다.
+    var down = r.status===503 && j.error!=='busy'; if(down) serverOK=false;
+    throw {code: j.error==='quota'?'quota':j.error==='sold_out'?'sold_out':down?'down':(r.status===429||j.error==='busy')?'rate_limited':'http', limit:j.limit};
+  }
   useFree();
   return readSSE(r, opts);
 }
@@ -3509,7 +3522,7 @@ async function stream(outId, prompt, opts, wrapPaper){
     busy=false; jl('letter_received',{letter:letterKind(outId),ilgan:ilganOf(cur()),mode:'ai'}); return res.text + (res.truncated?'\n\n> (분량 제한으로 여기서 끊겼어요. "다시 받기"로 새로 받을 수 있어요.)':'');
   }catch(err){
     busy=false; var rc=(err&&err.code)||''; jl('letter_failed',{letter:letterKind(outId),reason:['quota','rate_limited','network','bad_key'].indexOf(rc)>=0?rc:'other'});
-    var msg = err && err.code==='quota' ? '오늘 무료 편지는 다 받았어'+(err.limit?' (하루 '+err.limit+'통)':'')+'. 내일 또 와줘 ♡' : err && err.code==='bad_key' ? 'API 키가 맞지 않아. 사람 탭 → settings에서 다시 넣어줘.' : err && err.code==='network' ? '인터넷 연결을 확인하고 다시 눌러줘.' : err && err.code==='rate_limited' ? '요청이 몰렸어요. 잠시 후 다시 눌러주세요.' : err && err.code==='not_granted' ? 'AI 사용 권한이 허용되지 않았어요. 다시 누르면 허용 창이 떠요.' : '풀이를 받지 못했어요. 다시 눌러주세요.';
+    var msg = err && err.code==='quota' ? '오늘 무료 편지는 다 받았어'+(err.limit?' (하루 '+err.limit+'통)':'')+'. 내일 또 와줘 ♡' : err && err.code==='sold_out' ? '오늘 준비한 편지지가 다 나갔어. 내일 다시 와줘 ♡' : err && err.code==='down' ? '편지 서버가 잠깐 쉬고 있어. 한 번 더 누르면 다른 방법으로 받을 수 있어.' : err && err.code==='bad_key' ? 'API 키가 맞지 않아. 사람 탭 → settings에서 다시 넣어줘.' : err && err.code==='network' ? '인터넷 연결을 확인하고 다시 눌러줘.' : err && err.code==='rate_limited' ? '요청이 몰렸어요. 잠시 후 다시 눌러주세요.' : err && err.code==='not_granted' ? 'AI 사용 권한이 허용되지 않았어요. 다시 누르면 허용 창이 떠요.' : '풀이를 받지 못했어요. 다시 눌러주세요.';
     var o=document.getElementById(outId); if(o) o.innerHTML='<div class="paper"><p>'+msg+'</p></div>';
     if(err && err.text) return null;
     return null;

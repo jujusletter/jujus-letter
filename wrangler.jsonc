@@ -1,0 +1,29 @@
+// Cloudflare Workers 설정. main에 푸시하면 Cloudflare(Workers Builds)가 `npm run build` 후 `npx wrangler deploy`를 돌린다.
+// 비밀 값(ANTHROPIC_API_KEY, SUPABASE_URL, SUPABASE_SECRET_KEY)은 여기 적지 않고 Cloudflare 대시보드에만 넣는다. 순서는 DEPLOY.md.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "jujus-letter",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/letter"],
+    "not_found_handling": "404-page"
+  },
+  "vars": {
+    // 한 사람이 하루에 받는 무료 편지 수
+    "FREE_PER_DAY": "3",
+    // 같은 접속 주소(IP)에서 하루에 나가는 편지 합계
+    "IP_PER_DAY": "30",
+    // 사이트 전체에서 하루에 나가는 편지 합계. 비용 상한. 0이면 제한 없음
+    "DAILY_CAP": "100",
+    // 이 Worker의 /letter를 불러도 되는 다른 사이트 (쉼표로 구분). 예전 GitHub Pages 주소.
+    "ALLOWED_ORIGINS": "https://jujusletter.github.io"
+  },
+  // 여섯 시간마다 지난 횟수 기록을 지운다. 무료 Supabase는 일주일 동안 요청이 뜸하면 멈추는데, 이 호출이 그것도 막아 준다.
+  "triggers": { "crons": ["20 */6 * * *"] },
+  // (선택) 짧은 시간에 몰아치는 요청 막기. 접속 주소 하나당 1분에 20번. 무료 플랜에서 되는지 확인한 뒤 주석을 풀어 쓴다.
+  // "ratelimits": [{ "name": "BURST", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } }],
+  "observability": { "enabled": true }
+}

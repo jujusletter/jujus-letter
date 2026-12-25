@@ -1,5 +1,5 @@
 // 측정 점검: 실제 화면을 눌러 보며 Mixpanel로 나갈 내용을 가로채 확인한다 (실제 전송 안 함).
-// 실행: npm run build 후 `npx wrangler pages dev dist --port 8799` 를 켜 두고 `node tests/tracking.mjs`
+// 실행: npm run build 후 `npx wrangler dev --port 8799` 를 켜 두고 `node tests/tracking.mjs`
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 const { chromium } = createRequire(import.meta.url)("playwright");
