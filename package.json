@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "dev": "npm run build && wrangler pages dev dist --kv LIMITS"
+    "dev": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy",
+    "test:letter": "npm run build && node tests/letter.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0"

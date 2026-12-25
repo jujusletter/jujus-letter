@@ -1,6 +1,7 @@
 # 주주스 레터 (Juju's Letter) — Claude Code 작업 안내
 
-편지 컨셉의 사주 웹앱. `main`에 푸시하면 Cloudflare Pages가 자동 배포한다(설정은 `DEPLOY.md`). 예전 GitHub Pages도 그대로 돌아감(편지 서버 없이).
+편지 컨셉의 사주 웹앱. `main`에 푸시하면 Cloudflare Workers가 자동 배포한다(순서와 무료 한도는 `DEPLOY.md`). 예전 GitHub Pages도 그대로 돌아감.
+운영은 무료 플랜 안에서(12/26 영은). 돈이 드는 건 AI 편지(Anthropic)뿐이고, 키가 없어도 사이트는 돈다.
 이 저장소는 공개 저장소다. 개인 사진·생년월일·실명 궁합 기록은 여기에 커밋하지 않는다.
 (그런 자료는 로컬 `jujus_handoff/` 폴더에 따로 있다.)
 
@@ -18,9 +19,12 @@
   - 문장은 전부 이 파일의 표(`G` 일간, `GRP` 십성 묶음, `T` 운의 십성, `STAGE` 인생 구간 등)에서 나온다. 고친 뒤엔 `node scripts/quick_check.cjs`.
   - 신살 희귀도 숫자(`STAR_PCT`, `CHARM_PCT`)는 `node scripts/quick_check.cjs stats`로 센 실제 비율. 지어낸 숫자를 넣지 않는다.
 - `src/lunar.min.js` : 만세력 라이브러리.
-- `src/buildweb.py` : 네 파일(app·engine·quick·lunar)을 합쳐 `src/web/index.html` 생성. 맨 위 `LETTER_API='/letter'`(서버 없으면 앱이 복사·붙여넣기 방식으로 자동 전환).
-- `functions/letter.js` : 편지 서버(Cloudflare Pages Functions, `/letter`). API 키는 Cloudflare 비밀 변수에만.
-- `package.json` : `npm run build`(`scripts/build.mjs`)가 배포 파일을 `dist/`로 모음(Cloudflare 빌드 명령).
+- `src/buildweb.py` : 네 파일(app·engine·quick·lunar)을 합쳐 `src/web/index.html` 생성. 맨 위 `LETTER_API='/letter'`(서버 없으면 앱이 복사·붙여넣기 방식으로 자동 전환), `LETTER_API_ALT`(예전 GitHub Pages 주소에서 대신 부를 Cloudflare 편지 서버 주소).
+- `worker/` : Cloudflare Worker. `index.js`(/letter만 맡고 나머지는 화면 파일), `letter.js`(편지 서버: 모델·SYSTEM·한도 확인, Anthropic 스트림을 그대로 넘김. 글자마다 다시 싸면 무료 플랜 CPU 10ms를 넘는다), `store.js`(Supabase에 하루 횟수·편지 기록).
+- `wrangler.jsonc` : Worker 설정(화면 = `dist/`, 한도 숫자 `vars`, 6시간마다 정리). 비밀 값(`ANTHROPIC_API_KEY`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`)은 Cloudflare 대시보드에만.
+- `supabase/migrations/` : Supabase 표·함수(`letter_quota`, `letter_log`, `take_letter`, 요약 `letter_daily`). 이름·생일·질문·편지 내용은 저장하지 않는다.
+- `tests/letter.mjs` : 편지 서버 점검(wrangler dev + Postgres·PostgREST + 가짜 Anthropic + 앱 화면). `tests/tracking.mjs` : 측정 점검.
+- `package.json` : `npm run build`(`scripts/build.mjs`)가 배포 파일을 `dist/`로 모음(Cloudflare 빌드 명령). `npm run dev`는 로컬 Worker.
 - `ilgan/` : 무료 일간 찾기 페이지(`/ilgan/`), 앱과 같은 화면 디자인. 12/25부터 저장소 안에서 만든다: `python3 scripts/build_ilgan.py` (앱 CSS·화면 조각 + `src/ilgan/data.js` 문구 + `src/ilgan/view.js` 화면 → `ilgan/index.html`). 앱 디자인을 바꾸면 이것도 다시 돌린다. 그림은 `../art/`를 같이 쓰고, 주소는 GitHub Pages 하위 주소에서도 돌게 상대 경로(`../?go=today`).
 - `404.html` : 없는 주소 안내 + GitHub Pages에서도 짧은 주소(`/s/콘텐츠/랜딩`)를 `_redirects`와 같은 규칙으로 넘겨줌.
 - `og.png`(링크 미리보기 1200x630), `icon-192/512.png`(검정 바탕 흰 토끼) : 새 디자인. 미리보기 태그는 `src/app.html` 머리에 직접.
@@ -43,7 +47,7 @@ git add -A && git commit -m "..." && git push
 - 12/24 키컬러 핑크·블랙·화이트: 바탕은 옅은 종이 질감(#F4F1EB, 분홍 도트 대신), 카드는 흰색, 선·글자 #161616, 포인트 #D6457E·#FFD6E8.
 - 12/24 편지지 느낌: 직접 만든 십자수 꽃 무늬 `art/st/`(편지지·선물 메시지 = `frame_pink.svg` border-image `72 40 round`, 섹션 제목 옆 `trail_gray.svg`, 장식 `div_*.svg`). 무늬는 `python3 scripts/stitch.py`로 다시 만든다. 참고 이미지 무늬를 잘라 쓰거나 따라 그리지 않기.
 - 필기체 `--display`는 "En Clair"(Anmark, 유료) 자리. 사기 전엔 무료 Petit Formal Script로 보임. En Clair 파일은 라이선스상 공개 저장소에 올리지 않는다.
-- 줄바꿈: 고정 `<br>`로 맞추지 않는다. `body{word-break:keep-all}` + `glueEl`(마지막 두 단어·'한 번'·'할 수' 붙이기, `GLUE_SEL`) + `phraseEl`(짧은 제목은 문장·말 덩어리 사이에서만, `PHRASE_SEL`) + `md()`의 `joinBroken`(문장 중간에서 끊긴 AI 줄 합치기). 편지 프롬프트 `[문단]` 규칙과 `functions/letter.js` SYSTEM에도 문단 2~3문장 규칙. 헤더는 검정 띠+뛰는 토끼, 하단 메뉴 검정. 그림은 영은 확정 '가는 선 타투' 화풍: `art/`(아이콘 100개 webp, 28px 미만은 `art/s/`, 캐릭터 `art/ch/`, 봉투·편지지 `art/lt/`), 넣을 땐 `ic(이름,크기)`. 원본은 프로젝트 파일 jujus_icons·jujus_avatars·jujus_letter_art. 토끼는 직접 만든 도형(남의 그림 따라 그리지 않기). 가는 선 리본만 허용, 만화풍 리본 스티커 금지. 학생증 사진 자리 = 캐릭터 8종 고르기(`CHARS`, 12/24 새 그림체: 붓펜 윤곽+가는 펜 소품. 늑대·사자·쿼카는 남자용. `_card` 학생증, `_face` 친구 목록, 안 고른 사람은 성별 묶음에서 id로 정해짐), 사진도 가능. 새 아이콘 100개는 다 모이면 한 번에 바꾼다(섞이지 않게). 바꿀 때 검은 바 아이콘 색 반전(filter)을 뺀다.
+- 줄바꿈: 고정 `<br>`로 맞추지 않는다. `body{word-break:keep-all}` + `glueEl`(마지막 두 단어·'한 번'·'할 수' 붙이기, `GLUE_SEL`) + `phraseEl`(짧은 제목은 문장·말 덩어리 사이에서만, `PHRASE_SEL`) + `md()`의 `joinBroken`(문장 중간에서 끊긴 AI 줄 합치기). 편지 프롬프트 `[문단]` 규칙과 `worker/letter.js` SYSTEM에도 문단 2~3문장 규칙. 헤더는 검정 띠+뛰는 토끼, 하단 메뉴 검정. 그림은 영은 확정 '가는 선 타투' 화풍: `art/`(아이콘 100개 webp, 28px 미만은 `art/s/`, 캐릭터 `art/ch/`, 봉투·편지지 `art/lt/`), 넣을 땐 `ic(이름,크기)`. 원본은 프로젝트 파일 jujus_icons·jujus_avatars·jujus_letter_art. 토끼는 직접 만든 도형(남의 그림 따라 그리지 않기). 가는 선 리본만 허용, 만화풍 리본 스티커 금지. 학생증 사진 자리 = 캐릭터 8종 고르기(`CHARS`, 12/24 새 그림체: 붓펜 윤곽+가는 펜 소품. 늑대·사자·쿼카는 남자용. `_card` 학생증, `_face` 친구 목록, 안 고른 사람은 성별 묶음에서 id로 정해짐), 사진도 가능. 새 아이콘 100개는 다 모이면 한 번에 바꾼다(섞이지 않게). 바꿀 때 검은 바 아이콘 색 반전(filter)을 뺀다.
 - 하단 메뉴 6칸: Home / Manse / Letter / Ask / Talk / Friends. `#love` 해시는 ask/love(연애 질문 모음)로 가고, 홈의 연애운 문은 바로 편지 `c5`로 간다(문 클릭 이벤트 이름은 `door_love` 그대로, `data-door`).
 - 홈: 학생증 → 일주 페르소나 → today_letter.exe(오늘의 편지 뽑기) → 문 3개 → 무리 배너 → Lucky Pouch → 폴더 → 편지 메뉴 → Flow. 접힌 영역 없음.
 - 개운법: this_week_plan.exe(7일 일진별 무엇·언제·왜, `luckPlan`). 추구미 상세: borrow_mood.exe·dont_copy.exe·내 버전 공식(`museDeep`, `MOOD_EL`).
@@ -55,7 +59,7 @@ git add -A && git commit -m "..." && git push
 - 세 번째 문(남은 올해)은 `monthDoor()`가 날짜에 맞춰 말을 바꾼다(12월 = 남은 12월, 1~2월 = 올해, 그 밖 = 남은 올해).
 - 편지 서버가 없을 때(GitHub Pages)는 질문 복사 → Claude·ChatGPT 등 AI 앱에 붙여넣기 → 답장 붙여넣기(`keyBox`). API 키 칸은 설정의 '고급'에 접어 둠.
 - 홈 '편지 메뉴'(`menuGrid`): 사주아이식 단품 메뉴판, 지금은 FREE 표시. 유료 붙이면 여기 가격.
-- 무료 편지권 칩(`freeChip`): 편지 서버가 켜져 있을 때만 보임. `GET /letter`의 `free`(하루 한도)로 표시.
+- 무료 편지권 칩(`freeChip`): 편지 서버가 켜져 있을 때만 보임. `GET /letter`의 `free`(하루 한도)로 표시. 한도는 기기 번호(`devId()`, localStorage `jl-dev`)로 서버가 센다. 서버 오류 코드 `quota`·`sold_out`·`down`·`rate_limited`는 `stream()`의 오류 문구 줄에.
 - `ilgan/`: 앱 UI판 일간 찾기(영은 확정 디자인). 결과 아래 '매일 편지'(`/?go=today&src=ilgan`)로 연결. 이벤트 `ev/ilgan/land|form_done|to_today|to_app`.
 - 떠 있는 버튼 `#askFab` "💌 주주에게 묻기" → talk.
 - 편지 프롬프트: 결론 문장형 소제목, 행동은 **굵게**(분홍 형광펜).

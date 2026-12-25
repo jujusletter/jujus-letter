@@ -1,0 +1,4 @@
+# 로컬에서 편지 서버까지 돌려 볼 때: 이 파일을 .dev.vars로 복사하고 값을 채운다. (.dev.vars는 저장소에 올라가지 않는다)
+ANTHROPIC_API_KEY=
+SUPABASE_URL=https://<프로젝트>.supabase.co
+SUPABASE_SECRET_KEY=

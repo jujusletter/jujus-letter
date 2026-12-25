@@ -1,7 +1,10 @@
 s=open('app.html').read()
-# 편지 서버 주소. Cloudflare Pages에선 같은 사이트의 /letter (functions/letter.js).
+# 편지 서버 주소. Cloudflare에선 같은 사이트의 /letter (worker/letter.js).
 # 서버가 없거나 키가 없으면 앱이 알아서 예전 '질문 복사 → Claude 붙여넣기' 방식으로 돌아간다.
 LETTER_API='/letter'
+# 같은 사이트에 편지 서버가 없을 때(예전 GitHub Pages 주소) 대신 부를 주소.
+# Cloudflare에 올린 뒤 그 주소를 적는다. 예: 'https://jujus-letter.<계정>.workers.dev/letter'. 비워 두면 안 부른다.
+LETTER_API_ALT=''
 def rep(a,b):
     global s
     assert a in s, a[:70]; s=s.replace(a,b,1)
@@ -13,7 +16,7 @@ r"""try{ if(window.claude && window.claude.use){ aiNS = await window.claude.use(
 rep("/* ============ AI ============ */", r"""/* ============ AI (web) ============ */
 var KEY_STORE='saju-diary-apikey', lastPrompt='', lastOpts=null;
 // 편지 서버 주소 (buildweb.py 맨 위에서 설정).
-var LETTER_API='""" + LETTER_API + r"""';
+var LETTER_API='""" + LETTER_API + r"""', LETTER_APIS=[LETTER_API,'""" + LETTER_API_ALT + r"""'].filter(Boolean);
 var serverOK, freeLimit=3;
 // 하루 무료 편지권 (서버 IP 한도와 같은 수, 브라우저에서 대략 세기)
 function freeLeft(){ var u=state.freeUse||{}; var n=u.d===todayKey()?u.n:0; return {left:Math.max(0,freeLimit-n), limit:freeLimit}; }
@@ -21,17 +24,30 @@ function useFree(all){ var u=state.freeUse||{}; if(u.d!==todayKey()) u={d:todayK
 if(LETTER_API) setTimeout(function(){ serverReady().then(function(ok){ if(ok && route==='home') render(); }); }, 0);
 async function serverReady(){
   if(serverOK!==undefined) return serverOK;
-  try{ var r=await fetch(LETTER_API,{cache:'no-store'}); var jj=await r.json(); serverOK = r.ok && !!jj.ok; if('free' in jj) freeLimit=+jj.free||0; }catch(e){ serverOK=false; }
+  serverOK=false;
+  for(var i=0;i<LETTER_APIS.length && !serverOK;i++){
+    try{ var r=await fetch(LETTER_APIS[i],{cache:'no-store'}); var jj=await r.json(); if(r.ok && jj.ok){ serverOK=true; LETTER_API=LETTER_APIS[i]; if('free' in jj) freeLimit=+jj.free||0; } }catch(e){}
+  }
   return serverOK;
 }
+// 하루 무료 횟수를 기기별로 세려고 편지 서버에 보내는 무작위 번호 (이 브라우저에서 만든 것, 이름·생일과 무관)
+function devId(){ try{ var v=localStorage.getItem('jl-dev'); if(!v){ var a=new Uint8Array(12); crypto.getRandomValues(a); v=Array.prototype.map.call(a,function(x){ return ('0'+x.toString(16)).slice(-2); }).join(''); localStorage.setItem('jl-dev',v); } return v; }catch(e){ return ''; } }
 async function serverSample(prompt, opts){
   opts=opts||{};
-  var body={tier:opts.modelTier||'default'};
+  var body={tier:opts.modelTier||'default'}, did=devId();
+  if(did) body.did=did;
+  try{ if(lastOpts) body.kind=letterKind(lastOpts[0]); }catch(e){}
   if(typeof prompt==='string') body.prompt=prompt; else body.messages=prompt;
   var r;
   try{ r = await fetch(LETTER_API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}); }
   catch(e){ throw {code:'network'}; }
-  if(!r.ok){ var j={}; try{ j=await r.json(); }catch(e){} if(j.error==='quota') useFree(true); throw {code: j.error==='quota'?'quota':r.status===429?'rate_limited':'http', limit:j.limit}; }
+  if(!r.ok){
+    var j={}; try{ j=await r.json(); }catch(e){}
+    if(j.error==='quota') useFree(true);
+    // 서버가 쉬는 중(키·충전금·저장소 문제)이면 다음부터는 복사·붙여넣기 방식으로 넘어간다.
+    var down = r.status===503 && j.error!=='busy'; if(down) serverOK=false;
+    throw {code: j.error==='quota'?'quota':j.error==='sold_out'?'sold_out':down?'down':(r.status===429||j.error==='busy')?'rate_limited':'http', limit:j.limit};
+  }
   useFree();
   return readSSE(r, opts);
 }
@@ -91,7 +107,7 @@ rep('.sqgrid{display:grid;','.freebox .fstep{display:flex;gap:10px;align-items:f
 # remember prompt for copy fallback; friendlier no-AI message
 rep("  var s = await ai();\n  var out=document.getElementById(outId);\n  if(!s){ if(out) out.innerHTML='",
     "  lastPrompt=prompt; lastOpts=[outId,opts,wrapPaper];\n  var s = await ai();\n  var out=document.getElementById(outId);\n  if(!s){ if(out) out.innerHTML=keyBox()+(typeof memo!=='undefined'?memo:''); var pasted=await new Promise(function(res){ window.__pasteResolve=res; }); if(pasted) jl('letter_received',{letter:letterKind(outId),ilgan:ilganOf(cur())}); return pasted; if(0) out.innerHTML='")
-rep("var msg = err && err.code==='rate_limited'","var msg = err && err.code==='quota' ? '오늘 무료 편지는 다 받았어'+(err.limit?' (하루 '+err.limit+'통)':'')+'. 내일 또 와줘 ♡' : err && err.code==='bad_key' ? 'API 키가 맞지 않아. 사람 탭 → settings에서 다시 넣어줘.' : err && err.code==='network' ? '인터넷 연결을 확인하고 다시 눌러줘.' : err && err.code==='rate_limited'")
+rep("var msg = err && err.code==='rate_limited'","var msg = err && err.code==='quota' ? '오늘 무료 편지는 다 받았어'+(err.limit?' (하루 '+err.limit+'통)':'')+'. 내일 또 와줘 ♡' : err && err.code==='sold_out' ? '오늘 준비한 편지지가 다 나갔어. 내일 다시 와줘 ♡' : err && err.code==='down' ? '편지 서버가 잠깐 쉬고 있어. 한 번 더 누르면 다른 방법으로 받을 수 있어.' : err && err.code==='bad_key' ? 'API 키가 맞지 않아. 사람 탭 → settings에서 다시 넣어줘.' : err && err.code==='network' ? '인터넷 연결을 확인하고 다시 눌러줘.' : err && err.code==='rate_limited'")
 # action handlers
 rep("  var a=t.dataset.act;\n", r"""  var a=t.dataset.act;
   if(a && ['copyLast','openAI','pasteClip','pasteLetter','saveKey','clearKey','exportData','importData'].indexOf(a)<0) window.__lastAct={act:a,id:t.dataset.id||''};

@@ -7,7 +7,7 @@
 ## 켜는 법 (영은)
 1. mixpanel.com 무료 가입 → 프로젝트 `jujus-letter` 만들기 (시간대 Asia/Seoul)
 2. Settings → Project Settings → **Project Token** 복사 (API Secret 아님)
-3. Cloudflare Pages → 설정 → 변수 및 비밀 → `MIXPANEL_TOKEN`으로 붙여넣기 → 다시 배포
+3. Cloudflare → jujus-letter → Settings → Build → Build variables에 `MIXPANEL_TOKEN`으로 붙여넣기 → 다시 배포
 4. 내 폰과 노트북에서 `주소/?me=1`을 한 번씩 열기 (내 방문은 빠짐, 되돌리기 `?me=0`). 인스타 앱 안의 브라우저와 사파리는 따로라 각각 열어야 함
 
 ## 링크 규칙
@@ -27,7 +27,7 @@
 - 카드뉴스 `ep03_soltal` (업로드 일정의 폴더 이름 그대로. 집순이 화개는 `ep01_hwagae`)
 - 릴스 `rl01_moodboard` · 스레드 `th1224_gapmok` · 데일리 스토리 `daily1224` · 유튜브 `yt01_gapmok2027` · 고정 프로필 링크 `home`
 
-`_redirects`는 Cloudflare Pages에서만 동작한다. 예전 GitHub Pages 주소에서는 짧은 주소가 열리지 않는다.
+`_redirects`는 Cloudflare에서 동작한다. 예전 GitHub Pages 주소에서는 `404.html`이 같은 규칙으로 넘겨준다.
 
 ## 이벤트 (track.js의 EVENTS가 원본, 여기 없는 건 나가지 않는다)
 | 이벤트 | 언제 | 같이 보내는 값 |
@@ -59,6 +59,6 @@
 ## 점검
 ```
 MIXPANEL_TOKEN=$(printf '0%.0s' {1..32}) npm run build
-npx wrangler pages dev dist --port 8799   # 켜 두고 다른 창에서
+npx wrangler dev --port 8799   # 켜 두고 다른 창에서
 node tests/tracking.mjs
 ```
