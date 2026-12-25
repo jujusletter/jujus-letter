@@ -1,5 +1,6 @@
 /* 바로 편지(src/quick.js) 검사와 신살 희귀도 세기.
    node scripts/quick_check.cjs          무작위 생일 300명 × 모든 편지 종류를 써 보고 오류·빈 글자를 찾는다
+   node scripts/quick_check.cjs hits     뜨끔 포인트 규칙별 비율(HIT_PCT)과 편지 맨 위 묶음이 사람마다 얼마나 다른지 센다
    node scripts/quick_check.cjs stats    무작위 생일 40,000개로 신살 비율을 센다(몇 분 걸림). quick.js의 STAR_PCT·CHARM_PCT 숫자가 여기서 나왔다 */
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const SRC = path.join(__dirname, '..', 'src');
@@ -14,6 +15,16 @@ if (process.argv[2] === 'stats') {
   for (const p of people(40000, 11, false)) { let c; try { c = E.compute(p); } catch (e) { continue; } n++; const names = new Set(c.stars.map(s => s.name)); names.forEach(x => cnt[x] = (cnt[x] || 0) + 1); charm[['도화살', '홍염살', '화개살'].filter(x => names.has(x)).length]++; }
   console.log('사주', n, '개'); Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).forEach(k => console.log(k, (cnt[k] / n * 100).toFixed(1) + '%'));
   console.log('매력살(도화·홍염·화개) 0/1/2/3개', charm.map(x => (x / n * 100).toFixed(1) + '%').join(' / '));
+} else if (process.argv[2] === 'hits') {
+  // 뜨끔 포인트 규칙마다 몇 %가 걸리는지(HIT_PCT), 한 사람에게 몇 개가 나오는지, 맨 위 묶음이 얼마나 겹치는지
+  const KS = ['c1', 'c5', 'c4', 'c3', 'c8'], cnt = {}, sets = {}, per = []; let n = 0; KS.forEach(k => sets[k] = new Map());
+  for (const p of people(20000, 11, false)) { let c; try { c = E.compute(p); } catch (e) { continue; } n++;
+    const r = Q.hits(c, KS); per.push(r.all.length); new Set(r.all.map(h => h.h)).forEach(k => cnt[k] = (cnt[k] || 0) + 1);
+    for (const k of KS) { const key = r[k].map(h => h.t).join('|'); sets[k].set(key, (sets[k].get(key) || 0) + 1); } }
+  per.sort((a, b) => a - b);
+  console.log('사주', n, '개 · 한 사람에게 걸리는 규칙 수: 최소', per[0], '중간', per[n >> 1], '최대', per[n - 1]);
+  for (const k in sets) { const v = [...sets[k].values()]; console.log(k, '맨 위 묶음 종류', v.length, '· 같은 묶음을 받는 사람이 제일 많은 경우', (Math.max(...v) / n * 100).toFixed(2) + '%', '· 나만 받은 묶음', (v.filter(x => x === 1).length / n * 100).toFixed(1) + '%'); }
+  console.log('HIT_PCT = ' + JSON.stringify(Object.fromEntries(Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).map(k => [k, +(cnt[k] / n * 100).toFixed(1)]))));
 } else {
   const N = +process.argv[2] || 300, now = new Date(), P = people(N, 3, true), C = P.map(p => E.compute(p)); let bad = 0, cnt = 0; const len = {};
   for (let i = 0; i < N; i++) for (const k of Q.kinds) {
