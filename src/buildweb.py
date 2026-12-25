@@ -68,12 +68,11 @@ async function readSSE(r, opts){
 }
 function keyBox(){
   return '<div class="paper freebox">'+
-   '<p style="margin:0 0 4px"><b class="hl">무료로 편지 받는 법</b></p>'+
-   '<p class="tiny muted" style="margin:0 0 12px">편지 서버 준비 중이라, 지금은 AI 앱(무료 계정 OK)이 대신 써줘. 3단계면 끝!</p>'+
-   '<div class="fstep"><span class="fnum">1</span><div><b>질문 복사</b><p class="tiny muted">내 만세력이랑 질문이 통째로 복사돼</p><button class="pill pk" data-act="copyLast">질문 복사하기</button></div></div>'+
-   '<div class="fstep"><span class="fnum">2</span><div><b>AI 앱에 붙여넣기</b><p class="tiny muted">새 채팅에 붙여넣고 보내면 편지가 와</p><a class="pill" href="https://claude.ai/new" target="_blank" rel="noopener">Claude 열기 ↗</a> <a class="pill" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT 열기 ↗</a><p class="tiny muted" style="margin:6px 0 0">평소 쓰는 AI 앱 아무거나 돼. 질문 안에 내 만세력이 다 들어 있어.</p></div></div>'+
-   '<div class="fstep"><span class="fnum">3</span><div style="flex:1"><b>답장을 여기 붙여넣기</b><p class="tiny muted">답변 아래 복사 버튼 → 여기 붙여넣으면 편지함에 쏙</p>'+
-     '<textarea class="inp" id="pasteIn" rows="4" placeholder="AI 답장 붙여넣기"></textarea><button class="btn" style="margin-top:8px" data-act="pasteLetter">편지함에 넣기 ♡</button></div></div>'+
+   '<p style="margin:0 0 4px"><b class="hl">AI 답장 받는 법</b></p>'+
+   '<p class="tiny muted" style="margin:0 0 12px">편지 서버 준비 중이라, 지금은 평소 쓰는 AI 앱(무료 계정 OK)이 대신 써 줘. 두 번이면 끝!</p>'+
+   '<div class="fstep"><span class="fnum">1</span><div><b>AI 앱에서 물어보기</b><p class="tiny muted">누르면 질문이 복사되고 앱이 열려. 질문이 안 들어가 있으면 붙여넣고 보내기만 하면 돼.</p><button class="pill pk" data-act="openAI" data-app="claude">Claude에서 열기 ↗</button> <button class="pill pk" data-act="openAI" data-app="gpt">ChatGPT에서 열기 ↗</button> <button class="pill" data-act="copyLast">질문만 복사</button></div></div>'+
+   '<div class="fstep"><span class="fnum">2</span><div style="flex:1"><b>답장 가져오기</b><p class="tiny muted">AI 답변 아래 복사 버튼을 누르고 돌아와서</p><button class="pill pk" data-act="pasteClip">복사한 답장 붙여넣기</button>'+
+     '<textarea class="inp" id="pasteIn" rows="3" placeholder="안 되면 여기에 직접 붙여넣기" style="margin-top:8px"></textarea><button class="btn" style="margin-top:8px" data-act="pasteLetter">편지함에 넣기 ♡</button></div></div>'+
    '<details class="keyopt"><summary>API 키가 있다면 (선택 · 앱에서 바로 써짐)</summary>'+
      '<input class="inp" id="apiKeyIn" type="password" autocomplete="off" placeholder="sk-ant-..."><p style="margin-top:6px"><button class="pill dark" data-act="saveKey">저장하고 바로 받기</button></p>'+
      '<p class="tiny muted">쓴 만큼 Anthropic에서 과금돼. 키는 이 브라우저에만 저장.</p></details></div>';
@@ -91,12 +90,19 @@ function settingsWin(){
 rep('.sqgrid{display:grid;','.freebox .fstep{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1.5px dashed #ecd3db}.freebox .fstep p{margin:2px 0 6px}.fnum{flex:none;width:26px;height:26px;border-radius:50%;background:var(--blush,#f8dfe7);display:grid;place-items:center;font-weight:800;font-size:12.5px}.freebox textarea{width:100%;resize:vertical;font:inherit}.keyopt{margin-top:10px;border-top:1.5px dashed #ecd3db;padding-top:10px}.keyopt summary{font-size:12px;color:#8b7f7c;cursor:pointer}.freebox a.pill{text-decoration:none;color:inherit;display:inline-block}\n.sqgrid{display:grid;')
 # remember prompt for copy fallback; friendlier no-AI message
 rep("  var s = await ai();\n  var out=document.getElementById(outId);\n  if(!s){ if(out) out.innerHTML='",
-    "  lastPrompt=prompt; lastOpts=[outId,opts,wrapPaper];\n  var s = await ai();\n  var out=document.getElementById(outId);\n  if(!s){ if(out) out.innerHTML=(typeof memo!=='undefined'?memo:'')+keyBox(); var pasted=await new Promise(function(res){ window.__pasteResolve=res; }); if(pasted) jl('letter_received',{letter:letterKind(outId),ilgan:ilganOf(cur())}); return pasted; if(0) out.innerHTML='")
+    "  lastPrompt=prompt; lastOpts=[outId,opts,wrapPaper];\n  var s = await ai();\n  var out=document.getElementById(outId);\n  if(!s){ if(out) out.innerHTML=keyBox()+(typeof memo!=='undefined'?memo:''); var pasted=await new Promise(function(res){ window.__pasteResolve=res; }); if(pasted) jl('letter_received',{letter:letterKind(outId),ilgan:ilganOf(cur())}); return pasted; if(0) out.innerHTML='")
 rep("var msg = err && err.code==='rate_limited'","var msg = err && err.code==='quota' ? '오늘 무료 편지는 다 받았어'+(err.limit?' (하루 '+err.limit+'통)':'')+'. 내일 또 와줘 ♡' : err && err.code==='bad_key' ? 'API 키가 맞지 않아. 사람 탭 → settings에서 다시 넣어줘.' : err && err.code==='network' ? '인터넷 연결을 확인하고 다시 눌러줘.' : err && err.code==='rate_limited'")
 # action handlers
 rep("  var a=t.dataset.act;\n", r"""  var a=t.dataset.act;
-  if(a && ['copyLast','pasteLetter','saveKey','clearKey','exportData','importData'].indexOf(a)<0) window.__lastAct={act:a,id:t.dataset.id||''};
-  if(a==='copyLast'){ copy(lastPrompt+'\n\n[답변 형식] 이 답변은 사용자가 그대로 복사해서 Juju\'s Letter 앱에 붙여넣는다. 위 형식(@@, ##, ###, >, !!)을 그대로 지켜서 편지 본문만 써라. 앞뒤 인사말이나 설명은 붙이지 마라.', '복사 완료! Claude 새 채팅에 붙여넣어줘'); return; }
+  if(a && ['copyLast','openAI','pasteClip','pasteLetter','saveKey','clearKey','exportData','importData'].indexOf(a)<0) window.__lastAct={act:a,id:t.dataset.id||''};
+  if(a==='copyLast'||a==='openAI'){
+    var lp=Array.isArray(lastPrompt)?lastPrompt.map(function(m){ return (m.role==='user'?'':'[주주의 지난 답장]\n')+m.content; }).join('\n\n'):lastPrompt;
+    copy(lp+'\n\n[답변 형식] 이 답변은 사용자가 그대로 복사해서 Juju\'s Letter 앱에 붙여넣는다. 위 형식(@@, ##, ###, >, !!)을 그대로 지켜서 편지 본문만 써라. 앞뒤 인사말이나 설명은 붙이지 마라.', a==='openAI'?'질문을 복사했어. 앱에 안 들어가 있으면 붙여넣어줘':'복사 완료! AI 앱 새 채팅에 붙여넣어줘');
+    if(a==='openAI'){ var mq=(lastOpts&&lastOpts[1]&&lastOpts[1].ask)?miniPrompt(cur(), lastOpts[1].ask):''; var u=(t.dataset.app==='gpt'?'https://chatgpt.com/':'https://claude.ai/new')+(mq?'?q='+encodeURIComponent(mq):''); window.open(u,'_blank','noopener'); }
+    return; }
+  if(a==='pasteClip'){ var pin=document.getElementById('pasteIn'); if(!(navigator.clipboard&&navigator.clipboard.readText)){ toast('아래 칸에 직접 붙여넣어줘'); if(pin) pin.focus(); return; }
+    navigator.clipboard.readText().then(function(tx){ tx=(tx||'').trim(); if(tx.length<30||tx.indexOf('[답변 형식]')>=0){ toast(tx.length<30?'복사한 답장이 없어. AI 답변을 먼저 복사해줘':'아직 질문이 복사돼 있어. AI 답변을 복사해줘'); return; } if(pin) pin.value=tx; if(window.__pasteResolve){ var r2=window.__pasteResolve; window.__pasteResolve=null; r2(tx); toast('편지함에 넣었어 ♡'); } }, function(){ toast('붙여넣기가 막혔어. 아래 칸에 직접 붙여넣어줘'); if(pin) pin.focus(); });
+    return; }
   if(a==='pasteLetter'){ var tv=((document.getElementById('pasteIn')||{}).value||'').trim(); if(tv.length<30){ toast('AI 답장을 붙여넣어줘'); return; } if(window.__pasteResolve){ var r0=window.__pasteResolve; window.__pasteResolve=null; r0(tv); toast('편지함에 넣었어 ♡'); } return; }
   if(a==='saveKey'){ var v=((document.getElementById('apiKeyIn')||{}).value||'').trim(); if(!/^sk-ant-/.test(v)){ toast('sk-ant- 로 시작하는 키를 넣어줘'); return; } setKey(v); if(window.__pasteResolve){ var r1=window.__pasteResolve; window.__pasteResolve=null; r1(null); } toast('키 저장 완료! 편지 쓰는 중'); var la=window.__lastAct; render(); if(la){ var sel='[data-act="'+la.act+'"]'+(la.id?'[data-id="'+la.id+'"]':''); var el=document.querySelector(sel); if(el) el.click(); } return; }
   if(a==='clearKey'){ setKey(''); toast('키를 지웠어'); render(); return; }
@@ -107,6 +113,8 @@ rep("    '<button class=\"btn\" style=\"margin-top:8px\" data-go=\"match\">♡ �
     "    '<button class=\"btn\" style=\"margin-top:8px\" data-go=\"match\">♡ 두 사람 궁합 보기</button>'+settingsWin();\n}")
 # PWA·링크 미리보기 태그(description, og:*, manifest, icon)는 12/25부터 app.html 머리에 직접 있음
 out=s.replace('/*__ENGINE__*/', open('engine.js').read())
+assert '/*__QUICK__*/' in out
+out=out.replace('/*__QUICK__*/', open('quick.js').read())   # 바로 편지 글 틀
 out=out.replace('<script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.7.8/lunar.js"></script>','<script>'+open('lunar.min.js').read()+'</script>')
 import os; os.makedirs('web',exist_ok=True)
 open('web/index.html','w').write(out); print('ok', len(out))

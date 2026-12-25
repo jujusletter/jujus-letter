@@ -12,8 +12,13 @@
   - `compat(a,b)` 궁합 v2
   - `gaeun(chart)` 개운(용신 등)
   - chart: `.pillars[0..3]` = 시·일·월·년 (gz, gan, zhi, label), `.elements`, `.daeun`, `.input.gender`
+- `src/quick.js` : '바로 편지' 글 틀. 전역 `window.JujuQuick`. AI 없이 엔진 계산만으로 편지를 쓴다(0초, 돈 안 듦).
+  - `letter(kind, chart, opts)` → 앱 편지 형식 글. kind: `c1`~`c11`, `new`, `left`, `month`, `fact`, `money`, `reunion`, `match`
+  - `kindOf(앱 편지 id)` → kind. opts: `{now, tone, status, job, other, rel}`
+  - 문장은 전부 이 파일의 표(`G` 일간, `GRP` 십성 묶음, `T` 운의 십성, `STAGE` 인생 구간 등)에서 나온다. 고친 뒤엔 `node scripts/quick_check.cjs`.
+  - 신살 희귀도 숫자(`STAR_PCT`, `CHARM_PCT`)는 `node scripts/quick_check.cjs stats`로 센 실제 비율. 지어낸 숫자를 넣지 않는다.
 - `src/lunar.min.js` : 만세력 라이브러리.
-- `src/buildweb.py` : 세 파일을 합쳐 `src/web/index.html` 생성. 맨 위 `LETTER_API='/letter'`(서버 없으면 앱이 복사·붙여넣기 방식으로 자동 전환).
+- `src/buildweb.py` : 네 파일(app·engine·quick·lunar)을 합쳐 `src/web/index.html` 생성. 맨 위 `LETTER_API='/letter'`(서버 없으면 앱이 복사·붙여넣기 방식으로 자동 전환).
 - `functions/letter.js` : 편지 서버(Cloudflare Pages Functions, `/letter`). API 키는 Cloudflare 비밀 변수에만.
 - `package.json` : `npm run build`(`scripts/build.mjs`)가 배포 파일을 `dist/`로 모음(Cloudflare 빌드 명령).
 - `ilgan/` : 무료 일간 찾기 페이지(`/ilgan/`), 앱과 같은 화면 디자인. 12/25부터 저장소 안에서 만든다: `python3 scripts/build_ilgan.py` (앱 CSS·화면 조각 + `src/ilgan/data.js` 문구 + `src/ilgan/view.js` 화면 → `ilgan/index.html`). 앱 디자인을 바꾸면 이것도 다시 돌린다. 그림은 `../art/`를 같이 쓰고, 주소는 GitHub Pages 하위 주소에서도 돌게 상대 경로(`../?go=today`).
@@ -22,6 +27,7 @@
 
 ## 수정 → 배포
 ```
+node scripts/quick_check.cjs        # quick.js를 고쳤을 때
 cd src && python3 buildweb.py && cp web/index.html ../index.html
 cd .. && python3 scripts/build_ilgan.py
 git add -A && git commit -m "..." && git push
@@ -29,13 +35,16 @@ git add -A && git commit -m "..." && git push
 배포 후 1~2분 뒤 사이트에서 확인. 새 배포 파일(아이콘 등)을 추가하면 `scripts/build.mjs`의 FILES에도 넣는다.
 
 ## 앱 현재 상태
-- 랜딩: `?go=love|year|luck|squad|muse|reunion|month&src=<유입처>`. 화면 하나에 버튼 하나.
+- 12/26 편지는 '바로 편지'가 기본: 봉투·문·메뉴·랜딩 어디서든 `go('letters', 편지 id)`로 오면 `go()`가 `quickWrite()`로 그 자리에서 써서 읽는 화면(`read`)으로 보낸다. 편지함엔 `quick:1`로 저장. AI는 고를 때만: 읽는 화면 아래 'AI 긴 편지 받기'(`deepLetter` → `deepCh`, `deepPage`), 질문(Ask)·대화(Talk). 재회·궁합도 `runReunion()`·`runMatch()`가 바로 편지 먼저, `(true)`를 주면 AI.
+- 바로 편지 읽는 화면(`quickHead`·`quickFoot`): 말투 칩, '지금 나는' 칩(연애운 = 솔로·썸·연애 중·이별 직후 `state.settings.love`, 직업운·신년 = 학생·취준·직장인·프리랜서 `state.settings.job`)을 누르면 `requick()`가 그 자리에서 다시 쓴다. 아래엔 편지 평가(`rateRow`, 이벤트 `letter_rated`), 다음 편지 추천 3개, AI 긴 편지.
+- AI 편지는 쓰는 대로 보인다(`liveLetter`). 길이는 `LEN_P`(`short` 질문 답장 900자, `mid` 긴 편지 2,000자)를 프롬프트 끝에 붙인다. 편지 서버가 없을 때 받는 법(`keyBox`)은 두 단계: 'Claude·ChatGPT에서 열기'(질문 복사 + 앱 열기, 질문 답장은 이름·생일 없는 `miniPrompt`를 주소에 담음) → '복사한 답장 붙여넣기'.
+- 랜딩: `?go=love|year|luck|squad|muse|reunion|month&src=<유입처>`. 화면 하나에 버튼 하나. love·year·month는 생일을 넣으면 바로 편지가 열린다.
 - 디자인 기준 = 기존 아티팩트(11/18판, 커밋 4a38170의 index.html). Hello 필기체 헤더, 필기체 섹션 제목, 얇은 #8d7a75 테두리 둥근 카드(18~20px, 진한 그림자 없음), .exe 창. `--point`(이름·일주·카드 제목·한자 자리)는 12/24부터 부크크 명조 Light(C안: 제목 자리 + 편지 본문 `--myeongjo`만 명조, 버튼·작은 글씨는 노토 산스). 굵게 쓰지 않는다. 부크크 명조는 재배포 불가라 저장소에 파일 없이 눈누 CDN(jsdelivr projectnoonnu/noonfonts_2302@1.0)에서 불러온다. 조선굴림체는 대체 글꼴로만 남음. 새 화면도 이 규칙으로.
 - 12/24 키컬러 핑크·블랙·화이트: 바탕은 옅은 종이 질감(#F4F1EB, 분홍 도트 대신), 카드는 흰색, 선·글자 #161616, 포인트 #D6457E·#FFD6E8.
 - 12/24 편지지 느낌: 직접 만든 십자수 꽃 무늬 `art/st/`(편지지·선물 메시지 = `frame_pink.svg` border-image `72 40 round`, 섹션 제목 옆 `trail_gray.svg`, 장식 `div_*.svg`). 무늬는 `python3 scripts/stitch.py`로 다시 만든다. 참고 이미지 무늬를 잘라 쓰거나 따라 그리지 않기.
 - 필기체 `--display`는 "En Clair"(Anmark, 유료) 자리. 사기 전엔 무료 Petit Formal Script로 보임. En Clair 파일은 라이선스상 공개 저장소에 올리지 않는다.
 - 줄바꿈: 고정 `<br>`로 맞추지 않는다. `body{word-break:keep-all}` + `glueEl`(마지막 두 단어·'한 번'·'할 수' 붙이기, `GLUE_SEL`) + `phraseEl`(짧은 제목은 문장·말 덩어리 사이에서만, `PHRASE_SEL`) + `md()`의 `joinBroken`(문장 중간에서 끊긴 AI 줄 합치기). 편지 프롬프트 `[문단]` 규칙과 `functions/letter.js` SYSTEM에도 문단 2~3문장 규칙. 헤더는 검정 띠+뛰는 토끼, 하단 메뉴 검정. 그림은 영은 확정 '가는 선 타투' 화풍: `art/`(아이콘 100개 webp, 28px 미만은 `art/s/`, 캐릭터 `art/ch/`, 봉투·편지지 `art/lt/`), 넣을 땐 `ic(이름,크기)`. 원본은 프로젝트 파일 jujus_icons·jujus_avatars·jujus_letter_art. 토끼는 직접 만든 도형(남의 그림 따라 그리지 않기). 가는 선 리본만 허용, 만화풍 리본 스티커 금지. 학생증 사진 자리 = 캐릭터 8종 고르기(`CHARS`, 12/24 새 그림체: 붓펜 윤곽+가는 펜 소품. 늑대·사자·쿼카는 남자용. `_card` 학생증, `_face` 친구 목록, 안 고른 사람은 성별 묶음에서 id로 정해짐), 사진도 가능. 새 아이콘 100개는 다 모이면 한 번에 바꾼다(섞이지 않게). 바꿀 때 검은 바 아이콘 색 반전(filter)을 뺀다.
-- 하단 메뉴 6칸: Home / Manse / Letter / Ask / Talk / Friends. `love` 라우트는 ask/love를 묶고 해시는 `#love`(홈 문 카드로 들어감).
+- 하단 메뉴 6칸: Home / Manse / Letter / Ask / Talk / Friends. `#love` 해시는 ask/love(연애 질문 모음)로 가고, 홈의 연애운 문은 바로 편지 `c5`로 간다(문 클릭 이벤트 이름은 `door_love` 그대로, `data-door`).
 - 홈: 학생증 → 일주 페르소나 → today_letter.exe(오늘의 편지 뽑기) → 문 3개 → 무리 배너 → Lucky Pouch → 폴더 → 편지 메뉴 → Flow. 접힌 영역 없음.
 - 개운법: this_week_plan.exe(7일 일진별 무엇·언제·왜, `luckPlan`). 추구미 상세: borrow_mood.exe·dont_copy.exe·내 버전 공식(`museDeep`, `MOOD_EL`).
 - 말투 고르기(`state.settings.tone` soft|fact, `toneChip`, 프롬프트 앞에 `TONE_P`). 편지 쓰는 동안 주주 메모 계산 카드(`jujuMemo`). 편지 메뉴는 사람 수첩에서 고르기(`pickWho`).

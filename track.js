@@ -24,9 +24,10 @@ var EVENTS={
   mood_answered:{slot:oneOf(['am','pm','night']),skipped:bool}, /* 고른 답 자체는 안 보냄 */
   card_viewed:{card:oneOf(['daily'])},
   share_clicked:{card:oneOf(['daily'])},
-  letter_received:{letter:oneOf(LETTERS),ilgan:oneOf(ILGAN)},
+  letter_received:{letter:oneOf(LETTERS),ilgan:oneOf(ILGAN),mode:oneOf(['quick','ai'])}, /* quick = AI 없이 바로 쓴 편지 */
   letter_failed:{letter:oneOf(LETTERS),reason:oneOf(['quota','rate_limited','network','bad_key','other'])},
   letter_finished:{letter:oneOf(LETTERS),ilgan:oneOf(ILGAN)},
+  letter_rated:{letter:oneOf(LETTERS),good:bool,mode:oneOf(['quick','ai'])}, /* 편지 아래 '맞아/아쉬워' 버튼. 편지 내용은 안 보냄 */
   gift_created:{letter:GIFT},   /* 보낸 사람 이름·메시지는 안 보냄 */
   gift_opened:{letter:GIFT},
   gift_redeemed:{letter:GIFT,is_new:bool},
