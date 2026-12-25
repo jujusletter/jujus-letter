@@ -20,6 +20,9 @@ AI 편지 키를 넣지 않아도 사이트는 0원으로 돈다. 그때 편지�
 
 ## 처음 한 번 (영은)
 
+> 12/26 상태: 1번(Supabase 프로젝트 `jujus-letter`, 서울, Free, 표·함수)은 끝났다. Cloudflare 주소는 `https://jujus-letter.jujusletter.workers.dev`로 정해졌고 4번(주소 알려주기)도 끝났다.
+> 남은 것: Cloudflare 가입 메일 인증 → 2번(GitHub 연결) → 3번(비밀 값). 아래 순서는 처음부터 다시 할 때를 위해 그대로 둔다.
+
 ### 1. Supabase
 1. https://supabase.com/dashboard 가입(GitHub으로 로그인) → **New project**. 이름 `jujus-letter`, 지역 **Northeast Asia (Seoul)**, 비밀번호는 **Generate a password**, 플랜은 Free.
 2. 왼쪽 **SQL Editor** → 새 쿼리에 `supabase/migrations/20261226000000_letter_server.sql` 내용을 통째로 붙여넣고 **Run**. (다시 돌려도 안전)
@@ -28,7 +31,7 @@ AI 편지 키를 넣지 않아도 사이트는 0원으로 돈다. 그때 편지�
 ### 2. Cloudflare
 1. https://dash.cloudflare.com 가입 → **Workers & Pages → Create application → GitHub** → `jujusletter/jujus-letter` 선택.
 2. 프로젝트 이름은 꼭 `jujus-letter`(`wrangler.jsonc`의 name과 같아야 함). 빌드 명령 `npm run build`, 배포 명령 `npx wrangler deploy`, 브랜치 `main` → **Save and Deploy**.
-3. 끝나면 `https://jujus-letter.<계정 이름>.workers.dev` 주소가 생긴다.
+3. 끝나면 `https://jujus-letter.<계정 이름>.workers.dev` 주소가 생긴다. 지금 계정 이름은 `jujusletter`라서 `https://jujus-letter.jujusletter.workers.dev`.
 
 ### 3. 비밀 값 넣기 (Cloudflare → jujus-letter → Settings → Variables and Secrets → Add, 종류는 반드시 **Secret**)
 | 이름 | 값 |
@@ -41,7 +44,7 @@ AI 편지 키를 넣지 않아도 사이트는 0원으로 돈다. 그때 편지�
 비밀 값은 저장소, 채팅, 코드 어디에도 적지 않는다. 종류를 Secret이 아닌 Text로 넣으면 다음 배포 때 지워진다.
 
 ### 4. 주소 알려주기
-`workers.dev` 주소가 생기면 `src/buildweb.py` 맨 위 `LETTER_API_ALT`에 `https://…workers.dev/letter`를 적고 다시 빌드한다. 그러면 예전 GitHub Pages 주소로 들어온 사람도 편지 서버를 쓴다.
+`src/buildweb.py` 맨 위 `LETTER_API_ALT`에 `https://jujus-letter.jujusletter.workers.dev/letter`가 적혀 있다(12/26). 그래서 예전 GitHub Pages 주소로 들어온 사람도 편지 서버를 쓴다. 편지 서버가 꺼져 있거나 닿지 않으면 앱이 알아서 복사·붙여넣기 방식으로 돈다. 주소(계정 이름이나 도메인)를 바꾸면 여기도 고치고 다시 빌드한다.
 
 ### 5. (선택) 유입 측정
 Mixpanel 토큰은 Cloudflare → jujus-letter → Settings → Build → Build variables에 `MIXPANEL_TOKEN`으로 넣는다(`TRACKING.md`). 안 넣으면 Mixpanel만 꺼진 채 배포된다.
