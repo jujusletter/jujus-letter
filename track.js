@@ -68,7 +68,9 @@ var q=new URLSearchParams(location.search);
 function saveOff(v){ write(OFF,v?'1':null); write('skipgc',v?'t':null); } /* skipgc = GoatCounter도 같이 끄는 값 */
 if(q.get('me')==='1') saveOff(true); else if(q.get('me')==='0') saveOff(false);
 off=read(OFF)==='1'||navigator.globalPrivacyControl===true;
-var from=detect(location.search, document.referrer, navigator.userAgent, location.hostname);
+/* 첫 주소(/)에서 일간 찾기로 넘어온 경우: 그 전 페이지 주소를 이어받는다 (한 번 읽고 지움) */
+var ref=document.referrer; try{ var r0=sessionStorage.getItem('jl-ref'); if(r0){ ref=r0; sessionStorage.removeItem('jl-ref'); } }catch(e){}
+var from=detect(location.search, ref, navigator.userAgent, location.hostname);
 
 function send(name, props){
   if(!TOKEN||TOKEN.indexOf('__')===0) return;

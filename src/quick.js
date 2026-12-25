@@ -751,6 +751,42 @@
     var hs = pickHits(f, cfg[0], cfg[1], cfg[4]); if (hs.length < 2) return '';
     return sec.apply(null, [cfg[2], cfg[3]].concat(hs.map(function (h) { return card(h.h, h.t, '', hitWhy(h)); })));
   }
+  /* 질문을 누르면 보여주는 한 줄 맛보기({t: 문장, y: 근거}). 성별을 안 묻는 화면에서 쓰니까 성별로 갈리는 계산(연애의 별 등)은 쓰지 않는다.
+     topic: love, charm(도화살), reunion, money, fact, home(집에 오면 조용한 이유), year, luck, marry(배우자 자리), when(인연이 들어오는 해). 모르는 값이면 love. */
+  function taste(f, topic) {
+    var ij = IJ[f.day.ko], day = f.day.ko + '일주';
+    if (topic === 'reunion') {
+      var m = next12(f).filter(function (x) { return pairIn(LH, x.gz[1], f.dzh); })[0];
+      if (m) return { t: '너는 ' + f.G.trap + '. 다시 가까워지기 쉬운 달은 **' + ym(m, f) + '**이야.', y: '일간 ' + f.dg + ' · 일지 ' + f.dz + ' · ' + m.ko + '월과 합' };
+    }
+    if (topic === 'money') {
+      var my = yearsBy(f, ['편재', '정재'], 1, f.m >= 10 ? f.y + 1 : f.y)[0];
+      if (my) return { t: '재물의 별이 먼저 들어오는 해는 **' + my.year + '년**이야. ' + ZT[f.day.zhiTen][1], y: my.ko + '년에 재성 · ' + day };
+      return { t: ZT[f.day.zhiTen][1], y: day + ' · 일지 ' + f.day.zhiTen };
+    }
+    if (topic === 'fact') {
+      var h = pickHits(f, ['self'], 9).filter(function (x) { return x.src === 'mix'; })[0];
+      return { t: '**' + f.G.fact + '**. ' + (h ? h.t : ij[0]), y: '일간 ' + f.dg + ' · ' + (h ? hitWhy(h).replace('근거: ', '') : day) };
+    }
+    if (topic === 'year') {
+      var Y = f.m >= 10 ? f.y + 1 : f.y, s = E.seun(f.c, Y, Y)[0], t = T[s.ganTen];
+      return { t: Y + '년 키워드는 **' + t.kw + '**. ' + t.year, y: s.ko + '년 · 천간 ' + s.ganTen };
+    }
+    if (topic === 'luck') return { t: '제일 먼저 채울 건 **' + EL_NAT[f.g.main] + '** 기운이야. ' + ELX[f.g.main].habit + ', 이거 하나부터 해 봐.', y: '나한테 필요한 기운 ' + f.g.main };
+    if (topic === 'charm') {
+      var has = ['도화살', '홍염살', '화개살'].filter(function (k) { return f.stars[k]; });
+      if (has[0] === '도화살') return { t: '**도화살 있어.** ' + STAR['도화살'] + '이야. 100명 중 ' + STAR_PCT['도화살'] + '명쯤 가진 별.', y: '도화살 · 생년월일 기준' };
+      if (has.length) return { t: '도화살은 없는데 **' + has[0] + '**이 있어. ' + STAR[has[0]] + '이야.', y: has[0] + ' · 생년월일 기준' };
+      return { t: '도화살은 없어. 대신 **' + f.G.good + '**, 이게 네 매력이야.', y: '일간 ' + f.dg + ' · 생년월일 기준' };
+    }
+    if (topic === 'home') return { t: MZ[f.c.pillars[2].zhiTen] + ' 그렇게 밖에서 다 쓰고 오면 ' + f.G.stress + '.', y: '월지 ' + f.c.pillars[2].zhiTen + ' · 일간 ' + f.dg };
+    if (topic === 'when') {
+      var w = E.seun(f.c, f.y + 1, f.y + 12).filter(function (x) { return pairIn(LH, x.gz[1], f.dzh); })[0];
+      if (w) return { t: '배우자 자리에 인연이 들어오는 해는 **' + w.year + '년**이야. 만나던 사이면 결혼 얘기가 나오기 쉬워.', y: w.ko + '년이 배우자 자리(일지 ' + f.dz + ')와 합' };
+    }
+    if (topic === 'marry') return { t: DZ[f.dz], y: '배우자 자리 · 일지 ' + f.dz };
+    return { t: '**' + f.G.type + '**한테 약해. ' + ij[1], y: '일간 ' + f.dg + ' · ' + day };
+  }
   var KINDS = {
     c1: function (f) { return wonguk(f); }, c2: lifeStages, c3: function (f) { return money(f, false); }, c4: career, c5: love, c6: marriage, c7: health, c8: people,
     c9: function (f) { return life(f); }, c10: seunLetter, c11: advice,
@@ -771,5 +807,5 @@
     if (id === 's_new' + (y + 1)) return 'new'; if (id === 's_new' + y) return 'left';
     return ({ s_month: 'month', s_fact: 'fact', s_money: 'money', s_reunion: 'reunion' })[id] || null;
   }
-  root.JujuQuick = { letter: letter, hits: function (c, kinds) { var f = facts(c), o = { all: hitList(f) }; (kinds || []).forEach(function (k) { o[k] = HIT_FOR[k] ? pickHits(f, HIT_FOR[k][0], HIT_FOR[k][1], HIT_FOR[k][4]) : []; }); return o; }, kindOf: kindOf, kinds: Object.keys(KINDS), charm: function (c) { return charm(facts(c)); }, goodDays: function (c, n, love, now) { return goodDays(facts(c, { now: now }), n, love); } };
+  root.JujuQuick = { letter: letter, taste: function (c, topic) { return taste(facts(c), topic); }, hits: function (c, kinds) { var f = facts(c), o = { all: hitList(f) }; (kinds || []).forEach(function (k) { o[k] = HIT_FOR[k] ? pickHits(f, HIT_FOR[k][0], HIT_FOR[k][1], HIT_FOR[k][4]) : []; }); return o; }, kindOf: kindOf, kinds: Object.keys(KINDS), charm: function (c) { return charm(facts(c)); }, goodDays: function (c, n, love, now) { return goodDays(facts(c, { now: now }), n, love); } };
 })(typeof window !== 'undefined' ? window : this);
