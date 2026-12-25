@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>질문 순위 · 주주스 레터</title>
+<style>
+@import url('https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
+*{box-sizing:border-box}body{margin:0;background:#F4F1EB;color:#161616;font:15px/1.5 "Pretendard Variable",sans-serif;letter-spacing:-.03em;word-break:keep-all}
+main{max-width:520px;margin:0 auto;padding:28px 16px 60px}h1{font-size:24px;margin:0 0 4px}.s{color:#6f6f6f;font-size:13px;margin:0 0 18px}
+.box{background:#fff;border:1.5px solid #161616;border-radius:18px;padding:16px;margin:0 0 12px}
+.seg{display:flex;gap:6px;margin:0 0 14px}.seg button{font:inherit;font-size:13px;padding:6px 14px;border:1.5px solid #161616;border-radius:99px;background:#fff;cursor:pointer}.seg button[aria-pressed=true]{background:#161616;color:#fff}
+.q{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.q b{font-size:15px}.q strong{font-size:20px;white-space:nowrap}
+.bar{height:8px;border-radius:8px;background:#F0ECE6;margin:8px 0 6px;overflow:hidden}.bar i{display:block;height:100%;background:#D6457E;border-radius:8px}.few .bar i{background:#CFC8C2}
+.n{color:#6f6f6f;font-size:12.5px}.top{background:#FFD6E8}.f{display:flex;gap:10px;text-align:center}.f div{flex:1}.f b{display:block;font-size:22px}.f span{font-size:12px;color:#6f6f6f}
+</style></head><body><main><h1>어떤 질문이 제일 많이 눌렸나</h1><p class="s" id="sub">불러오는 중</p><div class="seg" id="seg" hidden><button data-d="" aria-pressed="true">전체</button><button data-d="7" aria-pressed="false">최근 7일</button></div><div id="out"></div></main>
+<script src="hooks.js"></script>
+<script>
+(function(){
+var MIN=100, rows=null, d='', out=document.getElementById('out'), sub=document.getElementById('sub');
+/* 코드는 주소의 # 뒤에 있어서 서버 기록에 남지 않는다. 한 번 열면 이 브라우저가 기억한다 */
+var code=location.hash.slice(1); try{ if(code) localStorage.setItem('jl-stats',code); else code=localStorage.getItem('jl-stats')||''; }catch(e){}
+function pct(a,b){ return b?(Math.round(a/b*1000)/10)+'%':'-'; }
+function draw(){
+  var g={}; rows.forEach(function(r){ g[r.item]={s:r['seen'+d],c:r['clicked'+d]}; });
+  var v=function(k){ return g[k]||{s:0,c:0}; };
+  var L=JujuHooks.list.map(function(x){ var r=v(x.id); return {q:x.q,s:r.s,c:r.c,r:r.s?r.c/r.s:0}; })
+    .sort(function(a,b){ return (b.s>=MIN)-(a.s>=MIN)||b.r-a.r||b.s-a.s; });
+  var ok=L.filter(function(x){ return x.s>=MIN; }), max=Math.max.apply(null,L.map(function(x){ return x.r; }))||1, clicks=L.reduce(function(n,x){ return n+x.c; },0);
+  sub.textContent=ok.length===L.length?'질문마다 '+MIN+'명 넘게 봤어요. 차이가 1~2%p면 비슷한 걸로 보세요.':'회색은 아직 본 사람이 '+MIN+'명이 안 돼서 순위로 보기 일러요.';
+  out.innerHTML='<div class="box f"><div><b>'+v('step_land').s+'</b><span>일간 찾기 연 사람</span></div><div><b>'+v('step_ilgan').s+'</b><span>일간 확인한 사람</span></div><div><b>'+clicks+'</b><span>질문 누른 횟수</span></div></div>'+
+   L.map(function(x,i){ var few=x.s<MIN; return '<div class="box'+(few?' few':i===0?' top':'')+'"><div class="q"><b>'+(few?'':(i+1)+'. ')+x.q+'</b><strong>'+pct(x.c,x.s)+'</strong></div><div class="bar"><i style="width:'+Math.round(x.r/max*100)+'%"></i></div><div class="n">본 사람 '+x.s+' · 누른 사람 '+x.c+'</div></div>'; }).join('');
+}
+document.getElementById('seg').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; d=b.dataset.d; this.querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed',String(x===b)); }); draw(); });
+fetch('hook',{headers:{'x-code':code},cache:'no-store'}).then(function(r){ if(r.status===403) throw '주소 끝의 코드가 맞지 않아요. 받은 링크를 그대로 열어 주세요.'; if(!r.ok) throw '아직 숫자를 불러올 수 없어요. 잠시 뒤 다시 열어 주세요.'; return r.json(); })
+ .then(function(j){ rows=j; document.getElementById('seg').hidden=false; draw(); }).catch(function(e){ sub.textContent=typeof e==='string'?e:'숫자를 불러오지 못했어요.'; });
+})();
+</script></body></html>

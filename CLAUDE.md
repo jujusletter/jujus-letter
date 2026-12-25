@@ -24,9 +24,10 @@
 - `worker/` : Cloudflare Worker. `index.js`(/letter만 맡고 나머지는 화면 파일), `letter.js`(편지 서버: 모델·SYSTEM·한도 확인, Anthropic 스트림을 그대로 넘김. 글자마다 다시 싸면 무료 플랜 CPU 10ms를 넘는다), `store.js`(Supabase에 하루 횟수·편지 기록).
 - `wrangler.jsonc` : Worker 설정(화면 = `dist/`, 한도 숫자 `vars`, 6시간마다 정리). 비밀 값(`ANTHROPIC_API_KEY`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`)은 Cloudflare 대시보드에만.
 - `supabase/migrations/` : Supabase 표·함수(`letter_quota`, `letter_log`, `take_letter`, 요약 `letter_daily`). 이름·생일·질문·편지 내용은 저장하지 않는다.
-- `tests/letter.mjs` : 편지 서버 점검(wrangler dev + Postgres·PostgREST + 가짜 Anthropic + 앱 화면). `tests/tracking.mjs` : 측정 점검.
+- `tests/letter.mjs` : 편지 서버 점검(wrangler dev + Postgres·PostgREST + 가짜 Anthropic + 앱 화면). `tests/tracking.mjs` : 측정 점검. `tests/hooks.mjs` : 후킹 질문 점검.
 - `package.json` : `npm run build`(`scripts/build.mjs`)가 배포 파일을 `dist/`로 모음(Cloudflare 빌드 명령). `npm run dev`는 로컬 Worker.
 - `ilgan/` : 무료 일간 찾기 페이지(`/ilgan/`), 앱과 같은 화면 디자인. 12/25부터 저장소 안에서 만든다: `python3 scripts/build_ilgan.py` (앱 CSS·화면 조각 + `src/ilgan/data.js` 문구 + `src/ilgan/view.js` 화면 → `ilgan/index.html`). 앱 디자인을 바꾸면 이것도 다시 돌린다. 그림은 `../art/`를 같이 쓰고, 주소는 GitHub Pages 하위 주소에서도 돌게 상대 경로(`../?go=today`).
+- `hooks.js` : 일간 결과 아래 후킹 질문 3개(전역 `window.JujuHooks`, 앱 `vIlgan`과 `/ilgan/` 결과가 같이 씀)와 질문별 본 수·누른 수 세기. 질문 목록 `LIST`를 고칠 땐 문구가 바뀌면 id도 새로. 세는 곳은 `worker/hook.js`(`/hook`) → Supabase `hook_daily`. 순위 화면 `stats.html#코드`. 설명은 `TRACKING.md`.
 - `404.html` : 없는 주소 안내 + GitHub Pages에서도 짧은 주소(`/s/콘텐츠/랜딩`)를 `_redirects`와 같은 규칙으로 넘겨줌.
 - `og.png`(링크 미리보기 1200x630), `icon-192/512.png`(검정 바탕 흰 토끼) : 새 디자인. 미리보기 태그는 `src/app.html` 머리에 직접.
 

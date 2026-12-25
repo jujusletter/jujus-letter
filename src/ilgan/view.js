@@ -51,12 +51,13 @@ function result(r){
   var g=G[r.i%10], j=J[r.i%12], ilju=g+j, gd=GAN[g], jd=JI[j], kj=gd.ko[0]+jd.ko;
   var pv=r.prev!=null?G[r.prev%10]+J[r.prev%12]:'';
   var hero=ilganHero({char:pickC, hz:g, icon:ICON[g], who:'나의 일간은', name:gd.ko+', '+gd.thing, sub:kj+'일주 · '+jd.tags.join(' · '), one:'“'+esc(gd.hook)+'”', more:'<p class="ig-desc">'+esc(ILJU[ilju]||'')+'</p>'});
+  var hooks=window.JujuHooks?JujuHooks.html({place:'ilgan', ic:ic, href:function(id){ return '../?q='+id+'&src=ilgan'; }}):'';
   var pill='<table class="manse"><thead><tr><th>일간</th><th>일지</th></tr></thead><tbody><tr><td>'+cell(g,gd.el,true,gd.ko)+'</td><td>'+cell(j,JEL[j],false,jd.ko+' · '+jd.ani)+'</td></tr></tbody></table>';
   var traits=gd.traits.map(function(t,k){ return '<div class="row"><span class="ic">'+ic(['badge_top','deco_cameo','deco_pearls'][k],36)+'</span><span class="t"><b>'+esc(t)+'</b><span>'+gd.ko+' 특징 '+(k+1)+'</span></span><span class="check">'+(k+1)+'/3</span></div>'; }).join('');
   var tags=jd.tags.map(function(t){ return '<div class="star-card good"><b>'+t+'</b> <span class="w">일지 '+j+'('+jd.ani+')</span><p>'+esc(TAG[t])+'</p></div>'; }).join('');
   var notes=(r.prev!=null?'<p class="note">밤 11시 반 이후 출생이라 다음 날 일주로 봤어요. 자정 기준으로 보는 만세력이면 <b>'+pv+'일주</b>예요.</p>':'')+
     (r.cal!=='solar'?'<p class="note">양력으로는 '+r.sol[0]+'년 '+r.sol[1]+'월 '+r.sol[2]+'일이에요.</p>':'');
-  return '<div id="res"><div class="first"><div class="first-top" style="margin-bottom:12px"><div class="logo"><span class="s">Juju\'s</span><span class="p">LET<br>TER</span></div></div></div>'+hero+
+  return '<div id="res"><div class="first"><div class="first-top" style="margin-bottom:12px"><div class="logo"><span class="s">Juju\'s</span><span class="p">LET<br>TER</span></div></div></div>'+hero+hooks+
     win('result.exe', pill+notes)+
     '<div class="sec-h"><h2>Traits</h2><span class="sel">'+gd.ko+'(' +g+') = '+gd.thing+'</span></div>'+traits+
     '<div class="memo"><span class="memo-t">LOVE · 연애할 때</span>'+esc(gd.love)+'</div>'+
@@ -92,7 +93,11 @@ function render(){
     '<a href="'+APP_URL+'" data-ev="to_app">'+ic('nav_letter',27,'nv')+'App</a>';
   if(res&&tab==='find') drawCard(res);
 }
+/* 앱으로 넘어갈 때 방금 넣은 생일을 이 탭에만 잠깐 맡겨 둔다. 앱이 읽고 바로 지운다 (주소에는 안 넣음) */
+function handBirth(){ if(!res) return; try{ sessionStorage.setItem('jl-birth',JSON.stringify({b:res.input.map(function(n){ return String(n).padStart(2,'0'); }).join(''), cal:res.cal, late:res.prev!=null})); }catch(e){} }
 document.addEventListener('click',function(e){
+  if(e.target.closest('[data-ev],[data-hook]')) handBirth();
+  if(e.target.closest('[data-hook]')) jl('app_opened_from_ilgan',{to:'hook'});
   var ev=e.target.closest('[data-ev]'); if(ev){ track(ev.dataset.ev); jl('app_opened_from_ilgan',{to:ev.dataset.ev==='to_today'?'today':'home'}); }
   var fc=e.target.closest('[data-first]'); if(fc){ pickFirst(fc.dataset.first); return; }
   var t=e.target.closest('[data-cal],[data-act],[data-tab]'); if(!t) return;
@@ -104,7 +109,7 @@ document.addEventListener('click',function(e){
 });
 function keep(){ var i=document.getElementById('f_birth'), l=document.getElementById('f_late'); if(i) fd.birth=i.value; if(l) fd.late=l.checked; }
 document.addEventListener('input',function(e){ if(e.target.id==='f_birth'||e.target.id==='f_late') live(); });
-document.addEventListener('submit',function(e){ if(e.target.id!=='fform') return; e.preventDefault(); keep(); var r=solve(); if(!r) return; res=r; track('form_done'); jl('saju_created',{place:'ilgan',ilgan:GAN[G[r.i%10]].ko.charAt(0),is_first:!made++}); render(); window.scrollTo(0,0); });
+document.addEventListener('submit',function(e){ if(e.target.id!=='fform') return; e.preventDefault(); keep(); var r=solve(); if(!r) return; res=r; track('form_done'); if(window.JujuHooks) JujuHooks.step('ilgan'); jl('saju_created',{place:'ilgan',ilgan:GAN[G[r.i%10]].ko.charAt(0),is_first:!made++}); render(); window.scrollTo(0,0); });
 
 /* 공유 카드 1080x1920 (앱과 같은 새 디자인: 종이 질감 + 직접 만든 십자수 테두리 + 부크크 명조 Light, 굵게 안 씀) */
 function cImg(src){ return new Promise(function(res){ var im=new Image(); im.onload=function(){ res(im); }; im.onerror=function(){ res(null); }; im.src=src; }); }

@@ -14,12 +14,15 @@ var oneOf=function(list){ return function(v){ return list.indexOf(v)>=0; }; };
 var LANDING=oneOf(['none','love','year','luck','squad','muse','reunion','month','today']);
 var PLACE=oneOf(['app','ilgan']);
 var GIFT=oneOf(['year','love','reunion','month','luck','muse']);
+var HOOK=function(v){ return !!(window.JujuHooks&&JujuHooks.find(v)); };
 /* 이벤트 목록 = 보낼 수 있는 전부 */
 var EVENTS={
   visit:{place:PLACE,landing:LANDING,is_returning:bool,visit_day_n:num,days_since_first:num},
   start_clicked:{landing:LANDING},
   saju_created:{place:PLACE,landing:LANDING,ilgan:oneOf(ILGAN),is_first:bool},
-  app_opened_from_ilgan:{to:oneOf(['today','home'])},
+  hook_shown:{question:HOOK,position:num,place:PLACE},   /* 일간 결과 아래 후킹 질문 (hooks.js) */
+  hook_clicked:{question:HOOK,position:num,place:PLACE},
+  app_opened_from_ilgan:{to:oneOf(['today','home','hook'])},
   daily_letter_opened:{ilgan:oneOf(ILGAN),streak:num},
   mood_answered:{slot:oneOf(['am','pm','night']),skipped:bool}, /* 고른 답 자체는 안 보냄 */
   card_viewed:{card:oneOf(['daily'])},

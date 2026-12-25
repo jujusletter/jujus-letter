@@ -4,8 +4,7 @@ const TIMEOUT_MS = 4000;
 
 export const hasStore = (env) => !!(env.SUPABASE_URL && env.SUPABASE_SECRET_KEY);
 
-async function call(env, path, body, prefer) {
-  const key = env.SUPABASE_SECRET_KEY;
+export async function call(env, path, body, prefer, key = env.SUPABASE_SECRET_KEY) {
   const headers = { apikey: key, "content-type": "application/json", "user-agent": "jujus-letter-worker" };
   // 예전 방식 키(eyJ로 시작하는 service_role JWT)는 Authorization에도 넣어야 한다.
   if (key.startsWith("eyJ")) headers.authorization = `Bearer ${key}`;

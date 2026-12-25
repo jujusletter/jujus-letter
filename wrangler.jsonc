@@ -8,7 +8,7 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/letter"],
+    "run_worker_first": ["/letter", "/hook"],
     "not_found_handling": "404-page"
   },
   "vars": {
@@ -19,7 +19,10 @@
     // 사이트 전체에서 하루에 나가는 편지 합계. 비용 상한. 0이면 제한 없음
     "DAILY_CAP": "100",
     // 이 Worker의 /letter를 불러도 되는 다른 사이트 (쉼표로 구분). 예전 GitHub Pages 주소.
-    "ALLOWED_ORIGINS": "https://jujusletter.github.io"
+    "ALLOWED_ORIGINS": "https://jujusletter.github.io",
+    // 후킹 질문 세기(/hook)가 쓰는 Supabase 공개용 키. 브라우저에 보여도 되는 키라 여기 적는다(secret 키 아님).
+    // 이 키로는 hook_hit(1 더하기)과 hook_stats(코드가 맞을 때 합계)만 부를 수 있다.
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_xpC8-_uvjm2envDHKVOU2A_k7yL9OoP"
   },
   // 여섯 시간마다 지난 횟수 기록을 지운다. 무료 Supabase는 일주일 동안 요청이 뜸하면 멈추는데, 이 호출이 그것도 막아 준다.
   "triggers": { "crons": ["20 */6 * * *"] },

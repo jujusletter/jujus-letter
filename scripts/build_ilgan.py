@@ -29,7 +29,7 @@ button.ch{cursor:pointer}
 .paper .manse th{font-weight:500;color:#8b7f7c}
 .lace-frame{border:none;background:none;padding:0}
 '''
-out_head = head + extra + '</style>\n<script src="../track.js"></script>\n' \
+out_head = head + extra + '</style>\n<script src="../track.js"></script>\n<script src="../hooks.js"></script>\n' \
     '<script data-goatcounter="https://jujusletter.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>\n</head>\n'
 
 # 앱 스크립트에서 화면 조각 가져오기
@@ -62,7 +62,7 @@ var made=0;
 function track(ev){ evQ.push('ev/ilgan/'+ev+(SRC?'?src='+SRC:'')); flushEv(); }
 function flushEv(){ if(!(window.goatcounter&&window.goatcounter.count)) return; while(evQ.length){ var p=evQ.shift(); try{ window.goatcounter.count({path:p,title:p,event:true}); }catch(e){} } }
 window.addEventListener('load',function(){ setTimeout(flushEv,800); setTimeout(flushEv,3000); });
-track('land'); if(window.JL) JL.start('ilgan','none');
+track('land'); if(window.JujuHooks) JujuHooks.step('land'); if(window.JL) JL.start('ilgan','none');
 var $app=document.getElementById('app');
 """
 body = '''<body>
