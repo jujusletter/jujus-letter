@@ -6,11 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Juju's Letter">
 <meta name="theme-color" content="#F4F1EB">
-<title>내 일간 찾기 · 주주스 레터</title>
+<title>내 일간 확인하기 · 주주스 레터</title>
 <meta name="description" content="생일만 알려줘, 운명이 편지로 답장할게. 오늘의 편지 뽑기, 평생 사주 편지, 연애운, 궁합을 편지로 받아요.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Juju's Letter · 주주스 레터">
-<meta property="og:title" content="내 일간 찾기 · 주주스 레터">
+<meta property="og:title" content="내 일간 확인하기 · 주주스 레터">
 <meta property="og:description" content="생일만 넣으면 무료로 바로 나오는 내 일간. 태어난 날 위 글자가 진짜 나예요.">
 <meta property="og:image" content="https://jujusletter.github.io/jujus-letter/og.png">
 <meta property="og:url" content="https://jujusletter.github.io/jujus-letter/ilgan/">
@@ -682,6 +682,13 @@ h1,h2,h3,.ps-one,.dr-line,.dr-h,.land-h{text-wrap:balance}
 .ig-one{margin:14px 0 0;font-family:var(--point);font-size:17px;line-height:1.4;letter-spacing:-.04em}
 .ig-desc{margin:7px 0 0;font-size:13px;line-height:1.5;letter-spacing:-.03em;color:#5d5552}
 .ig .ps-grid{margin-top:16px;text-align:left}
+/* 생일을 다 넣으면 바로 뜨는 일간 */
+#live:empty{display:none}
+.lv{border:1.2px solid #161616;border-radius:18px;background:#FFF3F8;padding:14px 14px 16px;text-align:center;animation:lvIn .32s ease-out}@keyframes lvIn{from{opacity:0;transform:translateY(8px)}}
+.lv-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lv-hz{flex:none;width:46px;height:46px;border-radius:50%;border:1.2px solid #161616;background:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--title);font-size:24px;line-height:1}.lv-ic{flex:none}
+.lv-n{margin:1px 0 0;font-family:var(--title);font-size:27px;line-height:1.15;letter-spacing:-.045em;color:#161616}
+.lv .ig-one{margin-top:10px;font-size:16px}
 
 a.iconbtn{color:inherit}
 .ch .k{font-size:10px}
@@ -875,6 +882,7 @@ var pickC='white_rabbit';
 function charById(id){ return CHARS.find(function(c){ return c.id===id; })||CHARS[0]; }
 function firstHTML(h1, p, form){ var c=charById(pickC); return '<section class="first"><div class="first-top"><div class="logo"><span class="s">Juju\'s</span><span class="p">LET<br>TER</span></div></div><h1>'+h1+'</h1><p class="first-p">'+p+'</p><div class="stage"><span class="stage-n">CHARACTER</span><span class="stage-t" id="stageT">'+c.t+'</span><img id="stageI" src="'+c.cut+'" alt=""></div><div class="first-box"><div class="char-pick" role="group" aria-label="내 동물 고르기">'+CHARS.map(function(x){ return '<button type="button" data-first="'+x.id+'" class="'+(x.id===c.id?'on':'')+'" aria-pressed="'+(x.id===c.id)+'"><img src="'+x.src+'" alt="">'+x.t+'</button>'; }).join('')+'</div>'+form+'</div></section>'; }
 function pickFirst(id){ var c=charById(id), im=document.getElementById('stageI'); pickC=c.id; if(!im) return; im.src=c.cut; im.className=''; void im.offsetWidth; im.className='in'; document.getElementById('stageT').textContent=c.t; document.querySelectorAll('[data-first]').forEach(function(b){ var on=b.dataset.first===c.id; b.className=on?'on':''; b.setAttribute('aria-pressed',String(on)); }); }
+function ilganLive(o){ var el=document.getElementById('live'); if(!el) return; if(!o){ el.innerHTML=''; el.removeAttribute('data-k'); return; } var k=o.name+o.sub; if(el.dataset.k===k) return; el.dataset.k=k; el.innerHTML='<div class="lv"><div class="lv-h"><span class="lv-hz">'+o.hz+'</span><div><p class="ig-who">나의 일간은</p><p class="lv-n">'+o.name+'</p></div><span class="lv-ic">'+ic(o.icon,46)+'</span></div><span class="ig-sub">'+o.sub+'</span><p class="ig-one">'+o.one+'</p></div>'; var a=document.activeElement; if(a&&a.classList.contains('birth')) a.blur(); setTimeout(function(){ el.scrollIntoView({block:'center',behavior:'smooth'}); },120); }
 function ilganHero(o){ return '<section class="ig"><div class="ig-top"><span class="ig-hz">'+o.hz+'</span><span class="ig-ic">'+ic(o.icon,54)+'</span><img src="'+charById(o.char).cut+'" alt=""></div><div class="ig-in"><p class="ig-who">'+o.who+'</p><h1 class="ig-name">'+o.name+'</h1><span class="ig-sub">'+o.sub+'</span><p class="ig-one">'+o.one+'</p>'+(o.more||'')+'</div></section>'; }
 /* 줄바꿈 다듬기
    1) 붙어 다니는 말(한 번, 할 수, 수 있어, 것 같아)은 사이에서 안 끊기게 붙인다
@@ -929,7 +937,7 @@ function stars(n){ return '★'.repeat(n)+'☆'.repeat(3-n); }
 
 function hello(){
   var d=new Date();
-  return '<header class="hello"><div><h1>Hello,<span class="nm">내 일간 찾기.</span></h1>'+
+  return '<header class="hello"><div><h1>Hello,<span class="nm">내 일간 확인하기.</span></h1>'+
     '<div class="date">'+DAYS[d.getDay()]+', '+MONTHS[d.getMonth()]+' '+d.getDate()+' · 생일만 넣으면 무료로 바로 나와요</div></div>'+
     '<img class="hl-rab" src="'+ART+'deco_rabbit_run.webp" alt=""><img class="hl-spk" src="'+ART+'s/common_sparkle_white.webp" alt="" style="right:150px;top:20px;width:14px"><img class="hl-spk" src="'+ART+'s/common_sparkle_white.webp" alt="" style="right:52px;top:88px;width:9px">'+
     '<a class="iconbtn" href="'+APP_URL+'" data-ev="to_app" aria-label="주주스 레터 앱 열기">'+ic('head_other',26)+'</a></header>';
@@ -939,24 +947,31 @@ function findForm(){
   function sb(v,l){ return '<button type="button" data-cal="'+v+'" aria-pressed="'+(fd.cal===v)+'">'+l+'</button>'; }
   return '<form class="form" id="fform" novalidate>'+
    '<div><div class="first-l"><label class="l" for="f_birth">생년월일 8자리</label><span class="seg">'+sb('solar','양력')+sb('lunar','음력')+sb('leap','윤달')+'</span></div>'+
-   '<input class="inp birth" id="f_birth" inputmode="numeric" placeholder="19980124" maxlength="10" autocomplete="off" value="'+esc(fd.birth||'')+'"></div>'+
+   '<input class="inp birth" id="f_birth" inputmode="numeric" placeholder="19980124" maxlength="10" autocomplete="off" value="'+esc(fd.birth||'')+'"></div><div id="live" aria-live="polite"></div>'+
    '<label class="toggle"><span>밤 11시 30분 ~ 자정 사이에 태어났어요</span><input type="checkbox" id="f_late"'+(fd.late?' checked':'')+'></label>'+
-   '<button class="btn ink" type="submit">내 일간 보기 ♡</button>'+
+   '<button class="btn ink" type="submit">더 자세히 보기 ♡</button>'+
    '<p class="tiny muted" style="margin:0;text-align:center">태어난 시간은 몰라도 돼요. <a href="../privacy.html" style="color:inherit">개인정보 안내</a></p></form>';
 }
-function solve(){
+/* quiet = 입력 중에 미리 보여줄 때. 안내 문구를 띄우지 않는다 */
+function solve(quiet){
+  function toast2(m){ if(!quiet) toast(m); }
   var b=(fd.birth||'').replace(/\D/g,'');
-  if(b.length!==8){ toast('생년월일을 8자리로 적어주세요 (예: 19980124)'); return null; }
+  if(b.length!==8){ toast2('생년월일을 8자리로 적어주세요 (예: 19980124)'); return null; }
   var y=+b.slice(0,4), m=+b.slice(4,6), d=+b.slice(6,8);
-  if(!(y>=1900&&y<=2100&&m>=1&&m<=12&&d>=1&&d<=31)){ toast('날짜를 다시 확인해주세요'); return null; }
+  if(!(y>=1900&&y<=2100&&m>=1&&m<=12&&d>=1&&d<=31)){ toast2('날짜를 다시 확인해주세요'); return null; }
   var sy=y, sm=m, sd=d;
   if(fd.cal!=='solar'){
     try{ var s=Lunar.fromYmd(y, fd.cal==='leap'?-m:m, d).getSolar(); sy=s.getYear(); sm=s.getMonth(); sd=s.getDay(); }
-    catch(e){ toast(fd.cal==='leap'?'그해엔 그 윤달이 없어요':'음력에 없는 날짜예요'); return null; }
-  } else { var t=new Date(y,m-1,d); if(t.getMonth()!==m-1){ toast('없는 날짜예요'); return null; } }
+    catch(e){ toast2(fd.cal==='leap'?'그해엔 그 윤달이 없어요':'음력에 없는 날짜예요'); return null; }
+  } else { var t=new Date(y,m-1,d); if(t.getMonth()!==m-1){ toast2('없는 날짜예요'); return null; } }
   var i=idxOf(sy,sm,sd), prev=null;
   if(fd.late){ prev=i; i=(i+1)%60; }
   return {i:i, prev:prev, sol:[sy,sm,sd], input:[y,m,d], cal:fd.cal};
+}
+function live(){
+  keep(); var r=solve(true); if(!r){ ilganLive(null); return; }
+  var g=G[r.i%10], jd=JI[J[r.i%12]], gd=GAN[g];
+  ilganLive({hz:g, icon:ICON[g], name:gd.ko+', '+gd.thing, sub:gd.ko[0]+jd.ko+'일주 · '+jd.tags.join(' · '), one:'“'+esc(gd.hook)+'”'});
 }
 function result(r){
   var g=G[r.i%10], j=J[r.i%12], ilju=g+j, gd=GAN[g], jd=JI[j], kj=gd.ko[0]+jd.ko;
@@ -996,7 +1011,7 @@ function howTo(){
 function render(){
   var body;
   if(tab==='list') body=hello()+ganList()+howTo();
-  else body=res?result(res):firstHTML('나랑 닮은 동물은?','고르고 생일을 넣으면 내 일간이 나와요', findForm())+howTo();
+  else body=res?result(res):firstHTML('내 일간 확인하기','생일 8자리만 넣으면 바로 나와요', findForm())+howTo();
   $app.innerHTML=body;
   /* 첫 화면에서는 아래 메뉴를 숨겨 고르기와 생일 칸만 보이게 */
   document.querySelector('.nav').style.display=(tab==='find'&&!res)?'none':'';
@@ -1013,12 +1028,13 @@ document.addEventListener('click',function(e){
   var fc=e.target.closest('[data-first]'); if(fc){ pickFirst(fc.dataset.first); return; }
   var t=e.target.closest('[data-cal],[data-act],[data-tab]'); if(!t) return;
   if(t.dataset.tab){ e.preventDefault(); tab=t.dataset.tab; render(); window.scrollTo(0,0); return; }
-  if(t.dataset.cal){ fd.cal=t.dataset.cal; t.parentNode.querySelectorAll('[data-cal]').forEach(function(x){ x.setAttribute('aria-pressed',String(x===t)); }); return; }
+  if(t.dataset.cal){ fd.cal=t.dataset.cal; t.parentNode.querySelectorAll('[data-cal]').forEach(function(x){ x.setAttribute('aria-pressed',String(x===t)); }); live(); return; }
   var a=t.dataset.act;
   if(a==='again'){ fd.birth=''; res=null; fd.late=false; render(); window.scrollTo(0,0); }
   if(a==='peek'){ var x=GAN[t.dataset.g]; document.getElementById('peek').innerHTML='<b>'+x.ko+' · '+x.thing+'</b><br>'+esc(x.hook); }
 });
 function keep(){ var i=document.getElementById('f_birth'), l=document.getElementById('f_late'); if(i) fd.birth=i.value; if(l) fd.late=l.checked; }
+document.addEventListener('input',function(e){ if(e.target.id==='f_birth'||e.target.id==='f_late') live(); });
 document.addEventListener('submit',function(e){ if(e.target.id!=='fform') return; e.preventDefault(); keep(); var r=solve(); if(!r) return; res=r; track('form_done'); if(window.JujuHooks) JujuHooks.step('ilgan'); jl('saju_created',{place:'ilgan',ilgan:GAN[G[r.i%10]].ko.charAt(0),is_first:!made++}); render(); window.scrollTo(0,0); });
 
 /* 공유 카드 1080x1920 (앱과 같은 새 디자인: 종이 질감 + 직접 만든 십자수 테두리 + 부크크 명조 Light, 굵게 안 씀) */

@@ -9,8 +9,8 @@ def rd(p): return open(os.path.join(ROOT, p), encoding='utf-8').read()
 
 app = rd('src/app.html')
 head = app[:app.index('</style>')]
-head = head.replace("<title>Juju's Letter · 주주스 레터</title>", "<title>내 일간 찾기 · 주주스 레터</title>")
-head = re.sub(r'(<meta property="og:title" content=")[^"]*', r'\1내 일간 찾기 · 주주스 레터', head)
+head = head.replace("<title>Juju's Letter · 주주스 레터</title>", "<title>내 일간 확인하기 · 주주스 레터</title>")
+head = re.sub(r'(<meta property="og:title" content=")[^"]*', r'\1내 일간 확인하기 · 주주스 레터', head)
 head = re.sub(r'(<meta property="og:description" content=")[^"]*', r'\1생일만 넣으면 무료로 바로 나오는 내 일간. 태어난 날 위 글자가 진짜 나예요.', head)
 head = re.sub(r'(<meta property="og:url" content="[^"]*/)"', r'\1ilgan/"', head)
 # 같은 폴더 기준 주소(art/, icon, manifest)를 한 단계 위로
@@ -48,7 +48,7 @@ parts = [
     grab('function ic(').replace('src="art/', 'src="\'+ART+\''),
     grab('function win(', '}'),
     grab('var CHARS=').replace("'art/ch/'", "ART+'ch/'"), grab('var pickC='), grab('function charById('),
-    grab('function firstHTML('), grab('function pickFirst('), grab('function ilganHero('),
+    grab('function firstHTML('), grab('function pickFirst('), grab('function ilganLive('), grab('function ilganHero('),
     grab_block('/* 줄바꿈 다듬기', 'var STORE_KEY'),
 ]
 assert "'+ART+'" in parts[7] and any("ART+'ch/'" in x for x in parts)
