@@ -69,11 +69,11 @@ async function readSSE(r, opts){
 function keyBox(){
   return '<div class="paper freebox">'+
    '<p style="margin:0 0 4px"><b class="hl">무료로 편지 받는 법</b></p>'+
-   '<p class="tiny muted" style="margin:0 0 12px">Claude 앱(무료 계정 OK)이 대신 써줘. 3단계면 끝!</p>'+
+   '<p class="tiny muted" style="margin:0 0 12px">편지 서버 준비 중이라, 지금은 AI 앱(무료 계정 OK)이 대신 써줘. 3단계면 끝!</p>'+
    '<div class="fstep"><span class="fnum">1</span><div><b>질문 복사</b><p class="tiny muted">내 만세력이랑 질문이 통째로 복사돼</p><button class="pill pk" data-act="copyLast">질문 복사하기</button></div></div>'+
-   '<div class="fstep"><span class="fnum">2</span><div><b>Claude에 붙여넣기</b><p class="tiny muted">새 채팅에 붙여넣고 보내면 편지가 와</p><a class="pill" href="https://claude.ai/new" target="_blank" rel="noopener">Claude 열기 ↗</a></div></div>'+
+   '<div class="fstep"><span class="fnum">2</span><div><b>AI 앱에 붙여넣기</b><p class="tiny muted">새 채팅에 붙여넣고 보내면 편지가 와</p><a class="pill" href="https://claude.ai/new" target="_blank" rel="noopener">Claude 열기 ↗</a> <a class="pill" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT 열기 ↗</a><p class="tiny muted" style="margin:6px 0 0">평소 쓰는 AI 앱 아무거나 돼. 질문 안에 내 만세력이 다 들어 있어.</p></div></div>'+
    '<div class="fstep"><span class="fnum">3</span><div style="flex:1"><b>답장을 여기 붙여넣기</b><p class="tiny muted">답변 아래 복사 버튼 → 여기 붙여넣으면 편지함에 쏙</p>'+
-     '<textarea class="inp" id="pasteIn" rows="4" placeholder="Claude 답장 붙여넣기"></textarea><button class="btn" style="margin-top:8px" data-act="pasteLetter">편지함에 넣기 ♡</button></div></div>'+
+     '<textarea class="inp" id="pasteIn" rows="4" placeholder="AI 답장 붙여넣기"></textarea><button class="btn" style="margin-top:8px" data-act="pasteLetter">편지함에 넣기 ♡</button></div></div>'+
    '<details class="keyopt"><summary>API 키가 있다면 (선택 · 앱에서 바로 써짐)</summary>'+
      '<input class="inp" id="apiKeyIn" type="password" autocomplete="off" placeholder="sk-ant-..."><p style="margin-top:6px"><button class="pill dark" data-act="saveKey">저장하고 바로 받기</button></p>'+
      '<p class="tiny muted">쓴 만큼 Anthropic에서 과금돼. 키는 이 브라우저에만 저장.</p></details></div>';
@@ -81,10 +81,10 @@ function keyBox(){
 function settingsWin(){
   var k=getKey();
   return win('settings.exe',
-    '<p><b>AI 열쇠</b> · '+(k?'저장됨 (····'+esc(k.slice(-4))+')':'없음')+'</p>'+
-    (k?'<p><button class="pill" data-act="clearKey">키 지우기</button></p>':'<input class="inp" id="apiKeyIn" type="password" autocomplete="off" placeholder="sk-ant-..."><p style="margin-top:6px"><button class="pill dark" data-act="saveKey">키 저장</button></p>')+
-    '<p style="margin-top:12px"><b>백업</b> · 사람·편지·체크 기록은 이 브라우저에 저장돼. 폰 바꾸기 전엔 꼭 백업!</p>'+
+    '<p style="margin-top:0"><b>백업</b> · 사람·편지·체크 기록은 이 브라우저에 저장돼. 폰 바꾸기 전엔 꼭 백업!</p>'+
     '<p><button class="pill pk" data-act="exportData">백업 파일 저장</button> <button class="pill" data-act="importData">백업 불러오기</button></p>'+
+    '<details class="keyopt" style="margin-top:12px"><summary>고급 · 내 API 키로 바로 받기 '+(k?'(저장됨)':'')+'</summary>'+
+    (k?'<p class="tiny muted">저장된 키 ····'+esc(k.slice(-4))+'</p><p><button class="pill" data-act="clearKey">키 지우기</button></p>':'<input class="inp" id="apiKeyIn" type="password" autocomplete="off" placeholder="sk-ant-..."><p style="margin-top:6px"><button class="pill dark" data-act="saveKey">키 저장</button></p><p class="tiny muted">없어도 돼요. 쓴 만큼 Anthropic에서 과금되고, 키는 이 브라우저에만 저장돼요.</p>')+'</details>'+
     '<input type="file" id="importInput" accept="application/json" style="display:none">');
 }
 /* ============ AI ============ */""")
@@ -97,7 +97,7 @@ rep("var msg = err && err.code==='rate_limited'","var msg = err && err.code==='q
 rep("  var a=t.dataset.act;\n", r"""  var a=t.dataset.act;
   if(a && ['copyLast','pasteLetter','saveKey','clearKey','exportData','importData'].indexOf(a)<0) window.__lastAct={act:a,id:t.dataset.id||''};
   if(a==='copyLast'){ copy(lastPrompt+'\n\n[답변 형식] 이 답변은 사용자가 그대로 복사해서 Juju\'s Letter 앱에 붙여넣는다. 위 형식(@@, ##, ###, >, !!)을 그대로 지켜서 편지 본문만 써라. 앞뒤 인사말이나 설명은 붙이지 마라.', '복사 완료! Claude 새 채팅에 붙여넣어줘'); return; }
-  if(a==='pasteLetter'){ var tv=((document.getElementById('pasteIn')||{}).value||'').trim(); if(tv.length<30){ toast('Claude 답장을 붙여넣어줘'); return; } if(window.__pasteResolve){ var r0=window.__pasteResolve; window.__pasteResolve=null; r0(tv); toast('편지함에 넣었어 ♡'); } return; }
+  if(a==='pasteLetter'){ var tv=((document.getElementById('pasteIn')||{}).value||'').trim(); if(tv.length<30){ toast('AI 답장을 붙여넣어줘'); return; } if(window.__pasteResolve){ var r0=window.__pasteResolve; window.__pasteResolve=null; r0(tv); toast('편지함에 넣었어 ♡'); } return; }
   if(a==='saveKey'){ var v=((document.getElementById('apiKeyIn')||{}).value||'').trim(); if(!/^sk-ant-/.test(v)){ toast('sk-ant- 로 시작하는 키를 넣어줘'); return; } setKey(v); if(window.__pasteResolve){ var r1=window.__pasteResolve; window.__pasteResolve=null; r1(null); } toast('키 저장 완료! 편지 쓰는 중'); var la=window.__lastAct; render(); if(la){ var sel='[data-act="'+la.act+'"]'+(la.id?'[data-id="'+la.id+'"]':''); var el=document.querySelector(sel); if(el) el.click(); } return; }
   if(a==='clearKey'){ setKey(''); toast('키를 지웠어'); render(); return; }
   if(a==='exportData'){ var blob=new Blob([JSON.stringify(state)],{type:'application/json'}); var u=URL.createObjectURL(blob); var aa=document.createElement('a'); aa.href=u; aa.download='saju-diary-backup-'+new Date().toISOString().slice(0,10)+'.json'; document.body.appendChild(aa); aa.click(); aa.remove(); setTimeout(function(){URL.revokeObjectURL(u);},1000); return; }
@@ -105,8 +105,7 @@ rep("  var a=t.dataset.act;\n", r"""  var a=t.dataset.act;
 """)
 rep("    '<button class=\"btn\" style=\"margin-top:8px\" data-go=\"match\">♡ 두 사람 궁합 보기</button>';\n}",
     "    '<button class=\"btn\" style=\"margin-top:8px\" data-go=\"match\">♡ 두 사람 궁합 보기</button>'+settingsWin();\n}")
-# PWA bits
-rep('<meta name="theme-color" content="#FFFFFF">','<meta name="theme-color" content="#FFFFFF">\n<meta name="description" content="생일만 알려줘, 운명이 편지로 답장할게 — 만세력 · 천을귀인 · 궁합 · 편지로 받는 사주">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icon-512.png">')
+# PWA·링크 미리보기 태그(description, og:*, manifest, icon)는 12/25부터 app.html 머리에 직접 있음
 out=s.replace('/*__ENGINE__*/', open('engine.js').read())
 out=out.replace('<script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.7.8/lunar.js"></script>','<script>'+open('lunar.min.js').read()+'</script>')
 import os; os.makedirs('web',exist_ok=True)

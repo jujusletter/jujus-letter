@@ -1,6 +1,7 @@
 # 주주스 레터 십자수 꽃 무늬 만들기 (직접 만든 도형, 남의 무늬를 따라 그리지 않음).
 # frame_*: 편지지 테두리. CSS border-image: url(art/st/frame_pink.svg) 72 40 round; border-width 36px 20px
 # div_*: 가운데 장미 장식, trail_*: 섹션 제목 옆 가로 덩굴
+# card_pink: 공유 카드(1080x1920) 테두리, 928x1520 그대로 그린다
 # 주주스 레터 십자수 무늬 (직접 만든 도형). 칸 가운데 점마다 도형 안/테두리를 판정해서 땀을 놓는다.
 import math
 class G:
@@ -84,6 +85,17 @@ def frame():
     put(C,0,0); put(flipx(C),42,0); put(flipy(C),0,32); put(flipx(flipy(C)),42,32)
     put(T,10,0); put(flipy(T),10,32); put(Sd,0,18); put(flipx(Sd),42,18)
     return g
+def frame_n(nx,ny):  # 공유 카드용 큰 테두리: 위아래 덩굴 nx번, 옆 덩굴 ny번 반복
+    T=top_tile(); Sd=side_tile(); C=corner()
+    W=10+32*nx+10; H=18+14*ny+18; g=[[0]*W for _ in range(H)]
+    def put(t,x0,y0):
+        for y,r in enumerate(t):
+            for x,v in enumerate(r):
+                if v: g[y0+y][x0+x]=v
+    put(C,0,0); put(flipx(C),W-10,0); put(flipy(C),0,H-18); put(flipx(flipy(C)),W-10,H-18)
+    for i in range(nx): put(T,10+32*i,0); put(flipy(T),10+32*i,H-18)
+    for i in range(ny): put(Sd,0,18+14*i); put(flipx(Sd),W-10,18+14*i)
+    return g
 def svg(g,c,co,cf):
     H=len(g); W=len(g[0]); out=[]
     for y,r in enumerate(g):
@@ -91,10 +103,10 @@ def svg(g,c,co,cf):
             if v: out.append('<rect x="%g" y="%g" width="%g" height="%g" fill="%s"/>'%(x*c+c*.15,y*c+c*.15,c*.7,c*.7,co if v==2 else cf))
     return '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">%s</svg>'%(W*c,H*c,W*c,H*c,''.join(out))
 def svgp(g,c,co,cf):
-    H=len(g); W=len(g[0]); po=[]; pf=[]
+    H=len(g); W=len(g[0]); po=[]; pf=[]; q=round(c*.75)  # 땀 크기: 칸 4px → 3px
     for y,r in enumerate(g):
         for x,v in enumerate(r):
-            if v: (po if v==2 else pf).append('M%d %dh3v3h-3z'%(x*c,y*c))
+            if v: (po if v==2 else pf).append('M%d %dh%dv%dh-%dz'%(x*c,y*c,q,q,q))
     return '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="-.5 -.5 %d %d"><path fill="%s" d="%s"/><path fill="%s" d="%s"/></svg>'%(W*c,H*c,W*c,H*c,cf,''.join(pf),co,''.join(po))
 
 if __name__=='__main__':
@@ -105,3 +117,5 @@ if __name__=='__main__':
     os.makedirs('art/st',exist_ok=True)
     for k,(g,col) in {'frame_pink':(F,PINK),'frame_gray':(F,GRAY),'div_pink':(D,PINK),'div_gray':(D,GRAY),'trail_gray':(trail,GRAY),'trail_pink':(trail,PINK)}.items():
         open('art/st/%s.svg'%k,'w').write(svgp(g,4,*col)); print(k)
+    # 공유 카드(1080x1920) 테두리: 116x190칸, 칸 8px = 928x1520
+    open('art/st/card_pink.svg','w').write(svgp(frame_n(3,11),8,*PINK)); print('card_pink')

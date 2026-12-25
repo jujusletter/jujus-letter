@@ -1,0 +1,145 @@
+/* ===== 일간 찾기 화면 (주주스 레터 앱 컴포넌트 그대로). 빌드: python3 scripts/build_ilgan.py ===== */
+var G='甲乙丙丁戊己庚辛壬癸', J='子丑寅卯辰巳午未申酉戌亥';
+var ELK={'목':'목','화':'화','토':'토','금':'금','수':'수'};
+var JEL={'子':'수','丑':'토','寅':'목','卯':'목','辰':'토','巳':'화','午':'화','未':'토','申':'금','酉':'금','戌':'토','亥':'수'};
+var ICON={'甲':'gan_gap','乙':'gan_eul','丙':'gan_byeong','丁':'gan_jeong','戊':'gan_mu','己':'gan_gi','庚':'gan_gyeong','辛':'gan_sin','壬':'gan_im','癸':'gan_gye'};
+var fd={cal:'solar', late:false}, res=null, tab='find';
+function jdn(y,m,d){var a=Math.floor((14-m)/12),Y=y+4800-a,M=m+12*a-3;return d+Math.floor((153*M+2)/5)+365*Y+Math.floor(Y/4)-Math.floor(Y/100)+Math.floor(Y/400)-32045;}
+function idxOf(y,m,d){ return ((jdn(y,m,d)+49)%60+60)%60; }
+function cell(ch, el, me, sub){ return '<div class="ch el-'+el+(me?' me':'')+'"><div class="hz">'+ch+'</div><div class="k">'+sub+'</div></div>'; }
+function stars(n){ return '★'.repeat(n)+'☆'.repeat(3-n); }
+
+function hello(){
+  var d=new Date();
+  return '<header class="hello"><div><h1>Hello,<span class="nm">내 일간 찾기.</span></h1>'+
+    '<div class="date">'+DAYS[d.getDay()]+', '+MONTHS[d.getMonth()]+' '+d.getDate()+' · 생일만 넣으면 무료로 바로 나와요</div></div>'+
+    '<img class="hl-rab" src="'+ART+'deco_rabbit_run.webp" alt=""><img class="hl-spk" src="'+ART+'s/common_sparkle_white.webp" alt="" style="right:150px;top:20px;width:14px"><img class="hl-spk" src="'+ART+'s/common_sparkle_white.webp" alt="" style="right:52px;top:88px;width:9px">'+
+    '<a class="iconbtn" href="'+APP_URL+'" data-ev="to_app" aria-label="주주스 레터 앱 열기">'+ic('head_other',26)+'</a></header>';
+}
+function welcomeCard(){
+  return '<section class="idcard" style="grid-template-columns:1fr"><div class="logo"><span class="s">Juju\'s</span><span class="p">LET<br>TER</span>'+ic('deco_star_ring',34)+'</div>'+
+    '<p style="margin:0;font-size:12.5px">태어난 날 위 글자 = <b class="hl">진짜 나</b>. 그 글자가 일간이에요.</p></section>';
+}
+function findForm(){
+  function sb(v,l){ return '<button type="button" data-cal="'+v+'" aria-pressed="'+(fd.cal===v)+'">'+l+'</button>'; }
+  return win('find_ilgan.exe',
+   '<form class="form" id="fform" style="gap:12px" novalidate>'+
+   '<div><span class="l">달력</span><div class="seg">'+sb('solar','양력')+sb('lunar','음력')+sb('leap','음력 윤달')+'</div></div>'+
+   '<div><label class="l" for="f_birth">생년월일 8자리</label><input class="inp" id="f_birth" inputmode="numeric" placeholder="19980124" maxlength="10" autocomplete="off" value="'+esc(fd.birth||'')+'"></div>'+
+   '<label class="toggle"><span>밤 11시 30분 ~ 자정 사이에 태어났어요</span><input type="checkbox" id="f_late"'+(fd.late?' checked':'')+'></label>'+
+   '<button class="btn" type="submit">내 일간 찾기 ♡</button>'+
+   '<p class="tiny muted" style="margin:0">태어난 시간은 몰라도 돼요. 일간은 날짜만으로 나와요. <a href="../privacy.html" style="color:inherit">개인정보 안내</a></p></form>');
+}
+function solve(){
+  var b=(fd.birth||'').replace(/\D/g,'');
+  if(b.length!==8){ toast('생년월일을 8자리로 적어주세요 (예: 19980124)'); return null; }
+  var y=+b.slice(0,4), m=+b.slice(4,6), d=+b.slice(6,8);
+  if(!(y>=1900&&y<=2100&&m>=1&&m<=12&&d>=1&&d<=31)){ toast('날짜를 다시 확인해주세요'); return null; }
+  var sy=y, sm=m, sd=d;
+  if(fd.cal!=='solar'){
+    try{ var s=Lunar.fromYmd(y, fd.cal==='leap'?-m:m, d).getSolar(); sy=s.getYear(); sm=s.getMonth(); sd=s.getDay(); }
+    catch(e){ toast(fd.cal==='leap'?'그해엔 그 윤달이 없어요':'음력에 없는 날짜예요'); return null; }
+  } else { var t=new Date(y,m-1,d); if(t.getMonth()!==m-1){ toast('없는 날짜예요'); return null; } }
+  var i=idxOf(sy,sm,sd), prev=null;
+  if(fd.late){ prev=i; i=(i+1)%60; }
+  return {i:i, prev:prev, sol:[sy,sm,sd], input:[y,m,d], cal:fd.cal};
+}
+function result(r){
+  var g=G[r.i%10], j=J[r.i%12], ilju=g+j, gd=GAN[g], jd=JI[j], kj=gd.ko[0]+jd.ko;
+  var pv=r.prev!=null?G[r.prev%10]+J[r.prev%12]:'';
+  var card='<div class="lacewrap"><section class="idcard" aria-label="일간 학생증">'+
+   '<div><div class="photo char gan"><img src="'+ART+ICON[g]+'.webp" alt="'+esc(gd.thing)+'"><em>MY ILGAN</em></div>'+barcode(r.sol.join(''))+'</div>'+
+   '<div><div class="logo"><span class="s">Juju\'s</span><span class="p">LET<br>TER</span>'+ic('deco_star_ring',34)+'</div>'+
+   '<div class="dash"></div><div class="fields">'+
+    '<div class="field"><label>Day master</label><div class="sc">'+gd.ko+' 일간</div></div>'+
+    '<div class="field"><label>Birthday</label><div>'+r.input[0]+'.'+pad(r.input[1])+'.'+pad(r.input[2])+(r.cal==='solar'?'':r.cal==='leap'?' (음,윤)':' (음)')+'</div></div>'+
+    '<div class="field"><label>Day pillar</label><div class="sc">'+kj+'일주</div></div>'+
+    '<div class="field"><label>Element</label><div>'+gd.el+' · '+jd.ani+'</div></div>'+
+   '</div><div class="chips"><span class="chip pink">'+g+' = '+gd.thing+'</span>'+jd.tags.map(function(t){return '<span class="chip star">♡ '+t+'</span>';}).join('')+'</div></div></section></div>';
+  var bubble='<div class="bubble-area"><div class="bubble"><div class="pixel tiny">MY ILGAN · '+ilju+'</div><div class="kw">“'+esc(gd.hook)+'”</div><p class="muted">'+esc(ILJU[ilju]||'')+'</p></div></div>';
+  var pill='<table class="manse"><thead><tr><th>일간</th><th>일지</th></tr></thead><tbody><tr><td>'+cell(g,gd.el,true,gd.ko)+'</td><td>'+cell(j,JEL[j],false,jd.ko+' · '+jd.ani)+'</td></tr></tbody></table>';
+  var traits=gd.traits.map(function(t,k){ return '<div class="row"><span class="ic">'+ic(['badge_top','deco_cameo','deco_pearls'][k],36)+'</span><span class="t"><b>'+esc(t)+'</b><span>'+gd.ko+' 특징 '+(k+1)+'</span></span><span class="check">'+(k+1)+'/3</span></div>'; }).join('');
+  var tags=jd.tags.map(function(t){ return '<div class="star-card good"><b>'+t+'</b> <span class="w">일지 '+j+'('+jd.ani+')</span><p>'+esc(TAG[t])+'</p></div>'; }).join('');
+  var notes=(r.prev!=null?'<p class="note">밤 11시 반 이후 출생이라 다음 날 일주로 봤어요. 자정 기준으로 보는 만세력이면 <b>'+pv+'일주</b>예요.</p>':'')+
+    (r.cal!=='solar'?'<p class="note">양력으로는 '+r.sol[0]+'년 '+r.sol[1]+'월 '+r.sol[2]+'일이에요.</p>':'');
+  return '<div id="res">'+card+pearls()+
+    win('result.exe', bubble+'<div style="margin-top:22px">'+pill+'</div>'+notes)+
+    '<div class="sec-h"><h2>Traits</h2><span class="sel">'+gd.ko+'(' +g+') = '+gd.thing+'</span></div>'+traits+
+    '<div class="memo"><span class="memo-t">LOVE · 연애할 때</span>'+esc(gd.love)+'</div>'+
+    '<div class="sec-h"><h2>Day</h2><span class="sel">'+ilju+' · 일지 '+jd.ani+'</span></div>'+
+    '<div class="star-card"><b>'+esc(jd.line)+'</b></div>'+tags+
+    '<div class="sec-h"><h2>2027</h2><span class="sel">정미년 체감 '+stars(gd.y27)+'</span></div>'+
+    '<div class="paper"><p><strong>'+esc(gd.y27t)+'</strong></p><p>일지 '+j+' · '+esc(jd.y27)+'</p><p>개운템 · '+esc(gd.item)+'</p><div class="sign">Juju</div></div>'+
+    lace()+
+    '<div class="sec-h"><h2>Share</h2><span class="sel">꾹 눌러서 저장</span></div>'+
+    '<div class="lace-frame"><img id="card" alt="'+gd.ko+' 일간 결과 카드" style="width:100%;display:block;border-radius:18px"></div>'+
+    '<div class="grid2"><a class="btn" style="text-align:center;text-decoration:none;color:inherit" href="https://www.instagram.com/jujusletter/" target="_blank" rel="noopener">@jujusletter</a><button class="btn ghost" data-act="again">친구 일간 찾기</button></div>'+
+    '<a class="row daily" data-ev="to_today" href="'+TODAY_URL+'" style="margin-top:12px;text-decoration:none;color:inherit;background:#FFD6E8"><span class="ic">'+ic('home_letter',40)+'</span><span class="t"><b>내일도 와, 매일 편지 한 장 줄게</b><span>오늘의 편지 뽑기 · 연애·일·돈 점수 · 무료</span></span><span class="check">GO</span></a>'+'<a class="row" href="'+APP_URL+'" data-ev="to_app" style="margin-top:12px;text-decoration:none;color:inherit"><span class="ic">'+ic('nav_manse',40)+'</span><span class="t"><b>내 사주 전체 펼쳐보기</b><span>만세력 · 평생 편지 · 궁합은 주주스 레터 앱에서</span></span><span class="check">GO</span></a></div>';
+}
+function ganList(){
+  return '<div class="sec-h"><h2>Ilgan</h2><span class="sel">10가지 일간</span></div>'+
+   win('ilgan_list.exe','<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">'+G.split('').map(function(g){ var x=GAN[g]; return '<button class="ch el-'+x.el+'" data-act="peek" data-g="'+g+'" style="font:inherit;width:100%"><div class="hz">'+g+'</div><div class="k">'+x.ko+'</div></button>'; }).join('')+'</div>'+
+   '<p class="note" id="peek">글자를 누르면 그 일간 한 줄이 나와요.</p>');
+}
+function howTo(){
+  return '<div class="sec-h"><h2>How</h2><span class="sel">일간이 뭐예요?</span></div>'+
+   '<div class="paper"><p>사주는 <strong>태어난 해·달·날·시</strong> 네 기둥이에요. 그중 <strong>태어난 날의 윗글자</strong>가 일간, 나 자신을 뜻해요.</p>'+
+   '<table class="manse"><thead><tr><th>시</th><th>일</th><th>월</th><th>년</th></tr></thead><tbody><tr><td>'+cell('?','금',false,'시간')+'</td><td>'+cell('甲','목',true,'일간 = 나')+'</td><td>'+cell('庚','금',false,'월')+'</td><td>'+cell('辛','금',false,'년')+'</td></tr></tbody></table>'+
+   '<p style="margin-top:8px">일간 + 아래 글자(일지)를 합쳐 <strong>일주</strong>라고 불러요. 60가지가 있어요.</p></div>';
+}
+function render(){
+  var body;
+  if(tab==='list') body=hello()+ganList()+howTo();
+  else body=hello()+welcomeCard()+pearls()+findForm()+(res?result(res):howTo());
+  $app.innerHTML=body;
+  document.getElementById('nav').innerHTML=[['find','nav_home','Find'],['list','nav_manse','Ilgan']].map(function(n){ return '<a href="#'+n[0]+'" data-tab="'+n[0]+'"'+(tab===n[0]?' aria-current="page"':'')+'>'+ic(n[1],27,'nv')+n[2]+'</a>'; }).join('')+
+    '<a href="'+APP_URL+'" data-ev="to_app">'+ic('nav_letter',27,'nv')+'App</a>';
+  if(res&&tab==='find') drawCard(res);
+}
+document.addEventListener('click',function(e){
+  var ev=e.target.closest('[data-ev]'); if(ev){ track(ev.dataset.ev); jl('app_opened_from_ilgan',{to:ev.dataset.ev==='to_today'?'today':'home'}); }
+  var t=e.target.closest('[data-cal],[data-act],[data-tab]'); if(!t) return;
+  if(t.dataset.tab){ e.preventDefault(); tab=t.dataset.tab; render(); window.scrollTo(0,0); return; }
+  if(t.dataset.cal){ keep(); fd.cal=t.dataset.cal; render(); return; }
+  var a=t.dataset.act;
+  if(a==='again'){ fd.birth=''; res=null; render(); window.scrollTo(0,0); var i=document.getElementById('f_birth'); if(i) i.focus(); }
+  if(a==='peek'){ var x=GAN[t.dataset.g]; document.getElementById('peek').innerHTML='<b>'+x.ko+' · '+x.thing+'</b><br>'+esc(x.hook); }
+});
+function keep(){ var i=document.getElementById('f_birth'), l=document.getElementById('f_late'); if(i) fd.birth=i.value; if(l) fd.late=l.checked; }
+document.addEventListener('submit',function(e){ if(e.target.id!=='fform') return; e.preventDefault(); keep(); var r=solve(); if(!r) return; res=r; track('form_done'); jl('saju_created',{place:'ilgan',ilgan:GAN[G[r.i%10]].ko.charAt(0),is_first:!made++}); render(); var el=document.getElementById('res'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); });
+
+/* 공유 카드 1080x1920 (앱과 같은 새 디자인: 종이 질감 + 직접 만든 십자수 테두리 + 부크크 명조 Light, 굵게 안 씀) */
+function cImg(src){ return new Promise(function(res){ var im=new Image(); im.onload=function(){ res(im); }; im.onerror=function(){ res(null); }; im.src=src; }); }
+function wrapW(c,text,maxW){ var ws=String(text).split(' '), ls=[], l=''; ws.forEach(function(w){ var t=l?l+' '+w:w; if(c.measureText(t).width>maxW&&l){ ls.push(l); l=w; } else l=t; }); if(l) ls.push(l);
+  if(ls.length>1 && ls[ls.length-1].indexOf(' ')<0){ var pv=ls[ls.length-2].split(' '); if(pv.length>2){ var w=pv.pop(), cand=w+' '+ls[ls.length-1]; if(c.measureText(cand).width<=maxW){ ls[ls.length-2]=pv.join(' '); ls[ls.length-1]=cand; } } } return ls; }
+function drawCard(r){
+  var g=G[r.i%10], j=J[r.i%12], gd=GAN[g], jd=JI[j], ilju=g+j, kj=gd.ko[0]+jd.ko;
+  var M='BookkMyungjo,"Noto Serif KR",serif', F='"Noto Sans KR",sans-serif';
+  var fonts=['300 60px BookkMyungjo','400 60px "Petit Formal Script"','400 30px "Noto Sans KR"','400 30px Silkscreen'];
+  Promise.all(fonts.map(function(f){ return document.fonts.load(f,'가Ju1').catch(function(){}); })).then(function(){ return Promise.all([cImg(ART+'st/card_pink.svg'),cImg(ART+ICON[g]+'.webp'),cImg(ART+'deco_rabbit_run.webp')]); }).then(function(im){
+      var cv=document.createElement('canvas'); cv.width=1080; cv.height=1920; var c=cv.getContext('2d');
+      c.fillStyle='#F4F1EB'; c.fillRect(0,0,1080,1920);
+      var sd=11; function rnd(){ sd=(sd*16807)%2147483647; return sd/2147483647; }
+      for(var k=0;k<14000;k++){ c.fillStyle='rgba(110,90,70,'+(0.03+rnd()*0.05).toFixed(3)+')'; c.fillRect(rnd()*1080,rnd()*1920,1.6,1.6); }
+      c.fillStyle='#FFFEFA'; c.fillRect(96,236,888,1448); if(im[0]) c.drawImage(im[0],76,200);
+      function rr(x,y,w,h,rad){ c.beginPath(); if(c.roundRect) c.roundRect(x,y,w,h,rad); else c.rect(x,y,w,h); }
+      c.textAlign='center'; c.fillStyle='#161616'; c.font='400 66px "En Clair","Petit Formal Script",Georgia,serif'; c.fillText("Juju's Letter",540,150);
+      c.font='400 24px Silkscreen'; var pt='MY ILGAN · '+ilju, pw=c.measureText(pt).width+56; rr(540-pw/2,358,pw,50,25); c.fillStyle='#161616'; c.fill(); c.fillStyle='#fff'; c.fillText(pt,540,392);
+      c.beginPath(); c.arc(540,610,150,0,7); c.fillStyle='#FFE3EE'; c.fill(); c.lineWidth=2.5; c.strokeStyle='#161616'; c.stroke();
+      if(im[1]) c.drawImage(im[1],420,490,240,240);
+      c.fillStyle='#161616'; c.font='300 124px '+M; c.fillText(gd.ko+' 일간',540,900);
+      c.font='300 44px '+M; var bt=kj+'일주 · '+gd.thing, bw=c.measureText(bt).width+80; rr(540-bw/2,948,bw,80,40); c.fillStyle='#FFD6E8'; c.fill(); c.lineWidth=2.5; c.strokeStyle='#161616'; c.stroke(); c.fillStyle='#161616'; c.fillText(bt,540,1003);
+      c.strokeStyle='rgba(22,22,22,.18)'; c.lineWidth=2; c.setLineDash([6,8]); c.beginPath(); c.moveTo(170,1086); c.lineTo(910,1086); c.stroke(); c.setLineDash([]);
+      c.fillStyle='#161616'; c.font='300 50px '+M; var ls=wrapW(c,'“'+gd.hook+'”',720).slice(0,3); ls.forEach(function(l,k){ c.fillText(l,540,1180+k*72); });
+      var ty=1180+(ls.length-1)*72+96;
+      c.fillStyle='#D6457E'; c.font='400 34px '+F; c.fillText(jd.tags.map(function(t){return '#'+t;}).join('  ')+'  #'+jd.ani+'일지',540,ty);
+      c.fillStyle='#161616'; c.font='400 34px '+F; c.fillText('2027 정미년 체감  '+stars(gd.y27),540,ty+64);
+      if(im[2]) c.drawImage(im[2],860,1736,120,120);
+      c.fillStyle='#161616'; c.font='400 32px '+F; c.fillText('생일만 넣으면 나오는 내 일간',540,1790);
+      c.fillStyle='#8d7a75'; c.font='400 26px Silkscreen'; c.fillText('@JUJUSLETTER',540,1846);
+      try{ var el=document.getElementById('card'); if(el) el.src=cv.toDataURL('image/jpeg',.92); }catch(e){}
+  });
+}
+
+render();
+

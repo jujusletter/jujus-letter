@@ -16,12 +16,15 @@
 - `src/buildweb.py` : 세 파일을 합쳐 `src/web/index.html` 생성. 맨 위 `LETTER_API='/letter'`(서버 없으면 앱이 복사·붙여넣기 방식으로 자동 전환).
 - `functions/letter.js` : 편지 서버(Cloudflare Pages Functions, `/letter`). API 키는 Cloudflare 비밀 변수에만.
 - `package.json` : `npm run build`(`scripts/build.mjs`)가 배포 파일을 `dist/`로 모음(Cloudflare 빌드 명령).
-- `ilgan/` : 무료 일간 찾기 페이지(`/ilgan/`), 앱과 같은 화면 디자인. 원본 빌드는 프로젝트 파일 `jujus_ilgan_finder/app_ui/`.
+- `ilgan/` : 무료 일간 찾기 페이지(`/ilgan/`), 앱과 같은 화면 디자인. 12/25부터 저장소 안에서 만든다: `python3 scripts/build_ilgan.py` (앱 CSS·화면 조각 + `src/ilgan/data.js` 문구 + `src/ilgan/view.js` 화면 → `ilgan/index.html`). 앱 디자인을 바꾸면 이것도 다시 돌린다. 그림은 `../art/`를 같이 쓰고, 주소는 GitHub Pages 하위 주소에서도 돌게 상대 경로(`../?go=today`).
+- `404.html` : 없는 주소 안내 + GitHub Pages에서도 짧은 주소(`/s/콘텐츠/랜딩`)를 `_redirects`와 같은 규칙으로 넘겨줌.
+- `og.png`(링크 미리보기 1200x630), `icon-192/512.png`(검정 바탕 흰 토끼) : 새 디자인. 미리보기 태그는 `src/app.html` 머리에 직접.
 
 ## 수정 → 배포
 ```
 cd src && python3 buildweb.py && cp web/index.html ../index.html
-cd .. && git add -A && git commit -m "..." && git push
+cd .. && python3 scripts/build_ilgan.py
+git add -A && git commit -m "..." && git push
 ```
 배포 후 1~2분 뒤 사이트에서 확인. 새 배포 파일(아이콘 등)을 추가하면 `scripts/build.mjs`의 FILES에도 넣는다.
 
@@ -39,6 +42,9 @@ cd .. && git add -A && git commit -m "..." && git push
 - 홈 페르소나 카드 바로 아래 '오늘의 편지 뽑기'(`dailyDraw`): 하루 1장 무료, AI 없이 일진 십성으로 계산(`DRAW_T`), 7칸 도장판(`state.draws`), 1080×1920 공유 카드(`drawCardImage`). 랜딩 `?go=today`.
 - 편지 뽑기 전 기분 질문 2개(`MOOD_Q`, 아침·오후·밤 세트, `state.moods`), 건너뛰기 가능. 답은 배터리 점수와 AI 아침 편지 첫 문단에 반영. 결과 = 6칸 점수(`CAT`: 두근·집중·지갑·배터리·인맥·직감, 고른 고민 칸 먼저) + 생활 처방(점심·저녁·럭키 스팟·귀인·개운 한 가지).
 - 캡처 모드 `?cap=1`: 하단 메뉴·떠 있는 버튼·토스트를 숨김(세션 동안 유지, `?cap=0`으로 끔). 카드뉴스용 화면 캡처는 이걸로.
+- 공유 카드(오늘의 편지 `drawCardImage`, 일간 찾기 `drawCard`)도 새 디자인: 종이 질감 + `art/st/card_pink.svg`(stitch.py가 만드는 928x1520 테두리) + 부크크 명조 Light, 굵게 안 씀. 글꼴·그림을 다 불러온 뒤 그린다(async).
+- 세 번째 문(남은 올해)은 `monthDoor()`가 날짜에 맞춰 말을 바꾼다(12월 = 남은 12월, 1~2월 = 올해, 그 밖 = 남은 올해).
+- 편지 서버가 없을 때(GitHub Pages)는 질문 복사 → Claude·ChatGPT 등 AI 앱에 붙여넣기 → 답장 붙여넣기(`keyBox`). API 키 칸은 설정의 '고급'에 접어 둠.
 - 홈 '편지 메뉴'(`menuGrid`): 사주아이식 단품 메뉴판, 지금은 FREE 표시. 유료 붙이면 여기 가격.
 - 무료 편지권 칩(`freeChip`): 편지 서버가 켜져 있을 때만 보임. `GET /letter`의 `free`(하루 한도)로 표시.
 - `ilgan/`: 앱 UI판 일간 찾기(영은 확정 디자인). 결과 아래 '매일 편지'(`/?go=today&src=ilgan`)로 연결. 이벤트 `ev/ilgan/land|form_done|to_today|to_app`.
