@@ -31,10 +31,10 @@ process.on("uncaughtException", (e) => { console.error(e); stop(); process.exit(
 sql("truncate public.hook_daily");
 for (let i = 0; ; i++) { try { await fetch(BASE + "/ilgan/"); break; } catch { assert.ok(i < 60, "wrangler가 안 켜짐"); await new Promise((r) => setTimeout(r, 500)); } }
 const post = (body, origin = BASE) => fetch(BASE + "/hook", { method: "POST", headers: { origin }, body: typeof body === "string" ? body : JSON.stringify(body) });
-const row = (id) => sql(`select seen||'/'||clicked from public.hook_daily where item='${id}'`);
+const row = (id) => sql(`select sum(seen)||'/'||sum(clicked) from public.hook_daily where item='${id}'`);
 
 // 1. 서버: 모르는 사이트·이상한 값은 안 받고, 표는 anon이 직접 못 읽는다
-assert.equal((await post({ seen: ["ex_contact"] }, "https://evil.example")).status, 403);
+assert.equal((await post({ seen: ["t_a"] }, "https://evil.example")).status, 403);
 assert.equal((await post("{")).status, 400);
 assert.equal((await post({ seen: ["'; drop table x", "홍길동", 1] })).status, 400);
 assert.equal((await post({ seen: ["t_a", "t_a"], clicked: ["t_a"] })).status, 204);
@@ -47,8 +47,10 @@ sql("truncate public.hook_daily");
 
 // 2. 화면: 일간 찾기 → 질문 3개 → 누르면 생일이 채워진 채로 성별만 고르고 편지
 const browser = await chromium.launch(), wait = (p, ms = 700) => p.waitForTimeout(ms);
-async function phone() {
+// 숨겨 둔 앱까지 열린 상태(?all=1)로 본다. lite = 지금 손님이 보는 간소화 화면
+async function phone(lite) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  if (!lite) await ctx.addInitScript(() => { try { localStorage.setItem("jl-all", "1"); } catch {} });
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
   const page = await ctx.newPage(); page.on("pageerror", (e) => assert.fail("화면 오류: " + e.message));
   return { ctx, page };
@@ -58,12 +60,14 @@ const toIlgan = async (p, birth) => { await p.goto(BASE + "/ilgan/"); await p.fi
   const { ctx, page: p } = await phone();
   await toIlgan(p, "19980124");
   const ids = await p.$$eval("[data-hook]", (l) => l.map((x) => x.dataset.hook));
+  const list = await p.evaluate(() => JujuHooks.list);
   assert.equal(new Set(ids).size, 3);
   assert.equal(row(ids[2]), "", "아직 화면에 안 보인 질문은 세지 않음");
   for (const id of ids) { await p.locator(`[data-hook=${id}]`).scrollIntoViewIfNeeded(); await wait(p); }
   await wait(p);
   assert.deepEqual(ids.map(row), ["1/0", "1/0", "1/0"]);
-  const letter = ids.find((x) => !["ex_contact", "luck_first"].includes(x));
+  const isLetter = (x) => list.find((h) => h.id === x).go === "letters";
+  const letter = ids.find(isLetter);
   await p.click(`[data-hook=${letter}]`); await p.waitForSelector("#q_birth"); await wait(p);
   assert.equal(row(letter), "1/1");
   assert.equal(await p.inputValue("#q_birth"), "19980124");
@@ -75,7 +79,7 @@ const toIlgan = async (p, birth) => { await p.goto(BASE + "/ilgan/"); await p.fi
   // 같은 날 또 봐도 한 사람, 이미 넣은 생일이면 폼 없이 바로 편지
   await toIlgan(p, "19980124");
   const again = await p.$$eval("[data-hook]", (l) => l.map((x) => x.dataset.hook));
-  const id = again.find((x) => !["ex_contact", "luck_first"].includes(x));
+  const id = again.find((x) => isLetter(x) && x !== letter) || again.find(isLetter);
   await p.locator(`[data-hook=${id}]`).scrollIntoViewIfNeeded(); await p.click(`[data-hook=${id}]`); await p.waitForSelector("article.paper"); await wait(p);
   assert.equal(row(id), "1/1"); assert.equal(row("step_land"), "1/0"); assert.equal(row("step_ilgan"), "1/0");
   // 다른 사람 생일이면 그 사람으로 새로 받음
@@ -98,15 +102,38 @@ const toIlgan = async (p, birth) => { await p.goto(BASE + "/ilgan/"); await p.fi
   assert.equal(bodies.length, n, "측정을 끄면 아무것도 안 나감");
   await ctx.close();
 }
-for (const b of bodies.filter((b) => !b.includes("p_code"))) assert.deepEqual(Object.keys(JSON.parse(b)).sort(), ["p_clicked", "p_day", "p_seen"]);
+// 간소화 화면: 누르면 이동 없이 맛보기가 펼쳐지고 똑같이 세어짐
+{
+  const { ctx, page: p } = await phone(true);
+  sql("truncate public.hook_daily");
+  await toIlgan(p, "19980124"); const h = p.locator("[data-hook]").first(), id = await h.getAttribute("data-hook");
+  await h.click(); await wait(p);
+  assert.match(p.url(), /\/ilgan\/$/); assert.match(await p.locator(".hk:visible").textContent(), /오픈/); assert.equal(row(id), "1/1");
+  for (const x of await p.evaluate(() => JujuHooks.list)) assert.ok(x.t, x.id + ": 맛보기 주제 t가 있어야 함");
+  await ctx.close();
+}
+for (const b of bodies.filter((b) => !b.includes("p_code"))) assert.deepEqual(Object.keys(JSON.parse(b)).sort(), ["p_clicked", "p_day", "p_seen", "p_src"]);
+// 3-1. 콘텐츠 링크로 온 사람은 그 이름표로 따로 세어짐
+{
+  const { ctx, page: p } = await phone();
+  await p.goto(BASE + "/s/ep03_soltal"); await p.fill("#f_birth", "19980124"); await p.click("#fform [type=submit]"); await wait(p, 300);
+  await p.locator("[data-hook]").first().scrollIntoViewIfNeeded(); const id = await p.getAttribute("[data-hook]", "data-hook"); await p.click("[data-hook]"); await p.waitForSelector("#q_birth"); await wait(p);
+  const by = (item) => sql(`select seen||'/'||clicked from public.hook_daily where item='${item}' and src='instagram.story.ep03_soltal'`);
+  assert.equal(by(id), "1/1"); assert.equal(by("step_land"), "1/0"); assert.equal(by("step_ilgan"), "1/0");
+  assert.equal((await post({ seen: ["t_b"], src: "a@b.com 010" })).status, 204);
+  assert.equal(sql("select src from public.hook_daily where item='t_b'"), "", "이상한 이름표는 버림");
+  await ctx.close();
+}
 
 // 4. 순위 화면
 if (process.env.CODE) {
   sql("truncate public.hook_daily");
-  sql("insert into public.hook_daily values (current_date,'ex_contact',240,62),(current_date,'love_pattern',231,38),(current_date,'flaw_honest',228,71),(current_date,'year_2027',40,30),(current_date,'step_land',900,0),(current_date,'step_ilgan',610,0)");
+  const S='instagram.story.ep03_soltal', T='threads.post.th1226_nampyeon';
+  sql(`insert into public.hook_daily (day,item,src,seen,clicked) values (current_date,'ex_only_me','${S}',240,62),(current_date,'avoid_man','${S}',231,38),(current_date,'husband_luck','${T}',228,71),(current_date,'turn_2027','',40,30),(current_date,'step_land','${S}',500,0),(current_date,'step_land','${T}',400,0),(current_date,'step_ilgan','${S}',310,0),(current_date,'step_ilgan','${T}',300,0)`);
   const { ctx, page: p } = await phone();
   await p.goto(BASE + "/stats.html#" + process.env.CODE); await p.waitForSelector(".box.top");
-  assert.match(await p.textContent(".box.top"), /단점.*31\.1%/s, "100명 안 된 질문은 1등이 아님");
+  assert.match(await p.textContent(".box.top"), /남편복.*31\.1%/s, "100명 안 된 질문은 1등이 아님");
+  assert.match(await p.textContent("#out"), /th1226_nampyeon.*스레드 글.*75%.*온 사람 400 · 일간 확인 300 · 질문 누름 71.*남편복/s);
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + "/stats.png", fullPage: true });
   await ctx.close();
 }

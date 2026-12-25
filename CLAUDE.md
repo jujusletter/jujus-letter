@@ -29,7 +29,7 @@
 - `tests/letter.mjs` : 편지 서버 점검(wrangler dev + Postgres·PostgREST + 가짜 Anthropic + 앱 화면). `tests/tracking.mjs` : 측정 점검. `tests/hooks.mjs` : 후킹 질문 점검.
 - `package.json` : `npm run build`(`scripts/build.mjs`)가 배포 파일을 `dist/`로 모음(Cloudflare 빌드 명령). `npm run dev`는 로컬 Worker.
 - `ilgan/` : 무료 일간 찾기 페이지(`/ilgan/`), 앱과 같은 화면 디자인. 12/25부터 저장소 안에서 만든다: `python3 scripts/build_ilgan.py` (앱 CSS·화면 조각 + `src/ilgan/data.js` 문구 + `src/ilgan/view.js` 화면 → `ilgan/index.html`). 앱 디자인을 바꾸면 이것도 다시 돌린다. 그림은 `../art/`를 같이 쓰고, 주소는 GitHub Pages 하위 주소에서도 돌게 상대 경로(`../?go=today`).
-- `hooks.js` : 일간 결과 아래 후킹 질문 3개(전역 `window.JujuHooks`, 앱 `vIlgan`과 `/ilgan/` 결과가 같이 씀)와 질문별 본 수·누른 수 세기. 질문 목록 `LIST`를 고칠 땐 문구가 바뀌면 id도 새로. 세는 곳은 `worker/hook.js`(`/hook`) → Supabase `hook_daily`. 순위 화면 `stats.html#코드`. 설명은 `TRACKING.md`.
+- `hooks.js` : 일간 결과 아래 후킹 질문 3개(전역 `window.JujuHooks`, 앱 `vIlgan`과 `/ilgan/` 결과가 같이 씀)와 질문별 본 수·누른 수 세기. 질문 목록 `LIST`를 고칠 땐 문구가 바뀌면 id도 새로. 세는 곳은 `worker/hook.js`(`/hook`) → Supabase `hook_daily`. 순위 화면 `stats.html#코드`(질문별 클릭률 + 들어온 콘텐츠별 온 사람·일간 확인·누른 질문, 이름표는 `JL.src()`). 질문마다 `t`(맛보기 주제)도 둔다. 설명은 `TRACKING.md`.
 - `404.html` : 없는 주소 안내 + GitHub Pages에서도 짧은 주소(`/s/콘텐츠/랜딩`)를 `_redirects`와 같은 규칙으로 넘겨줌.
 - `og.png`(링크 미리보기 1200x630), `icon-192/512.png`(검정 바탕 흰 토끼) : 새 디자인. 미리보기 태그는 `src/app.html` 머리에 직접.
 
@@ -43,9 +43,11 @@ git add -A && git commit -m "..." && git push
 배포 후 1~2분 뒤 사이트에서 확인. 새 배포 파일(아이콘 등)을 추가하면 `scripts/build.mjs`의 FILES에도 넣는다.
 
 ## 앱 현재 상태
+- **12/26 간소화(영은): 지금 손님이 보는 건 `/ilgan/` 한 화면뿐.** 이름 + 동물 + 생일 → 일간 → 질문 3개. `/`로 와도 `/ilgan/`으로 넘어간다(utm·go 그대로). 앱(편지·추구미·궁합·메뉴)은 지우지 않고 숨김: 스위치는 `src/app.html` 머리의 `window.LITE`(다시 열 때 `ON=false`). 우리만 볼 때 `?all=1`(끄기 `?all=0`), 캡처 `?cap=1`은 예외. 순서: 일간 확인(무료) → 1월 10일 깊은 편지(800원 예정, 결제 아직 없음) → 그다음 추구미. 아래 앱 설명은 숨겨 둔 앱 얘기.
+- 질문을 누르면 그 자리에 한 줄 맛보기 + '1월 10일 오픈'(`hooks.js` `openTaste`, 날짜는 `OPEN_DAY`). 문장은 `quick.js`의 `taste(chart, 주제)`가 그 사람 사주로 계산. 성별을 안 물으니 성별로 갈리는 계산은 넣지 않는다. 새 질문엔 주제 `t`를 꼭 적는다. 엔진 묶음은 `ilgan/saju.js`(빌드 결과).
 - 12/26 첫 화면 = 동물 고르기(영은): 앱 `/`와 일간 찾기 `/ilgan/`이 같은 조각을 쓴다(`firstHTML`·`pickFirst`·`ilganHero`, 한 줄 함수라 `build_ilgan.py`가 그대로 가져감. 줄을 나누지 않기). 동물 고르고 생일을 넣으면 앱은 `vIlgan`(#ilgan: 일간 먼저 → 아래에 편지 문 3개), 고른 동물은 학생증에도 쓰인다(`state.chars`). 콘텐츠 랜딩(`?go=love` 등)은 약속한 편지로 바로 간다. 이미 생일을 넣은 폰에서 첫 화면을 다시 보려면 `?go=first`. 편지는 나중에 800원으로 팔 계획, 결제는 아직 없음.
 - 12/26 첫 화면 제목은 '내 일간 확인하기'(영은). 생일 8자리를 다 넣는 순간 버튼 없이 입력칸 아래에 일간이 뜬다: 앱 `liveIlgan()`, 일간 찾기 `live()`, 카드 모양은 같이 쓰는 `ilganLive(o)`(한 줄 함수). '더 자세히 보기'를 누르면 전체 결과.
-- 12/26 캐릭터 8종 그림 교체(영은 "이런 느낌 다시 살려서"): 가는 펜 털선, 하얀 몸, 큰 눈과 속눈썹, 얇은 분홍 리본이 크게 도는 그림. 파일 이름은 그대로(`art/ch/<id>[_cut|_card|_face].webp`). 원본과 자르는 스크립트는 프로젝트 파일 `jujus_avatars/새그림_가는선_1226/`, 그 전 붓펜 그림은 `새캐릭터_최종후보/`.
+- 12/26 캐릭터 8종 그림 교체(영은 "이런 느낌 다시 살려서"): 가는 펜 털선, 하얀 몸, 큰 눈과 속눈썹, 얇은 분홍 리본이 크게 도는 그림. 파일 이름은 그대로(`art/ch/<id>[_cut|_card|_face].webp`). 같은 날 뮤즈로 다시 뽑은 그림으로 바꿈(영은: 이미지는 앞으로 뮤즈로). 원본과 자르는 스크립트는 프로젝트 파일 `jujus_avatars/새그림_뮤즈_1226/`, 그 전 붓펜 그림은 `새캐릭터_최종후보/`.
 - 12/26 타이틀은 부크크 명조 Bold(`--title`, 눈누 CDN), 편지 본문·한 줄 글은 Light(`--point`·`--myeongjo`) 그대로. CSS 굵기가 아니라 글꼴 이름으로 고른다. 줄 간격은 전체를 한 단계 좁힘(본문 1.41, 편지지는 가시성 때문에 1.6).
 - 12/26 가시성 기준(영은 "아이콘이랑 내용 잘 보이게"): 화면 글씨 12px 이상(하단 메뉴·문 위 픽셀 영문만 10~11px), 편지 본문 16.5px·줄 간격 1.6, 회색 글씨는 #595959보다 연하게 쓰지 않기, 분홍 글씨는 #AD2459(#D6457E는 면·선에만). 편지 안 제목·강조는 부크크 명조 Bold, 본문은 Light. 편지 카드는 한 줄에 하나. 위 묶음은 `src/app.html` CSS 맨 끝 '가시성'.
 - 편지 소제목 아이콘은 `topicIc()`가 제목 말뜻으로 고른다(`TOPIC_IC` 표, 돈=동전·연애=장미…). 새 소제목을 만들면 표에 말이 있는지 본다. 첫 머리글이 '월'인 표는 `mdTable()`이 한 달씩 큰 줄(월 / 키워드 / 할 일·참을 일)로 푼다. 편지 읽는 화면의 `#askFab`은 그림만(`.mini`).

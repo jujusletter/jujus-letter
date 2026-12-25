@@ -2,6 +2,22 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>
+/* 간소화 스위치 (12/26 영은): 지금은 '내 일간 확인하기' 한 화면만 연다. 앱(편지·추구미·궁합·메뉴)은 지우지 않고 숨김.
+   다시 다 열 때 = 아래 ON을 false로. 우리만 미리 볼 때 = 주소에 ?all=1 (끄기 ?all=0). 캡처용 ?cap=1은 예외.
+   이 조각은 build_ilgan.py가 일간 찾기 페이지에도 그대로 넣는다. */
+(function(){
+  var ON=true, q=location.search, all=false;
+  try{
+    if(/[?&]all=1/.test(q)) localStorage.setItem('jl-all','1'); if(/[?&]all=0/.test(q)) localStorage.removeItem('jl-all');
+    all=localStorage.getItem('jl-all')==='1'||(sessionStorage.getItem('jj-cap')&&!/[?&]cap=0/.test(q));
+  }catch(e){}
+  window.LITE=ON&&!all&&!/[?&](all|cap)=1/.test(q);
+  if(!window.LITE||/\/ilgan\//.test(location.pathname)) return;
+  try{ if(document.referrer) sessionStorage.setItem('jl-ref',document.referrer); }catch(e){}   /* 어디서 왔는지는 track.js가 이어서 읽는다 */
+  location.replace('ilgan/'+q);
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Juju's Letter">
@@ -751,6 +767,19 @@ button.ch{cursor:pointer}
 .paper table.manse{background:none;margin:10px 0 4px;font-family:var(--body)}
 .paper .manse th,.paper .manse td{border:none;background:none;text-align:center;padding:2px 0}
 .paper .manse th{font-weight:500;color:#8b7f7c}
+.fold{border-top:1px dashed #bdb3ae;margin:18px 0 0;padding:14px 2px 0}
+.fold>summary{cursor:pointer;list-style:none;text-align:center;font-size:13.5px;color:#5d5552}
+.fold>summary::-webkit-details-marker{display:none}.fold>summary:after{content:' ▾'}.fold[open]>summary:after{content:' ▴'}
+.fold[open]>summary{margin-bottom:14px}
+button.row{width:100%;font:inherit;text-align:left;cursor:pointer}
+.row[aria-expanded=true]{margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0;background:#FFD6E8}
+.hk{margin-bottom:10px;padding:16px 16px 14px;border:1.2px solid #161616;border-top:0;border-radius:0 0 18px 18px;background:#fff;text-align:center;animation:lvIn .28s ease-out}
+.hk p{margin:0}.hk-t{font-family:var(--point);font-size:18px;line-height:1.42;letter-spacing:-.04em}
+.hk-t b{font-weight:inherit;background:linear-gradient(transparent 58%,#FFD6E8 58%)}
+.hk .hk-y{margin-top:7px;font-size:12px;color:#6f6f6f}
+.hk .hk-o{margin-top:14px;padding-top:13px;border-top:1px dashed #bdb3ae;font-size:13px;line-height:1.45}
+.hk-o b{display:inline-block;padding:3px 13px;border-radius:99px;background:#161616;color:#fff;font-weight:500}.hk-o span{display:block;margin-top:7px}
+.hk-a{display:inline-block;margin-top:8px;font-size:12.5px;color:#161616}
 .lace-frame{border:none;background:none;padding:0}
 </style>
 <script src="../track.js"></script>
@@ -762,6 +791,7 @@ button.ch{cursor:pointer}
 <nav class="nav" aria-label="메뉴"><div class="nav-in" id="nav"></div></nav>
 <div class="toast" id="toast" role="status"></div>
 <script src="lunar.min.js"></script>
+<script src="saju.js"></script>
 <script>
 // 주주스 레터 · 일간 찾기 데이터 (타이트사주 톤)
 window.GAN = {
@@ -914,7 +944,9 @@ var made=0;
 function track(ev){ evQ.push('ev/ilgan/'+ev+(SRC?'?src='+SRC:'')); flushEv(); }
 function flushEv(){ if(!(window.goatcounter&&window.goatcounter.count)) return; while(evQ.length){ var p=evQ.shift(); try{ window.goatcounter.count({path:p,title:p,event:true}); }catch(e){} } }
 window.addEventListener('load',function(){ setTimeout(flushEv,800); setTimeout(flushEv,3000); });
-track('land'); if(window.JujuHooks) JujuHooks.step('land'); if(window.JL) JL.start('ilgan','none');
+/* 콘텐츠 링크에 붙은 주제(?go=love 등)는 화면은 같아도 방문 기록에 남긴다 */
+var GO=(new URLSearchParams(location.search).get('go')||'').toLowerCase();
+track('land'); if(window.JL) JL.start('ilgan',GO); if(window.JujuHooks) JujuHooks.step('land');
 var $app=document.getElementById('app');
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
 function pad(n){ return (n<10?'0':'')+n; }
@@ -980,6 +1012,7 @@ var G='甲乙丙丁戊己庚辛壬癸', J='子丑寅卯辰巳午未申酉戌亥'
 var ELK={'목':'목','화':'화','토':'토','금':'금','수':'수'};
 var JEL={'子':'수','丑':'토','寅':'목','卯':'목','辰':'토','巳':'화','午':'화','未':'토','申':'금','酉':'금','戌':'토','亥':'수'};
 var ICON={'甲':'gan_gap','乙':'gan_eul','丙':'gan_byeong','丁':'gan_jeong','戊':'gan_mu','己':'gan_gi','庚':'gan_gyeong','辛':'gan_sin','壬':'gan_im','癸':'gan_gye'};
+var LITE=!!window.LITE;   /* 간소화 스위치는 src/app.html 머리에. 켜져 있으면 아래 메뉴와 앱으로 가는 길을 숨긴다 */
 var fd={cal:'solar', late:false}, res=null, tab='find';
 function jdn(y,m,d){var a=Math.floor((14-m)/12),Y=y+4800-a,M=m+12*a-3;return d+Math.floor((153*M+2)/5)+365*Y+Math.floor(Y/4)-Math.floor(Y/100)+Math.floor(Y/400)-32045;}
 function idxOf(y,m,d){ return ((jdn(y,m,d)+49)%60+60)%60; }
@@ -997,6 +1030,7 @@ function hello(){
 function findForm(){
   function sb(v,l){ return '<button type="button" data-cal="'+v+'" aria-pressed="'+(fd.cal===v)+'">'+l+'</button>'; }
   return '<form class="form" id="fform" novalidate>'+
+   '<div><label class="l" for="f_name">이름</label><input class="inp" id="f_name" placeholder="안 적어도 돼요" maxlength="12" autocomplete="off" value="'+esc(fd.name||'')+'"></div>'+
    '<div><div class="first-l"><label class="l" for="f_birth">생년월일 8자리</label><span class="seg">'+sb('solar','양력')+sb('lunar','음력')+sb('leap','윤달')+'</span></div>'+
    '<input class="inp birth" id="f_birth" inputmode="numeric" placeholder="19980124" maxlength="10" autocomplete="off" value="'+esc(fd.birth||'')+'"></div><div id="live" aria-live="polite"></div>'+
    '<label class="toggle"><span>밤 11시 30분 ~ 자정 사이에 태어났어요</span><input type="checkbox" id="f_late"'+(fd.late?' checked':'')+'></label>'+
@@ -1024,17 +1058,24 @@ function live(){
   var g=G[r.i%10], jd=JI[J[r.i%12]], gd=GAN[g];
   ilganLive({hz:g, icon:ICON[g], name:gd.ko+', '+gd.thing, sub:gd.ko[0]+jd.ko+'일주 · '+jd.tags.join(' · '), one:'“'+esc(gd.hook)+'”'});
 }
+/* 누른 질문의 한 줄 맛보기 (quick.js taste). 엔진 파일을 못 불러왔으면 일주 한 줄로 대신한다 */
+function tasteFor(r){
+  var c=null;
+  try{ c=SajuEngine.compute({name:'나',gender:'F',calendar:'solar',y:r.sol[0],m:r.sol[1],d:r.sol[2],h:r.prev!=null?23:null,mi:r.prev!=null?45:0,opts:{localCorrection:true,yajasi:false}}); }catch(e){}
+  return function(topic){ try{ return JujuQuick.taste(c,topic); }catch(e){ var j=JI[J[r.i%12]]; return {t:j.line, y:'일지 '+j.ko}; } };
+}
 function result(r){
   var g=G[r.i%10], j=J[r.i%12], ilju=g+j, gd=GAN[g], jd=JI[j], kj=gd.ko[0]+jd.ko;
   var pv=r.prev!=null?G[r.prev%10]+J[r.prev%12]:'';
-  var hero=ilganHero({char:pickC, hz:g, icon:ICON[g], who:'나의 일간은', name:gd.ko+', '+gd.thing, sub:kj+'일주 · '+jd.tags.join(' · '), one:'“'+esc(gd.hook)+'”', more:'<p class="ig-desc">'+esc(ILJU[ilju]||'')+'</p>'});
-  var hooks=window.JujuHooks?JujuHooks.html({place:'ilgan', ic:ic, href:function(id){ return '../?q='+id+'&src=ilgan'; }}):'';
+  var hero=ilganHero({char:pickC, hz:g, icon:ICON[g], who:fd.name?esc(fd.name)+'의 일간은':'나의 일간은', name:gd.ko+', '+gd.thing, sub:kj+'일주 · '+jd.tags.join(' · '), one:'“'+esc(gd.hook)+'”', more:'<p class="ig-desc">'+esc(ILJU[ilju]||'')+'</p>'});
+  var hooks=window.JujuHooks?JujuHooks.html({place:'ilgan', ic:ic, taste:LITE?tasteFor(r):null, href:function(id){ return '../?q='+id+'&src=ilgan'; }}):'';
   var pill='<table class="manse"><thead><tr><th>일간</th><th>일지</th></tr></thead><tbody><tr><td>'+cell(g,gd.el,true,gd.ko)+'</td><td>'+cell(j,JEL[j],false,jd.ko+' · '+jd.ani)+'</td></tr></tbody></table>';
   var traits=gd.traits.map(function(t,k){ return '<div class="row"><span class="ic">'+ic(['badge_top','deco_cameo','deco_pearls'][k],36)+'</span><span class="t"><b>'+esc(t)+'</b><span>'+gd.ko+' 특징 '+(k+1)+'</span></span><span class="check">'+(k+1)+'/3</span></div>'; }).join('');
   var tags=jd.tags.map(function(t){ return '<div class="star-card good"><b>'+t+'</b> <span class="w">일지 '+j+'('+jd.ani+')</span><p>'+esc(TAG[t])+'</p></div>'; }).join('');
   var notes=(r.prev!=null?'<p class="note">밤 11시 반 이후 출생이라 다음 날 일주로 봤어요. 자정 기준으로 보는 만세력이면 <b>'+pv+'일주</b>예요.</p>':'')+
     (r.cal!=='solar'?'<p class="note">양력으로는 '+r.sol[0]+'년 '+r.sol[1]+'월 '+r.sol[2]+'일이에요.</p>':'');
   return '<div id="res"><div class="first"><div class="first-top" style="margin-bottom:12px"><div class="logo"><span class="s">Juju\'s</span><span class="p">LET<br>TER</span></div></div></div>'+hero+hooks+
+    (LITE?'<details class="fold"><summary>'+gd.ko+' 일간 더 읽기</summary>':'')+
     win('result.exe', pill+notes)+
     '<div class="sec-h"><h2>Traits</h2><span class="sel">'+gd.ko+'(' +g+') = '+gd.thing+'</span></div>'+traits+
     '<div class="memo"><span class="memo-t">LOVE · 연애할 때</span>'+esc(gd.love)+'</div>'+
@@ -1042,11 +1083,11 @@ function result(r){
     '<div class="star-card"><b>'+esc(jd.line)+'</b></div>'+tags+
     '<div class="sec-h"><h2>2027</h2><span class="sel">정미년 체감 '+stars(gd.y27)+'</span></div>'+
     '<div class="paper"><p><strong>'+esc(gd.y27t)+'</strong></p><p>일지 '+j+' · '+esc(jd.y27)+'</p><p>개운템 · '+esc(gd.item)+'</p><div class="sign">Juju</div></div>'+
-    lace()+
+    (LITE?'</details>':lace())+
     '<div class="sec-h"><h2>Share</h2><span class="sel">꾹 눌러서 저장</span></div>'+
     '<div class="lace-frame"><img id="card" alt="'+gd.ko+' 일간 결과 카드" style="width:100%;display:block;border-radius:18px"></div>'+
     '<div class="grid2"><a class="btn" style="text-align:center;text-decoration:none;color:inherit" href="https://www.instagram.com/jujusletter/" target="_blank" rel="noopener">@jujusletter</a><button class="btn ghost" data-act="again">친구 일간 찾기</button></div>'+
-    '<a class="row daily" data-ev="to_today" href="'+TODAY_URL+'" style="margin-top:12px;text-decoration:none;color:inherit;background:#FFD6E8"><span class="ic">'+ic('home_letter',40)+'</span><span class="t"><b>내일도 와, 매일 편지 한 장 줄게</b><span>오늘의 편지 뽑기 · 연애·일·돈 점수 · 무료</span></span><span class="check">GO</span></a>'+'<a class="row" href="'+APP_URL+'" data-ev="to_app" style="margin-top:12px;text-decoration:none;color:inherit"><span class="ic">'+ic('nav_manse',40)+'</span><span class="t"><b>내 사주 전체 펼쳐보기</b><span>만세력 · 평생 편지 · 궁합은 주주스 레터 앱에서</span></span><span class="check">GO</span></a></div>';
+    (LITE?'</div>':'<a class="row daily" data-ev="to_today" href="'+TODAY_URL+'" style="margin-top:12px;text-decoration:none;color:inherit;background:#FFD6E8"><span class="ic">'+ic('home_letter',40)+'</span><span class="t"><b>내일도 와, 매일 편지 한 장 줄게</b><span>오늘의 편지 뽑기 · 연애·일·돈 점수 · 무료</span></span><span class="check">GO</span></a>'+'<a class="row" href="'+APP_URL+'" data-ev="to_app" style="margin-top:12px;text-decoration:none;color:inherit"><span class="ic">'+ic('nav_manse',40)+'</span><span class="t"><b>내 사주 전체 펼쳐보기</b><span>만세력 · 평생 편지 · 궁합은 주주스 레터 앱에서</span></span><span class="check">GO</span></a></div>');
 }
 function ganList(){
   return '<div class="sec-h"><h2>Ilgan</h2><span class="sel">10가지 일간</span></div>'+
@@ -1062,29 +1103,29 @@ function howTo(){
 function render(){
   var body;
   if(tab==='list') body=hello()+ganList()+howTo();
-  else body=res?result(res):firstHTML('내 일간 확인하기','생일 8자리만 넣으면 바로 나와요', findForm())+howTo();
+  else body=res?result(res):firstHTML('내 일간 확인하기','생일 8자리만 넣으면 바로 나와요', findForm())+(LITE?'<details class="fold"><summary>일간이 뭐예요?</summary>'+howTo()+'</details>':howTo());
   $app.innerHTML=body;
   /* 첫 화면에서는 아래 메뉴를 숨겨 고르기와 생일 칸만 보이게 */
-  document.querySelector('.nav').style.display=(tab==='find'&&!res)?'none':'';
-  document.getElementById('nav').innerHTML=[['find','nav_home','Find'],['list','nav_manse','Ilgan']].map(function(n){ return '<a href="#'+n[0]+'" data-tab="'+n[0]+'"'+(tab===n[0]?' aria-current="page"':'')+'>'+ic(n[1],27,'nv')+n[2]+'</a>'; }).join('')+
+  document.querySelector('.nav').style.display=LITE||(tab==='find'&&!res)?'none':'';
+  if(!LITE) document.getElementById('nav').innerHTML=[['find','nav_home','Find'],['list','nav_manse','Ilgan']].map(function(n){ return '<a href="#'+n[0]+'" data-tab="'+n[0]+'"'+(tab===n[0]?' aria-current="page"':'')+'>'+ic(n[1],27,'nv')+n[2]+'</a>'; }).join('')+
     '<a href="'+APP_URL+'" data-ev="to_app">'+ic('nav_letter',27,'nv')+'App</a>';
   if(res&&tab==='find') drawCard(res);
 }
 /* 앱으로 넘어갈 때 방금 넣은 생일을 이 탭에만 잠깐 맡겨 둔다. 앱이 읽고 바로 지운다 (주소에는 안 넣음) */
 function handBirth(){ if(!res) return; try{ sessionStorage.setItem('jl-birth',JSON.stringify({b:res.input.map(function(n){ return String(n).padStart(2,'0'); }).join(''), cal:res.cal, late:res.prev!=null})); }catch(e){} }
 document.addEventListener('click',function(e){
-  if(e.target.closest('[data-ev],[data-hook]')) handBirth();
-  if(e.target.closest('[data-hook]')) jl('app_opened_from_ilgan',{to:'hook'});
+  if(!LITE&&e.target.closest('[data-ev],[data-hook]')) handBirth();
+  if(!LITE&&e.target.closest('[data-hook]')) jl('app_opened_from_ilgan',{to:'hook'});
   var ev=e.target.closest('[data-ev]'); if(ev){ track(ev.dataset.ev); jl('app_opened_from_ilgan',{to:ev.dataset.ev==='to_today'?'today':'home'}); }
   var fc=e.target.closest('[data-first]'); if(fc){ pickFirst(fc.dataset.first); return; }
   var t=e.target.closest('[data-cal],[data-act],[data-tab]'); if(!t) return;
   if(t.dataset.tab){ e.preventDefault(); tab=t.dataset.tab; render(); window.scrollTo(0,0); return; }
   if(t.dataset.cal){ fd.cal=t.dataset.cal; t.parentNode.querySelectorAll('[data-cal]').forEach(function(x){ x.setAttribute('aria-pressed',String(x===t)); }); live(); return; }
   var a=t.dataset.act;
-  if(a==='again'){ fd.birth=''; res=null; fd.late=false; render(); window.scrollTo(0,0); }
+  if(a==='again'){ fd.birth=''; fd.name=''; res=null; fd.late=false; render(); window.scrollTo(0,0); }
   if(a==='peek'){ var x=GAN[t.dataset.g]; document.getElementById('peek').innerHTML='<b>'+x.ko+' · '+x.thing+'</b><br>'+esc(x.hook); }
 });
-function keep(){ var i=document.getElementById('f_birth'), l=document.getElementById('f_late'); if(i) fd.birth=i.value; if(l) fd.late=l.checked; }
+function keep(){ var n=document.getElementById('f_name'); if(n) fd.name=n.value.trim(); var i=document.getElementById('f_birth'), l=document.getElementById('f_late'); if(i) fd.birth=i.value; if(l) fd.late=l.checked; }
 document.addEventListener('input',function(e){ if(e.target.id==='f_birth'||e.target.id==='f_late') live(); });
 document.addEventListener('submit',function(e){ if(e.target.id!=='fform') return; e.preventDefault(); keep(); var r=solve(); if(!r) return; res=r; track('form_done'); if(window.JujuHooks) JujuHooks.step('ilgan'); jl('saju_created',{place:'ilgan',ilgan:GAN[G[r.i%10]].ko.charAt(0),is_first:!made++}); render(); window.scrollTo(0,0); });
 

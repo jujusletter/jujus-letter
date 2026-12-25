@@ -9,8 +9,10 @@ const NAME = "홍길동테스트", BIRTH = "19980124";
 const browser = await chromium.launch();
 const all = [];
 
-async function device(opts = {}) {
+// 1~6은 숨겨 둔 앱까지 열어서(?all=1과 같은 상태) 보고, 간소화 화면은 7에서 따로 본다
+async function device({ lite, ...opts } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, ...opts });
+  if (!lite) await ctx.addInitScript(() => { try { localStorage.setItem("jl-all", "1"); } catch {} });
   const sent = [], hooks = [];
   await ctx.route(/^https?:\/\/(?!localhost)/, (route) => {
     const r = route.request();
@@ -39,6 +41,7 @@ const wait = (p, ms = 500) => p.waitForTimeout(ms);
   assert.equal(d.sent[0].is_returning, false);
   await p.fill("#f_birth", BIRTH); await p.click("#fform [type=submit]"); await wait(p);
   assert.equal(d.sent.at(-1).name, "saju_created"); assert.equal(d.sent.at(-1).place, "ilgan"); assert.ok(d.sent.at(-1).ilgan);
+  await p.locator("[data-hook]").first().scrollIntoViewIfNeeded(); await wait(p, 900); // 결과 화면이 길어져 질문이 첫 화면 아래에 있음
   assert.equal(d.hooks[0].name, "hook_shown"); assert.match(d.hooks[0].question, /^[a-z0-9_]+$/); assert.equal(d.hooks[0].place, "ilgan");
   await p.click("[data-ev=to_today]"); await p.waitForURL(/go=today/); await wait(p);
   await p.click("[data-land]"); await wait(p);
@@ -115,7 +118,30 @@ const wait = (p, ms = 500) => p.waitForTimeout(ms);
   await d.ctx.close();
 }
 
-// 7. 개인정보가 섞이지 않았는지 전체 확인
+// 7. 간소화 화면: 어떤 주소로 와도 일간 찾기 한 화면, 유입·주제는 남고, 질문은 그 자리에서 펼쳐짐
+{
+  const d = await device({ lite: true }), p = d.page;
+  await p.goto(BASE + "/b/ep02_dohwa/love"); await p.waitForSelector("#f_birth"); await wait(p);
+  assert.equal(new URL(p.url()).pathname, "/ilgan/");
+  assert.deepEqual(d.names(), ["visit"], "넘어가는 동안 방문이 두 번 세어지지 않음");
+  assert.equal([d.sent[0].source, d.sent[0].content, d.sent[0].landing].join(), "instagram,ep02_dohwa,love");
+  await p.fill("#f_name", NAME); await p.fill("#f_birth", BIRTH); await wait(p);
+  assert.ok(await p.locator("#live .lv").count(), "생일을 다 넣으면 바로 일간");
+  await p.click("#fform [type=submit]"); await wait(p);
+  assert.equal(await p.locator("#nav").isVisible(), false); assert.equal(await p.locator("[data-ev]").count(), 0, "앱으로 가는 길이 없어야 함");
+  const before = p.url(), h = p.locator("[data-hook]").first(), id = await h.getAttribute("data-hook");
+  await h.click(); await wait(p);
+  assert.equal(p.url(), before); assert.match(await p.locator(".hk:visible").textContent(), /1월 10일 오픈/);
+  assert.ok(d.hooks.some((e) => e.name === "hook_clicked" && e.question === id));
+  await h.click(); assert.equal(await p.locator(".hk:visible").count(), 0, "다시 누르면 접힘");
+  await d.ctx.close();
+  // 이름표 없이 스레드에서 첫 주소로 온 사람도 어디서 왔는지 남음
+  const t = await device({ lite: true });
+  await t.page.goto(BASE + "/", { referer: "https://www.threads.net/" }); await t.page.waitForSelector("#f_birth"); await wait(t.page);
+  assert.equal(t.sent[0].source, "threads"); await t.ctx.close();
+}
+
+// 8. 개인정보가 섞이지 않았는지 전체 확인
 const blob = all.map(decodeURIComponent).join("\n");
 for (const bad of [NAME, "홍길동", BIRTH, "1998", "비밀편지내용", "@b.com", "010-1234"]) assert.ok(!blob.includes(bad), "나가면 안 되는 값: " + bad);
 await browser.close();

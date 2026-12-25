@@ -27,6 +27,19 @@ button.ch{cursor:pointer}
 .paper table.manse{background:none;margin:10px 0 4px;font-family:var(--body)}
 .paper .manse th,.paper .manse td{border:none;background:none;text-align:center;padding:2px 0}
 .paper .manse th{font-weight:500;color:#8b7f7c}
+.fold{border-top:1px dashed #bdb3ae;margin:18px 0 0;padding:14px 2px 0}
+.fold>summary{cursor:pointer;list-style:none;text-align:center;font-size:13.5px;color:#5d5552}
+.fold>summary::-webkit-details-marker{display:none}.fold>summary:after{content:' ▾'}.fold[open]>summary:after{content:' ▴'}
+.fold[open]>summary{margin-bottom:14px}
+button.row{width:100%;font:inherit;text-align:left;cursor:pointer}
+.row[aria-expanded=true]{margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0;background:#FFD6E8}
+.hk{margin-bottom:10px;padding:16px 16px 14px;border:1.2px solid #161616;border-top:0;border-radius:0 0 18px 18px;background:#fff;text-align:center;animation:lvIn .28s ease-out}
+.hk p{margin:0}.hk-t{font-family:var(--point);font-size:18px;line-height:1.42;letter-spacing:-.04em}
+.hk-t b{font-weight:inherit;background:linear-gradient(transparent 58%,#FFD6E8 58%)}
+.hk .hk-y{margin-top:7px;font-size:12px;color:#6f6f6f}
+.hk .hk-o{margin-top:14px;padding-top:13px;border-top:1px dashed #bdb3ae;font-size:13px;line-height:1.45}
+.hk-o b{display:inline-block;padding:3px 13px;border-radius:99px;background:#161616;color:#fff;font-weight:500}.hk-o span{display:block;margin-top:7px}
+.hk-a{display:inline-block;margin-top:8px;font-size:12.5px;color:#161616}
 .lace-frame{border:none;background:none;padding:0}
 '''
 out_head = head + extra + '</style>\n<script src="../track.js"></script>\n<script src="../hooks.js"></script>\n' \
@@ -62,7 +75,9 @@ var made=0;
 function track(ev){ evQ.push('ev/ilgan/'+ev+(SRC?'?src='+SRC:'')); flushEv(); }
 function flushEv(){ if(!(window.goatcounter&&window.goatcounter.count)) return; while(evQ.length){ var p=evQ.shift(); try{ window.goatcounter.count({path:p,title:p,event:true}); }catch(e){} } }
 window.addEventListener('load',function(){ setTimeout(flushEv,800); setTimeout(flushEv,3000); });
-track('land'); if(window.JujuHooks) JujuHooks.step('land'); if(window.JL) JL.start('ilgan','none');
+/* 콘텐츠 링크에 붙은 주제(?go=love 등)는 화면은 같아도 방문 기록에 남긴다 */
+var GO=(new URLSearchParams(location.search).get('go')||'').toLowerCase();
+track('land'); if(window.JL) JL.start('ilgan',GO); if(window.JujuHooks) JujuHooks.step('land');
 var $app=document.getElementById('app');
 """
 body = '''<body>
@@ -70,6 +85,7 @@ body = '''<body>
 <nav class="nav" aria-label="메뉴"><div class="nav-in" id="nav"></div></nav>
 <div class="toast" id="toast" role="status"></div>
 <script src="lunar.min.js"></script>
+<script src="saju.js"></script>
 <script>
 ''' + data + '''
 </script>
@@ -83,5 +99,7 @@ body = '''<body>
 </html>
 '''
 out = out_head + body
+# 질문 맛보기에 쓰는 계산 엔진과 글 틀. 앱과 같은 파일을 그대로 묶는다
+open(os.path.join(ROOT, 'ilgan/saju.js'), 'w', encoding='utf-8').write(rd('src/engine.js') + '\n' + rd('src/quick.js'))
 open(os.path.join(ROOT, 'ilgan/index.html'), 'w', encoding='utf-8').write(out)
 print('ilgan/index.html', len(out))

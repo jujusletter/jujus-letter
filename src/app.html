@@ -2,6 +2,22 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>
+/* 간소화 스위치 (12/26 영은): 지금은 '내 일간 확인하기' 한 화면만 연다. 앱(편지·추구미·궁합·메뉴)은 지우지 않고 숨김.
+   다시 다 열 때 = 아래 ON을 false로. 우리만 미리 볼 때 = 주소에 ?all=1 (끄기 ?all=0). 캡처용 ?cap=1은 예외.
+   이 조각은 build_ilgan.py가 일간 찾기 페이지에도 그대로 넣는다. */
+(function(){
+  var ON=true, q=location.search, all=false;
+  try{
+    if(/[?&]all=1/.test(q)) localStorage.setItem('jl-all','1'); if(/[?&]all=0/.test(q)) localStorage.removeItem('jl-all');
+    all=localStorage.getItem('jl-all')==='1'||(sessionStorage.getItem('jj-cap')&&!/[?&]cap=0/.test(q));
+  }catch(e){}
+  window.LITE=ON&&!all&&!/[?&](all|cap)=1/.test(q);
+  if(!window.LITE||/\/ilgan\//.test(location.pathname)) return;
+  try{ if(document.referrer) sessionStorage.setItem('jl-ref',document.referrer); }catch(e){}   /* 어디서 왔는지는 track.js가 이어서 읽는다 */
+  location.replace('ilgan/'+q);
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Juju's Letter">
@@ -761,6 +777,7 @@ h1,h2,h3,.ps-one,.dr-line,.dr-h,.land-h{text-wrap:balance}
 <script>
 (function(){
 'use strict';
+if(window.LITE) return;   /* 간소화 중: 일간 찾기로 넘어가는 중이라 앱은 켜지 않는다 */
 var E = window.SajuEngine, Q = window.JujuQuick;
 function koText(t){ return String(t).replace(/[\u4e00-\u9fff]+\(([^)]*)\)/g,'$1').replace(/[\u4e00-\u9fff]/g,''); }
 (function(){ var _t=E.toText; E.toText=function(c){ return koText(_t(c)); }; })();
@@ -1212,7 +1229,7 @@ function track(ev){
 /* Mixpanel(track.js). 보낼 수 있는 이벤트와 값은 track.js 목록에 있는 것뿐 */
 function jl(name, props){ if(window.JL) JL.track(name, props); }
 function ilganOf(p){ return chartOf(p).pillars[1].ganKo; }
-function madeSaju(p, first){ jl('saju_created',{place:'app',landing:LANDS[GO]?GO:'none',ilgan:ilganOf(p),is_first:first}); }
+function madeSaju(p, first){ if(window.JujuHooks) JujuHooks.step('ilgan'); jl('saju_created',{place:'app',landing:LANDS[GO]?GO:'none',ilgan:ilganOf(p),is_first:first}); }
 function letterKind(outId){ return ({letterOut:'life',reunionOut:'reunion',matchOut:'match',squadOut:'squad',luckOut:'luck',museOut:'muse',weeklyOut:'weekly',todayOut:'today',aiLive:'chat'})[outId]||(/_out$/.test(outId)?'ask':'other'); }
 /* 편지 끝(Love, Juju)까지 내려오면 다 읽은 것. 여는 순간 스쳐 지나간 건 빼려고 5초를 둔다 */
 var readAt={}, readDone={};
@@ -2692,6 +2709,7 @@ try{ if(/[?&]cap=1/.test(location.search)) sessionStorage.setItem('jj-cap','1');
 if(location.hash.indexOf('#gift=')===0){ giftIn=giftParse(location.hash.slice(6)); try{ history.replaceState(null,'',location.pathname+location.search+'#gift'); }catch(e){} if(giftIn) track('gift_land'); }
 route = (location.hash.replace('#','')||'home'); if(route==='love'){ route='ask'; sub='love'; } if(!({read:1, muse:1, luck:1, home:1,chart:1,letters:1,ask:1,reunion:1,talk:1,people:1,match:1,gift:1})[route]) route='home';
 if(window.JL) JL.start('app', GO);
+if(window.JujuHooks) JujuHooks.step('land');
 if(!openHook()) render();
 if(landMode) track('land'); else if(GO) track('land_unknown');
 cloudInit();
