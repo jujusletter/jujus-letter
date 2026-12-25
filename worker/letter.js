@@ -65,6 +65,8 @@ async function write(request, env, ctx) {
   const cors = corsHeaders(request, env);
   if (!cors) return json(403, { error: "origin" }, {});
   if (!ready(env)) return json(503, { error: "no_key" }, cors);
+  // 터무니없이 큰 요청은 읽지 않는다 (한글 6만 자 ≈ 180KB).
+  if (+(request.headers.get("content-length") || 0) > 400000) return json(413, { error: "bad_request" }, cors);
   let body;
   try { body = await request.json(); } catch { return json(400, { error: "bad_request" }, cors); }
   const msgs = cleanMessages(body);

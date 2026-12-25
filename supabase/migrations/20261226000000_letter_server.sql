@@ -130,3 +130,6 @@ order by day desc;
 
 revoke all on public.letter_daily from anon, authenticated;
 grant select on public.letter_daily to service_role;
+
+-- 새 함수와 표를 API가 바로 알아보게 한다.
+notify pgrst, 'reload schema';
