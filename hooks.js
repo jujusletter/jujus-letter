@@ -1,17 +1,20 @@
 /* 일간 결과 아래 '후킹 질문'과 질문별 클릭률 재기 (앱과 /ilgan/이 같이 쓴다). 설명은 TRACKING.md.
    질문을 바꾸는 곳은 LIST 하나. 문구를 바꾸면 id도 새로 짓는다(같은 id로 두면 옛 문구 숫자와 섞인다).
-   보내는 값: 질문 id와 '봤다/눌렀다'뿐. 이름·생일·일간·기기 번호는 보내지 않는다. */
+   보내는 값: 질문 id, '봤다/눌렀다', 들어온 링크 이름표(예: instagram.story.ep03_soltal)뿐. 이름·생일·일간·기기 번호는 보내지 않는다. */
 (function(){
 'use strict';
 var SHOW=3, DAY_KEY='jl-hooks';
-/* go = 앱 화면, sub = 편지 id */
+/* go = 앱 화면, sub = 편지 id, t = 맛보기 주제(love·reunion·money·fact·year·luck·marry). 12/26 2판: 스레드에서 자주 올라오는 주제(남편복·결혼 시기·도화살·이별 뒤·2027·재물복)와 영은이 모아둔 주제로 새로 씀.
+   1판 id(ex_contact, love_pattern, money_leak, flaw_honest, year_2027, luck_first)는 다시 쓰지 않는다 */
 var LIST=[
-  {id:'ex_contact', q:'걔한테서 다시 연락이 올까?', a:'재회운 · 연락이 오가기 쉬운 달', ic:'topic_reunion', go:'reunion'},
-  {id:'love_pattern', q:'나는 왜 맨날 비슷한 사람한테 끌릴까?', a:'연애운 · 반복되는 패턴', ic:'topic_love', go:'letters', sub:'c5'},
-  {id:'money_leak', q:'버는데 왜 통장은 늘 비어 있을까?', a:'돈 버는 시기 · 나한테 맞는 돈 습관', ic:'topic_money', go:'letters', sub:'s_money'},
-  {id:'flaw_honest', q:'친구들이 차마 말 못 한 내 단점, 들어볼래?', a:'팩폭 한 장 · 좋은 말 빼고', ic:'topic_me', go:'letters', sub:'s_fact'},
-  {id:'year_2027', q:'2027년에 나한테 제일 크게 바뀌는 건?', a:'신년 편지 · 월별 흐름', ic:'menu_newyear', go:'letters', sub:'s_new2027'},
-  {id:'luck_first', q:'요즘 되는 일이 없다면 뭐부터 바꿔야 할까?', a:'개운법 · 이번 주에 할 것', ic:'home_luck', go:'luck'}
+  {id:'husband_luck', t:'marry', q:'내 사주에 남편복, 진짜 있을까?', a:'결혼운 · 배우자 자리부터 확인', ic:'topic_marriage', go:'letters', sub:'c6'},
+  {id:'marry_when', t:'marry', q:'나는 몇 살쯤 결혼 얘기가 나올 사주일까?', a:'결혼운 · 인연이 들어오는 시기', ic:'match_hap', go:'letters', sub:'c6'},
+  {id:'fated_type', t:'love', q:'내가 운명이라고 착각하기 쉬운 남자는?', a:'연애운 · 끌리는 사람과 반복되는 패턴', ic:'topic_love', go:'letters', sub:'c5'},
+  {id:'charm_star', t:'love', q:'내 사주에도 도화살이 있을까?', a:'연애운 · 내 매력 별 찾기', ic:'score_heart', go:'letters', sub:'c5'},
+  {id:'ex_only_me', t:'reunion', q:'왜 나만 못 잊고 걔는 멀쩡할까?', a:'재회운 · 연락이 오가기 쉬운 달', ic:'topic_reunion', go:'reunion'},
+  {id:'turn_2027', t:'year', q:'안 풀리던 일, 2027년엔 풀리는 사주일까?', a:'신년 편지 · 월별 흐름', ic:'menu_newyear', go:'letters', sub:'s_new2027'},
+  {id:'money_age', t:'money', q:'내 재물복은 언제부터 트일까?', a:'돈 버는 시기 · 나한테 맞는 돈 습관', ic:'topic_money', go:'letters', sub:'s_money'},
+  {id:'home_quiet', t:'fact', q:'밖에선 제일 웃긴데 집에 오면 말이 없어지는 이유', a:'팩폭 한 장 · 좋은 말 빼고', ic:'topic_me', go:'letters', sub:'s_fact'}
 ];
 var API=(/\.github\.io$/.test(location.hostname)?'https://jujus-letter.jujusletter.workers.dev':'')+'/hook';
 var picks=null, place='app', timers={};
@@ -34,6 +37,7 @@ function once(key){
 }
 function quiet(){ return (window.JL&&JL.isOff())||document.documentElement.classList.contains('cap'); }
 function send(body){
+  var src=''; try{ src=(window.JL&&JL.src&&JL.src())||''; }catch(e){} if(src) body.src=src;
   try{ fetch(API,{method:'POST',keepalive:true,credentials:'omit',headers:{'content-type':'text/plain'},body:JSON.stringify(body)}).catch(function(){}); }catch(e){}
 }
 function pos(id){ return pick().map(function(x){ return x.id; }).indexOf(id)+1; }
@@ -67,7 +71,7 @@ window.JujuHooks={
       return '<'+tag+' class="row" data-hook="'+x.id+'" '+at+'><span class="ic">'+o.ic(x.ic,40)+'</span><span class="t"><b>'+x.q+'</b><span>'+x.a+'</span></span><span class="check">GO</span></'+tag+'>';
     }).join('');
   },
-  /* 클릭률 앞 단계: 일간 찾기를 연 사람(step_land), 일간을 확인한 사람(step_ilgan) */
+  /* 클릭률 앞 단계: 사이트에 온 사람(step_land), 생일을 넣어 일간을 확인한 사람(step_ilgan). 브라우저마다 하루 한 번 */
   step:function(name){ if(!quiet()&&once('p:'+name)) send({seen:['step_'+name]}); }
 };
 })();

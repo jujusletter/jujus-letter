@@ -1212,7 +1212,7 @@ function track(ev){
 /* Mixpanel(track.js). 보낼 수 있는 이벤트와 값은 track.js 목록에 있는 것뿐 */
 function jl(name, props){ if(window.JL) JL.track(name, props); }
 function ilganOf(p){ return chartOf(p).pillars[1].ganKo; }
-function madeSaju(p, first){ jl('saju_created',{place:'app',landing:LANDS[GO]?GO:'none',ilgan:ilganOf(p),is_first:first}); }
+function madeSaju(p, first){ if(window.JujuHooks) JujuHooks.step('ilgan'); jl('saju_created',{place:'app',landing:LANDS[GO]?GO:'none',ilgan:ilganOf(p),is_first:first}); }
 function letterKind(outId){ return ({letterOut:'life',reunionOut:'reunion',matchOut:'match',squadOut:'squad',luckOut:'luck',museOut:'muse',weeklyOut:'weekly',todayOut:'today',aiLive:'chat'})[outId]||(/_out$/.test(outId)?'ask':'other'); }
 /* 편지 끝(Love, Juju)까지 내려오면 다 읽은 것. 여는 순간 스쳐 지나간 건 빼려고 5초를 둔다 */
 var readAt={}, readDone={};
@@ -2663,6 +2663,7 @@ try{ if(/[?&]cap=1/.test(location.search)) sessionStorage.setItem('jj-cap','1');
 if(location.hash.indexOf('#gift=')===0){ giftIn=giftParse(location.hash.slice(6)); try{ history.replaceState(null,'',location.pathname+location.search+'#gift'); }catch(e){} if(giftIn) track('gift_land'); }
 route = (location.hash.replace('#','')||'home'); if(route==='love'){ route='ask'; sub='love'; } if(!({read:1, muse:1, luck:1, home:1,chart:1,letters:1,ask:1,reunion:1,talk:1,people:1,match:1,gift:1})[route]) route='home';
 if(window.JL) JL.start('app', GO);
+if(window.JujuHooks) JujuHooks.step('land');
 if(!openHook()) render();
 if(landMode) track('land'); else if(GO) track('land_unknown');
 cloudInit();

@@ -119,6 +119,8 @@ window.JL={
   track:track,
   /* GoatCounter의 ?src= 에 넣을 짧은 이름 (예: story.ep03_soltal) */
   tag:from&&from.tagged&&q.get('utm_source')?[from.source,from.medium,from.content].join('.'):'',
+  /* 마지막으로 들어온 콘텐츠 이름표 (예: instagram.story.ep03_soltal). 이름표 없이 왔으면 instagram 같은 곳 이름만, 직접 왔으면 '' */
+  src:function(){ var l=st&&st.last; return !l?'':l.content!=='none'?[l.source,l.medium,l.content].join('.'):(l.source==='direct'||l.source==='invalid')?'':l.source; },
   isOff:function(){ return off; },
   setOff:function(v){ off=!!v; saveOff(off); if(v){ write(STORE,null); st=null; } }
 };
