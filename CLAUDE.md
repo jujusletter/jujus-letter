@@ -1,6 +1,6 @@
 # 주주스 레터 (Juju's Letter) — Claude Code 작업 안내
 
-편지 컨셉의 사주 웹앱. 이 저장소가 GitHub Pages로 그대로 배포된다.
+편지 컨셉의 사주 웹앱. `main`에 푸시하면 Cloudflare Pages가 자동 배포한다(설정은 `DEPLOY.md`). 예전 GitHub Pages도 그대로 돌아감(편지 서버 없이).
 이 저장소는 공개 저장소다. 개인 사진·생년월일·실명 궁합 기록은 여기에 커밋하지 않는다.
 (그런 자료는 로컬 `jujus_handoff/` 폴더에 따로 있다.)
 
@@ -13,26 +13,52 @@
   - `gaeun(chart)` 개운(용신 등)
   - chart: `.pillars[0..3]` = 시·일·월·년 (gz, gan, zhi, label), `.elements`, `.daeun`, `.input.gender`
 - `src/lunar.min.js` : 만세력 라이브러리.
-- `src/buildweb.py` : 세 파일을 합쳐 `src/web/index.html` 생성.
+- `src/buildweb.py` : 세 파일을 합쳐 `src/web/index.html` 생성. 맨 위 `LETTER_API='/letter'`(서버 없으면 앱이 복사·붙여넣기 방식으로 자동 전환).
+- `functions/letter.js` : 편지 서버(Cloudflare Pages Functions, `/letter`). API 키는 Cloudflare 비밀 변수에만.
+- `package.json` : `npm run build`(`scripts/build.mjs`)가 배포 파일을 `dist/`로 모음(Cloudflare 빌드 명령).
+- `ilgan/` : 무료 일간 찾기 페이지(`/ilgan/`), 앱과 같은 화면 디자인. 12/25부터 저장소 안에서 만든다: `python3 scripts/build_ilgan.py` (앱 CSS·화면 조각 + `src/ilgan/data.js` 문구 + `src/ilgan/view.js` 화면 → `ilgan/index.html`). 앱 디자인을 바꾸면 이것도 다시 돌린다. 그림은 `../art/`를 같이 쓰고, 주소는 GitHub Pages 하위 주소에서도 돌게 상대 경로(`../?go=today`).
+- `404.html` : 없는 주소 안내 + GitHub Pages에서도 짧은 주소(`/s/콘텐츠/랜딩`)를 `_redirects`와 같은 규칙으로 넘겨줌.
+- `og.png`(링크 미리보기 1200x630), `icon-192/512.png`(검정 바탕 흰 토끼) : 새 디자인. 미리보기 태그는 `src/app.html` 머리에 직접.
 
 ## 수정 → 배포
 ```
 cd src && python3 buildweb.py && cp web/index.html ../index.html
-cd .. && git add -A && git commit -m "..." && git push
+cd .. && python3 scripts/build_ilgan.py
+git add -A && git commit -m "..." && git push
 ```
-배포 후 1~2분 뒤 사이트에서 확인.
+배포 후 1~2분 뒤 사이트에서 확인. 새 배포 파일(아이콘 등)을 추가하면 `scripts/build.mjs`의 FILES에도 넣는다.
 
 ## 앱 현재 상태
 - 랜딩: `?go=love|year|luck|squad|muse|reunion|month&src=<유입처>`. 화면 하나에 버튼 하나.
-- 상단 메뉴: 홈 / 연애 / 재회 / 내 사주. `love` 라우트는 ask/love를 묶고 해시는 `#love`.
-- 홈: 일주 페르소나 카드 → 문 3개(연애운 편지, 재회운, 남은 11·12월) → 나머지 기능은 `<details class="more">`에 접혀 있음.
+- 디자인 기준 = 기존 아티팩트(11/18판, 커밋 4a38170의 index.html). Hello 필기체 헤더, 필기체 섹션 제목, 얇은 #8d7a75 테두리 둥근 카드(18~20px, 진한 그림자 없음), .exe 창. `--point`(이름·일주·카드 제목·한자 자리)는 12/24부터 부크크 명조 Light(C안: 제목 자리 + 편지 본문 `--myeongjo`만 명조, 버튼·작은 글씨는 노토 산스). 굵게 쓰지 않는다. 부크크 명조는 재배포 불가라 저장소에 파일 없이 눈누 CDN(jsdelivr projectnoonnu/noonfonts_2302@1.0)에서 불러온다. 조선굴림체는 대체 글꼴로만 남음. 새 화면도 이 규칙으로.
+- 12/24 키컬러 핑크·블랙·화이트: 바탕은 옅은 종이 질감(#F4F1EB, 분홍 도트 대신), 카드는 흰색, 선·글자 #161616, 포인트 #D6457E·#FFD6E8.
+- 12/24 편지지 느낌: 직접 만든 십자수 꽃 무늬 `art/st/`(편지지·선물 메시지 = `frame_pink.svg` border-image `72 40 round`, 섹션 제목 옆 `trail_gray.svg`, 장식 `div_*.svg`). 무늬는 `python3 scripts/stitch.py`로 다시 만든다. 참고 이미지 무늬를 잘라 쓰거나 따라 그리지 않기.
+- 필기체 `--display`는 "En Clair"(Anmark, 유료) 자리. 사기 전엔 무료 Petit Formal Script로 보임. En Clair 파일은 라이선스상 공개 저장소에 올리지 않는다.
+- 줄바꿈: 고정 `<br>`로 맞추지 않는다. `body{word-break:keep-all}` + `glueEl`(마지막 두 단어·'한 번'·'할 수' 붙이기, `GLUE_SEL`) + `phraseEl`(짧은 제목은 문장·말 덩어리 사이에서만, `PHRASE_SEL`) + `md()`의 `joinBroken`(문장 중간에서 끊긴 AI 줄 합치기). 편지 프롬프트 `[문단]` 규칙과 `functions/letter.js` SYSTEM에도 문단 2~3문장 규칙. 헤더는 검정 띠+뛰는 토끼, 하단 메뉴 검정. 그림은 영은 확정 '가는 선 타투' 화풍: `art/`(아이콘 100개 webp, 28px 미만은 `art/s/`, 캐릭터 `art/ch/`, 봉투·편지지 `art/lt/`), 넣을 땐 `ic(이름,크기)`. 원본은 프로젝트 파일 jujus_icons·jujus_avatars·jujus_letter_art. 토끼는 직접 만든 도형(남의 그림 따라 그리지 않기). 가는 선 리본만 허용, 만화풍 리본 스티커 금지. 학생증 사진 자리 = 캐릭터 8종 고르기(`CHARS`, 12/24 새 그림체: 붓펜 윤곽+가는 펜 소품. 늑대·사자·쿼카는 남자용. `_card` 학생증, `_face` 친구 목록, 안 고른 사람은 성별 묶음에서 id로 정해짐), 사진도 가능. 새 아이콘 100개는 다 모이면 한 번에 바꾼다(섞이지 않게). 바꿀 때 검은 바 아이콘 색 반전(filter)을 뺀다.
+- 하단 메뉴 6칸: Home / Manse / Letter / Ask / Talk / Friends. `love` 라우트는 ask/love를 묶고 해시는 `#love`(홈 문 카드로 들어감).
+- 홈: 학생증 → 일주 페르소나 → today_letter.exe(오늘의 편지 뽑기) → 문 3개 → 무리 배너 → Lucky Pouch → 폴더 → 편지 메뉴 → Flow. 접힌 영역 없음.
+- 개운법: this_week_plan.exe(7일 일진별 무엇·언제·왜, `luckPlan`). 추구미 상세: borrow_mood.exe·dont_copy.exe·내 버전 공식(`museDeep`, `MOOD_EL`).
+- 말투 고르기(`state.settings.tone` soft|fact, `toneChip`, 프롬프트 앞에 `TONE_P`). 편지 쓰는 동안 주주 메모 계산 카드(`jujuMemo`). 편지 메뉴는 사람 수첩에서 고르기(`pickWho`).
+- 홈 페르소나 카드 바로 아래 '오늘의 편지 뽑기'(`dailyDraw`): 하루 1장 무료, AI 없이 일진 십성으로 계산(`DRAW_T`), 7칸 도장판(`state.draws`), 1080×1920 공유 카드(`drawCardImage`). 랜딩 `?go=today`.
+- 편지 뽑기 전 기분 질문 2개(`MOOD_Q`, 아침·오후·밤 세트, `state.moods`), 건너뛰기 가능. 답은 배터리 점수와 AI 아침 편지 첫 문단에 반영. 결과 = 6칸 점수(`CAT`: 두근·집중·지갑·배터리·인맥·직감, 고른 고민 칸 먼저) + 생활 처방(점심·저녁·럭키 스팟·귀인·개운 한 가지).
+- 캡처 모드 `?cap=1`: 하단 메뉴·떠 있는 버튼·토스트를 숨김(세션 동안 유지, `?cap=0`으로 끔). 카드뉴스용 화면 캡처는 이걸로.
+- 공유 카드(오늘의 편지 `drawCardImage`, 일간 찾기 `drawCard`)도 새 디자인: 종이 질감 + `art/st/card_pink.svg`(stitch.py가 만드는 928x1520 테두리) + 부크크 명조 Light, 굵게 안 씀. 글꼴·그림을 다 불러온 뒤 그린다(async).
+- 세 번째 문(남은 올해)은 `monthDoor()`가 날짜에 맞춰 말을 바꾼다(12월 = 남은 12월, 1~2월 = 올해, 그 밖 = 남은 올해).
+- 편지 서버가 없을 때(GitHub Pages)는 질문 복사 → Claude·ChatGPT 등 AI 앱에 붙여넣기 → 답장 붙여넣기(`keyBox`). API 키 칸은 설정의 '고급'에 접어 둠.
+- 홈 '편지 메뉴'(`menuGrid`): 사주아이식 단품 메뉴판, 지금은 FREE 표시. 유료 붙이면 여기 가격.
+- 무료 편지권 칩(`freeChip`): 편지 서버가 켜져 있을 때만 보임. `GET /letter`의 `free`(하루 한도)로 표시.
+- `ilgan/`: 앱 UI판 일간 찾기(영은 확정 디자인). 결과 아래 '매일 편지'(`/?go=today&src=ilgan`)로 연결. 이벤트 `ev/ilgan/land|form_done|to_today|to_app`.
 - 떠 있는 버튼 `#askFab` "💌 주주에게 묻기" → talk.
 - 편지 프롬프트: 결론 문장형 소제목, 행동은 **굵게**(분홍 형광펜).
 - 궁합 프롬프트: 배우자별 → 용신 → 합 → 오행 순. 충은 '조율 포인트'. 결론 먼저. 날짜 단위 예언 금지.
 
-## 측정 (GoatCounter)
+## 측정
+- 콘텐츠별 유입·퍼널·재방문은 `track.js`(Mixpanel). 이벤트, 짧은 주소(`_redirects`), 이름 규칙은 `TRACKING.md`. 개인정보는 이벤트에 절대 넣지 않는다.
+- 개인정보 안내는 `privacy.html`. 보내는 값이나 받는 곳이 바뀌면 같이 고친다.
+
+### GoatCounter
 - 스크립트: `https://jujusletter.goatcounter.com/count`, 코드 `jujusletter`.
-- 이벤트 경로: `ev/<go>/<event>?src=`. 이벤트: land, cta, form_done, view_*, act_*, pick_*, door_*, fab.
+- 이벤트 경로: `ev/<go>/<event>?src=`. 이벤트: land, cta, form_done, draw, draw_card, draw_share, view_*, act_*, pick_*, door_*, fab.
 - 판단 기준: 테마별 `form_done ÷ land`.
 
 ## 궁합 점수 v2 (engine.js compat)
@@ -53,3 +79,7 @@ cd .. && git add -A && git commit -m "..." && git push
 - 다른 사람 얼굴이 들어간 캡처 금지(텍스트 카드로 대체). 남의 글 그대로 옮기지 않기.
 - 욕설 금지.
 - 커밋 메시지는 한국어로 짧게.
+
+## 편지 선물·해외 준비 (12/24)
+- 편지 선물권: 홈 편지 메뉴 아래 '친구한테 편지 선물하기'(`giftSheet`). 링크 `#gift=<base64url JSON {k,f,m,i,c}>`. 받는 사람은 `vGift`에서 봉투 열기 → 생일 넣기 → `LANDS[k]` 편지로. 지금은 무료, 결제는 `giftPay`(지금 null)에 붙인다. 한 번만 쓰기는 같은 폰(`state.giftsUsed`)에서만 막힘, 서버 붙이면 코드 `c`로.
+- 해외: `compute()`가 `tz`·`lon`을 받는다(없으면 한국 계산). 남은 일과 정할 것은 `GLOBAL.md`.

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>주주스 레터</title><meta name="robots" content="noindex">
+<script>
+/* 짧은 주소(/s/콘텐츠이름/랜딩)를 GitHub Pages에서도 쓰게 하는 길잡이. Cloudflare에서는 _redirects가 먼저 처리한다. 규칙은 _redirects·TRACKING.md와 같다. */
+(function(){
+  var MED={s:['instagram','story'],b:['instagram','bio'],d:['instagram','dm'],a:['instagram','ad'],m:['instagram_main','story'],t:['threads','post'],y:['youtube','bio']};
+  var path=location.pathname, base='/';
+  if(/\.github\.io$/.test(location.hostname)){ base='/'+(path.split('/')[1]||'')+'/'; path=path.slice(base.length); } else path=path.slice(1);
+  var p=path.replace(/\/+$/,'').split('/'), m=MED[p[0]];
+  if(m && p.length<=3 && /^[A-Za-z0-9_-]+$/.test(p[1]||'') && (!p[2] || /^[a-z]+$/.test(p[2]))){
+    var q='utm_source='+m[0]+'&utm_medium='+m[1]+'&utm_content='+encodeURIComponent(p[1]);
+    location.replace(base+(p[2]?'?go='+p[2]+'&'+q:'ilgan/?'+q));
+  }
+  window.__base=base;
+})();
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Petit+Formal+Script&family=Noto+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#F4F1EB;color:#161616;font:15px/1.7 "Noto Sans KR",sans-serif;word-break:keep-all;text-align:center}
+.b{font-family:"Petit Formal Script",serif;font-size:40px;margin:0 0 6px}
+p{margin:0 0 18px}
+a{display:inline-block;padding:11px 22px;border:1.2px solid #161616;border-radius:999px;background:#FFD6E8;color:inherit;text-decoration:none}
+</style></head><body><main>
+<p class="b">Juju's Letter</p>
+<p>찾는 편지가 여기 없어요.<br>주소를 다시 확인하거나 처음으로 가 주세요.</p>
+<a id="home" href="/">주주스 레터로 가기</a>
+</main><script>document.getElementById('home').href=window.__base||'/';</script></body></html>

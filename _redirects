@@ -1,0 +1,16 @@
+# 콘텐츠별 짧은 주소. :c = 콘텐츠 이름 (예: ep03_soltal). 이름 규칙은 TRACKING.md
+# 뒤에 랜딩을 붙이면 그 화면으로 간다 (예: /s/ep05_mossol/love). 안 붙이면 일간 찾기로.
+/s/:c/:go  /?go=:go&utm_source=instagram&utm_medium=story&utm_content=:c  302
+/s/:c      /ilgan/?utm_source=instagram&utm_medium=story&utm_content=:c  302
+/b/:c/:go  /?go=:go&utm_source=instagram&utm_medium=bio&utm_content=:c  302
+/b/:c      /ilgan/?utm_source=instagram&utm_medium=bio&utm_content=:c  302
+/d/:c/:go  /?go=:go&utm_source=instagram&utm_medium=dm&utm_content=:c  302
+/d/:c      /ilgan/?utm_source=instagram&utm_medium=dm&utm_content=:c  302
+/a/:c/:go  /?go=:go&utm_source=instagram&utm_medium=ad&utm_content=:c  302
+/a/:c      /ilgan/?utm_source=instagram&utm_medium=ad&utm_content=:c  302
+/m/:c/:go  /?go=:go&utm_source=instagram_main&utm_medium=story&utm_content=:c  302
+/m/:c      /ilgan/?utm_source=instagram_main&utm_medium=story&utm_content=:c  302
+/t/:c/:go  /?go=:go&utm_source=threads&utm_medium=post&utm_content=:c  302
+/t/:c      /ilgan/?utm_source=threads&utm_medium=post&utm_content=:c  302
+/y/:c/:go  /?go=:go&utm_source=youtube&utm_medium=bio&utm_content=:c  302
+/y/:c      /ilgan/?utm_source=youtube&utm_medium=bio&utm_content=:c  302
