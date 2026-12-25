@@ -808,7 +808,7 @@ function md(src){
     else if((m=l.match(/^\s*\d+[.)]\s+(.*)/))){ if(list!=='ol'){ closeList(); out.push('<ol>'); list='ol'; } out.push('<li>'+inline(m[1])+'</li>'); }
     else if((m=l.match(/^&gt;\s?(.*)/))){ closeList(); out.push('<blockquote>'+inline(m[1])+'</blockquote>'); }
     else if(l.trim()===''){ closeList(); }
-    else if((m=l.match(/^\(?근거\s*[:：]\s*(.*)/))){ closeList(); out.push('<p class="why"><span class="why-t">근거</span>'+inline(m[1].replace(/\)$/,''))+'</p>'); }
+    else if((m=l.match(/^\(?근거\s*[:：]\s*(.*)/))){ closeList(); out.push('<p class="why"><span class="why-t">근거</span>'+inline(/^\(/.test(l)?m[1].replace(/\)$/,''):m[1])+'</p>'); }
     else { closeList(); out.push('<p>'+inline(l)+'</p>'); }
     i++;
   }
