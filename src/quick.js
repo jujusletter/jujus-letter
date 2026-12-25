@@ -202,7 +202,41 @@
     return out.join('\n');
   }
 
-  function monthRow(f, x) { var t = T[x.ganTen] || T['비견']; return '| ' + x.m + '월 | ' + x.ko + ' | ' + t.kw + ' | ' + t.doo + ' | ' + t.dont + ' |'; }
+  /* 달마다 다른 말: 월간(겉으로 벌어지는 일) × 월지(속에서 도는 일) × 내 사주와의 합·충·귀인·연애의 별 × 지금 하는 일.
+     월간 십성 하나만 보면 한 해에 같은 줄이 두 번씩 나온다(천간은 10개가 돈다). 그래서 이렇게 엮는다 */
+  var DO_JOB = {
+    비견: { study: '혼자 하는 과제 하나 끝내기', seek: '내 이름으로 된 결과물 하나 완성', work: '혼자 맡은 건 하나 마감', free: '내 이름 건 작업 하나 공개' },
+    겁재: { study: '모의고사처럼 등수 나오는 일', seek: '경쟁률 높은 곳 한 군데 지원', work: '내 성과를 숫자로 정리해 두기', free: '비교당해도 내 단가 지키기' },
+    식신: { study: '과제를 포트폴리오로 남기기', seek: '작업물 꾸준히 올리기', work: '루틴 하나 만들어 굴리기', free: '샘플 작업 쌓아 두기' },
+    상관: { study: '발표 · 공모전에 내보내기', seek: '자소서 새로 갈아엎기', work: '기획안 · 개선안 써서 내기', free: '새 상품 · 새 포맷 내놓기' },
+    편재: { study: '대외활동 · 알바로 발 넓히기', seek: '소개받은 곳까지 다 넣어 보기', work: '다른 팀 · 바깥 사람 만나기', free: '새 거래처 제안에 답하기' },
+    정재: { study: '용돈 가계부 한 달 쓰기', seek: '생활비 계획부터 세우기', work: '자동이체 · 적금 손보기', free: '미수금 정리 · 단가표 만들기' },
+    편관: { study: '미뤄둔 과제 · 시험 몰아 끝내기', seek: '어려운 전형 한 번 부딪히기', work: '책임 큰 일 끝까지 해내기', free: '빡센 마감 하나 해내기' },
+    정관: { study: '자격증 · 시험 접수', seek: '서류 넣고 면접 보기', work: '평가 면담 · 승진 얘기 꺼내기', free: '계약 조건을 문서로 남기기' },
+    편인: { study: '전공 밖 수업 하나 듣기', seek: '직무 방향 다시 잡기', work: '새 기술 하나 배우기', free: '안 해 본 분야 공부' },
+    정인: { study: '교수님 · 선배한테 물어보기', seek: '첨삭 · 추천 부탁하기', work: '결재 · 계약 문서 챙기기', free: '계약서 쓰고 도움 청하기' }
+  };
+  var ZDO = { 비견: '혼자 정하기', 겁재: '몸 쓰는 승부', 식신: '잘 먹고 잘 쉬기', 상관: '하고 싶던 말 꺼내기', 편재: '약속 나가기', 정재: '돈 정리', 편관: '체력 챙기기', 정관: '약속 지키기', 편인: '혼자 공부', 정인: '도움 받기' };
+  var ZDONT = { 비견: '고집 부리기', 겁재: '충동 결제', 식신: '늘어지기', 상관: '말로 이기려 들기', 편재: '일 벌이기', 정재: '돈 걱정에 움츠리기', 편관: '무리한 일정', 정관: '눈치 보다 참기', 편인: '의심하다 잠수', 정인: '남한테 기대기' };
+  var TAG_TXT = { '일지와 합': '이 달 글자가 네 일지와 합이야. 사람과 묶이는 일, 약속, 계약이 생겨.', '일지와 충': '이 달 글자가 네 일지와 부딪혀. 사는 곳, 관계, 생활 패턴 중 하나가 흔들려. 네가 먼저 정하면 변화고, 떠밀리면 사고야.', '월지와 충': '이 달 글자가 네 월지와 부딪혀. 일하는 환경이나 윗사람 쪽에서 변동이 와.', '귀인 글자': '네 귀인 글자가 들어온 달이야. 막힌 일은 사람이 풀어 줘.' };
+  function monthMix(f, x) {
+    var t = T[x.ganTen] || T['비견'], tz = T[x.zhiTen] || t, r = flow(f, x.gz, x.unseong), sp = isSp(f, x.ganTen) || isSp(f, x.zhiTen), has = function (k) { return r.tags.indexOf(k) >= 0; };
+    var doo = [(DO_JOB[x.ganTen] || {})[f.job] || t.doo], dont = [t.dont];
+    if (has('일지와 합')) doo.push('사람 만나는 약속 먼저 잡기');
+    else if (has('귀인 글자')) doo.push('도와달라고 먼저 말하기');
+    else if (sp) { var onGan = isSp(f, x.ganTen), jeong = (onGan ? x.ganTen : x.zhiTen).charAt(0) === '정'; doo.push(f.status === 'dating' ? (onGan ? '둘이 앞으로 얘기 꺼내기' : '둘만의 약속 하나 정하기') : onGan ? (jeong ? '소개 받으면 거절 안 하기' : '새 모임 한 번 나가기') : (jeong ? '가까운 사람 다시 보기' : '끌리면 먼저 연락하기')); }
+    else if (x.zhiTen !== x.ganTen) doo.push('후반엔 ' + ZDO[x.zhiTen]);
+    if (has('일지와 충')) dont.unshift('이사 · 이별 · 퇴사를 홧김에 정하기');
+    else if (has('월지와 충')) dont.unshift('학교 · 일터에서 욱해서 말하기');
+    else if ((UNS[x.unseong] || ['', 1])[1] <= 0) dont.unshift(({ 병: '몸 신호 무시하고 버티기', 사: '끝난 일 붙잡고 있기', 묘: '혼자 끙끙 앓기' })[x.unseong] || '밤샘 · 무리한 일정');
+    else if (x.zhiTen !== x.ganTen) dont.push(ZDONT[x.zhiTen]);
+    return { kw: x.zhiTen !== x.ganTen ? t.kw.split(' · ')[0] + ' · ' + tz.kw.split(' · ')[0] : t.kw, doo: doo, dont: dont, r: r, sp: sp };
+  }
+  function monthRow(f, x, seen) {
+    var mm = monthMix(f, x), alt = '후반엔 ' + ZDO[x.zhiTen];
+    if (seen) { if (seen[mm.doo.join()] && x.zhiTen !== x.ganTen) mm.doo[1] = alt; seen[mm.doo.join()] = 1; } // 한 표 안에서 같은 할 일이 두 번 나오면 뒤쪽은 월지 말로
+    return '| ' + x.m + '월 | ' + x.ko + ' | ' + mm.kw + ' | ' + mm.doo.join(', ') + ' | ' + mm.dont.join(', ') + ' |';
+  }
   function yearLetter(f, Y, mode) {
     var s = E.seun(f.c, Y, Y)[0], t = T[s.ganTen] || T['비견'], tz = T[s.zhiTen] || t, ms = E.months(f.c, Y), from = mode === 'left' ? f.m : 1;
     var sco = ms.filter(function (x) { return x.m >= from; }).map(function (x) { var r = flow(f, x.gz, x.unseong); return { x: x, pts: r.pts, tags: r.tags }; });
@@ -226,10 +260,13 @@
       card('돈', t.money, '올해 돈 습관 하나만 고르면 **' + (grp(s.ganTen) === '재성' ? '들어온 돈 30% 먼저 떼기' : s.ganTen === '겁재' || s.ganTen === '비견' ? '빌려주지 않기' : '고정비 한 번 줄이기') + '**.', why('천간 ' + s.ganTen + ' · 지지 ' + s.zhiTen)),
       card('연애 · 사람', t.love + (sp ? ' **연애의 별이 들어온 해**라 인연 체감이 커.' : ''), '', why((f.F ? '여자는 관성' : '남자는 재성') + '을 연애의 별로 봄'))));
     var rows = ms.filter(function (x) { return x.m >= from; });
+    var spM = sco.filter(function (a) { return isSp(f, a.x.ganTen) || isSp(f, a.x.zhiTen); }).slice(0, 4), guiM = sco.filter(function (a) { return a.tags.indexOf('귀인 글자') >= 0; }).slice(0, 3), mlist = function (l) { return l.map(function (a) { return a.x.m + '월'; }).join(', '); };
     out.push(sec((mode === 'left' ? '남은 달' : '열두 달') + ' 사용법', '달마다 할 일과 참을 일이 달라',
-      '| 월 | 월주 | 키워드 | 할 일 | 참을 일 |\n|---|---|---|---|---|\n' + rows.map(function (x) { return monthRow(f, x); }).join('\n'),
+      '| 월 | 월주 | 키워드 | 할 일 | 참을 일 |\n|---|---|---|---|---|\n' + (function (seen) { return rows.map(function (x) { return monthRow(f, x, seen); }); })({}).join('\n'),
       good.length ? card('밀어붙일 달', '**' + good.map(function (a) { return a.x.m + '월'; }).join(', ') + '**. 중요한 결정, 지원, 고백은 이 달에 몰아.', good.map(function (a) { return a.x.m + '월엔 ' + (T[a.x.ganTen] || t).doo; }).join(', ') + '.', why(good.map(function (a) { return a.x.m + '월 ' + a.x.ko + '(' + (a.tags.join(', ') || a.x.unseong) + ')'; }).join(' / '))) : '',
-      bad.length ? card('조심할 달', '**' + bad.map(function (a) { return a.x.m + '월'; }).join(', ') + '**. 새로 벌이지 말고 하던 걸 지켜.', bad.map(function (a) { return a.x.m + '월엔 ' + (T[a.x.ganTen] || t).dont + ' 금지'; }).join(', ') + '.', why(bad.map(function (a) { return a.x.m + '월 ' + a.x.ko + '(' + (a.tags.join(', ') || a.x.unseong) + ')'; }).join(' / '))) : ''));
+      bad.length ? card('조심할 달', '**' + bad.map(function (a) { return a.x.m + '월'; }).join(', ') + '**. 새로 벌이지 말고 하던 걸 지켜.', bad.map(function (a) { return a.x.m + '월엔 ' + (T[a.x.ganTen] || t).dont + ' 금지'; }).join(', ') + '.', why(bad.map(function (a) { return a.x.m + '월 ' + a.x.ko + '(' + (a.tags.join(', ') || a.x.unseong) + ')'; }).join(' / '))) : '',
+      spM.length ? card('연애 문이 열리는 달', '**' + mlist(spM) + '**. ' + (f.status === 'dating' ? '둘 사이 얘기가 진지해지는 달이야.' : '소개, 모임, 먼저 하는 연락이 통하는 달이야.'), '날짜가 정해진 게 아니라 문이 열리는 거야. 나가야 만나.', why(spM.map(function (a) { return a.x.m + '월 ' + a.x.ko + '(' + (isSp(f, a.x.ganTen) ? a.x.ganTen : a.x.zhiTen) + ')'; }).join(' / ') + ' · ' + (f.F ? '여자는 관성' : '남자는 재성') + '을 연애의 별로 봄')) : '',
+      guiM.length ? card('귀인이 오는 달', '**' + mlist(guiM) + '**. 부탁, 면접, 계약처럼 남의 손이 필요한 일은 이 달에 해.', '', why(guiM.map(function (a) { return a.x.m + '월 ' + a.x.ko; }).join(' / ') + ' · 지지가 내 천을귀인 글자')) : ''));
     out.push(sec('올해의 개운 한 가지', '', card(el + ' 기운 채우기', '네 사주에 제일 필요한 건 **' + el + '(' + EL_NAT[el] + ')** 기운이야.', '**' + X.habit + '**를 올해 습관으로. 색은 ' + X.color + ', 장소는 ' + X.place + '.', why((f.g.strong ? '힘이 센 사주라 덜어내는' : '힘이 약한 사주라 받쳐주는') + ' 오행 1순위'))));
     out.push('!! ' + tone(f, good.length ? good[0].x.m + '월 달력에 지금 별표 하나 쳐 둬. 그 달의 너는 생각보다 세.' : '올해는 크게 안 흔들려. 꾸준한 사람이 이기는 해야.', '운이 좋아도 안 움직이면 0이야. ' + (good.length ? good[0].x.m + '월에 뭐 할지 지금 적어.' : '오늘 하나부터 해.')));
     return out.join('\n');
@@ -237,14 +274,16 @@
 
   function monthLetter(f) {
     var x = E.months(f.c, f.y)[f.m - 1], t = T[x.ganTen] || T['비견'], tz = T[x.zhiTen] || t, r = flow(f, x.gz, x.unseong), days = goodDays(f, 3, false), ld = goodDays(f, 2, true), out = [];
+    var mm = monthMix(f, x), hitTags = r.tags.filter(function (k) { return TAG_TXT[k]; });
     out.push('@@ ' + f.m + '월 = **' + t.kw + '**의 달');
     out.push('@@ ' + (r.pts >= 3 ? '**밀어붙여도 되는** 달' : r.pts >= 0 ? '**평소대로**가 정답인 달' : '**지키는 게 이기는** 달'));
     out.push('@@ 좋은 날 **' + (days.length ? days.map(function (d) { return d.label; }).join(', ') : '따로 없이 고른 편') + '**');
     out.push(sc('일 · 공부', 3 + r.pts * 0.3), sc('돈', 3 + r.pts * 0.2 + (grp(x.ganTen) === '재성' ? 0.75 : x.ganTen === '겁재' ? -0.75 : 0)), sc('연애', 2.75 + (isSp(f, x.ganTen) || isSp(f, x.zhiTen) ? 1 : 0)), sc('컨디션', 3 + (UNS[x.unseong] || ['', 0])[1] * 0.5));
     out.push(sec(f.m + '월의 너', f.dg + f.el + '의 ' + x.ko + '월 특: ' + t.kw + '. ' + unsTxt(x.unseong) + '이 같이 와.',
       card('이번 달 색깔', t.year, tz !== t ? '달 후반엔 ' + tz.kw + ' 쪽 일이 섞여.' : '', why(x.ko + '월 · ' + x.ganTen + '/' + x.zhiTen + ' · ' + x.unseong)),
-      card('밀어붙일 것 2개', '**' + t.doo + '**, 그리고 **' + tz.doo + '**.', t.work, ''),
-      card('미룰 것 2개', '**' + t.dont + '**, 그리고 **' + tz.dont + '**.', t.money, ''),
+      card('밀어붙일 것 2개', '**' + mm.doo[0] + '**, 그리고 **' + (mm.doo[1] || tz.doo).replace(/^후반엔 /, '') + '**.', t.work, ''),
+      card('미룰 것 2개', '**' + mm.dont[0] + '**, 그리고 **' + (mm.dont[1] || tz.dont) + '**.', t.money, ''),
+      hitTags.length ? card('이번 달 네 사주에 걸리는 것', hitTags.map(function (k) { return TAG_TXT[k]; }).join(' '), '', why(x.ko + '월 지지와 원국 · ' + hitTags.join(', '))) : '',
       card('사람 · 연애', t.love, ld.length ? '마음 전하기 좋은 날은 **' + ld.map(function (d) { return d.label; }).join(', ') + '**.' : '', why(r.tags.join(', ') || '월운 ' + x.ganTen))));
     if (days.length) out.push(sec('날짜로 고르면', '', card('좋은 날 ' + days.length + '개', '**' + days.map(function (d) { return d.label; }).join(', ') + '**. 중요한 약속, 결제, 발표는 이날로.', '', why(days.map(function (d) { return d.label + ' ' + (d.tags[0] || '기운이 순한 날'); }).join(' / ')))));
     out.push('!! ' + tone(f, '이번 달은 ' + t.doo + ' 하나만 해도 잘 보낸 거야.', t.dont + ', 이번 달엔 진짜 하지 마. 알면서 하잖아.'));
@@ -751,11 +790,357 @@
     var hs = pickHits(f, cfg[0], cfg[1], cfg[4]); if (hs.length < 2) return '';
     return sec.apply(null, [cfg[2], cfg[3]].concat(hs.map(function (h) { return card(h.h, h.t, '', hitWhy(h)); })));
   }
+  /* ---------- 예전엔 AI로만 받던 편지들: 아침 편지 · 개운 처방전 · 무리 · 추구미 · 질문 답장 ----------
+     편지 서버가 없을 때 이 편지들은 질문 복사 → AI 앱 → 답장 붙여넣기라 몇 분이 걸렸다. 여기서 바로 쓴다. */
+  var ZH = '子丑寅卯辰巳午未申酉戌亥', TTI = ['쥐', '소', '호랑이', '토끼', '용', '뱀', '말', '양', '원숭이', '닭', '개', '돼지'];
+  var KE = { 목: '토', 토: '수', 수: '화', 화: '금', 금: '목' }; // 내가 누르는 오행
+  var EL_GAN = { 목: '갑목 · 을목', 화: '병화 · 정화', 토: '무토 · 기토', 금: '경금 · 신금', 수: '임수 · 계수' };
+  function elsLine(c) { var e = c.elements; return '목' + (e['목'] || 0) + ' 화' + (e['화'] || 0) + ' 토' + (e['토'] || 0) + ' 금' + (e['금'] || 0) + ' 수' + (e['수'] || 0); }
+  function elTop(e) { return EL.slice().sort(function (a, b) { return (e[b] || 0) - (e[a] || 0); }); }
+  function nmAB(t, a, b) { return String(t).replace(/\bA(?=[가의에 ])/g, a).replace(/\bB(?=[가의에 ])/g, b); }
+  function partners(f, table) { return ZH.split('').filter(function (z) { return pairIn(table, z, f.dzh); }).map(function (z) { return TTI[ZH.indexOf(z)] + '띠'; }); }
+  function hitCards(f, facets, n) { return pickHits(f, facets, n, []).filter(function (h) { return h.src !== 'ij' || facets[0] === 'self'; }).map(function (h) { return card(h.h, h.t, '', hitWhy(h)); }); }
+
+  /* 아침 편지: 오늘 일진이 내 일간에게 어떤 십성인지로 쓴다 */
+  var DAY_T = { 비견: '남 말이 잘 안 들리고 내 방식대로 해야 직성이 풀리는 날', 겁재: '지갑과 승부욕이 같이 열리는 날', 식신: '먹는 게 다 맛있고 말이 술술 나오는 날', 상관: '입이 근질근질해서 한마디를 세 번쯤 참게 되는 날', 편재: '여기저기서 불러서 약속과 기회가 같이 들어오는 날', 정재: '계산이 정확해져서 밀린 정리를 끝내기 좋은 날', 편관: '할 일이 한꺼번에 몰려서 어깨에 힘이 들어가는 날', 정관: '평가받는 자리가 생겨서 단정하게 하면 점수를 따는 날', 편인: '혼자 있고 싶고 생각이 많아지는 날', 정인: '챙김을 받는 날. 배우고 쉬는 데 써야 남아' };
+  function todayLetter(f, o) {
+    var t = E.today(f.c, f.now), a = T[t.ganTen] || T['비견'], b = T[t.zhiTen] || a, r = flow(f, t.dayGz, t.unseong), u = UNS[t.unseong] || ['', 1];
+    var sp = isSp(f, t.ganTen) || isSp(f, t.zhiTen), M = o.mood || null, X = ELX[f.g.main], out = [];
+    var bat = 2.5 + u[1] * 0.5 + (M ? (M.energy === 'hi' ? 0.5 : M.energy === 'empty' ? -1 : 0) : 0);
+    out.push('@@ 오늘은 **' + a.kw + '**의 날');
+    out.push('@@ ' + (r.pts >= 3 ? '바람이 **등 뒤에서** 부는 날' : r.pts >= 0 ? '**하는 만큼** 돌아오는 날' : '**조용히 지나가면 이기는** 날'));
+    out.push(sc('일 · 공부', 3 + r.pts * 0.25 + (grp(t.ganTen) === '관성' || grp(t.ganTen) === '인성' ? 0.5 : 0)), sc('돈', 3 + r.pts * 0.2 + (grp(t.ganTen) === '재성' ? 0.75 : t.ganTen === '겁재' ? -0.75 : 0)), sc('연애 · 사람', 2.75 + (sp ? 1 : 0) + r.pts * 0.15), sc('배터리', bat));
+    var moodCard = '';
+    if (M) moodCard = card('아까 네가 한 말', (M.energy === 'empty' ? '배터리가 바닥이라고 했지. 오늘 할 일은 **딱 하나**로 줄여.' : M.energy === 'low' ? '배터리가 반쯤이라고 했지. **중요한 건 오전에** 끝내고 오후는 가볍게 가.' : '배터리가 넉넉하다고 했지. **미뤄둔 것**을 오늘 끝내.'), M.focusKo ? '제일 신경 쓰이는 게 ' + M.focusKo + '라고 했으니, 아래 분야별에서 그 칸부터 봐.' : '', '');
+    var rel = r.tags.indexOf('일지와 충') >= 0 ? card('오늘 조심할 것', '오늘 일진이 네 일지와 부딪혀. **약속 시간, 이동, 가까운 사람과의 말다툼**을 조심해.', '', why('일진 ' + t.dayKo + ' · 일지 ' + f.dz + '와 충'))
+      : r.tags.indexOf('일지와 합') >= 0 ? card('오늘 잘 풀리는 것', '오늘은 사람과 묶이는 날이야. **먼저 하는 연락**이 잘 풀려.', '', why('일진 ' + t.dayKo + ' · 일지 ' + f.dz + '와 합'))
+        : r.tags.indexOf('귀인 글자') >= 0 ? card('오늘 잘 풀리는 것', '귀인 글자가 들어온 날이야. **부탁이나 질문**은 오늘 해.', '', why('일진 ' + t.dayKo + ' · 천을귀인 글자')) : '';
+    out.push(sec('오늘 너 이럼', '오늘 일진 특: ' + DAY_T[t.ganTen] + '.',
+      card('오늘의 기운', '겉으로는 **' + a.kw + '**, 속으로는 **' + b.kw + '** 기운이 들어와.', '몸은 ' + u[0] + '이야.', why(t.dayKo + '일 · 천간 ' + t.ganTen + ' / 지지 ' + t.zhiTen + ' · ' + t.unseong)), moodCard, rel));
+    out.push(sec('시간대별 공략', '',
+      card('오전', '**' + a.doo + '**부터 손대.', '', ''), card('오후', b.work, '', ''),
+      card('밤', u[1] >= 2 ? '기운이 밤까지 남아. 미뤄둔 것 하나를 끝내고 자.' : '기운이 일찍 꺼져. 밤 약속은 줄이고 일찍 불 꺼.', '', why('12운성 ' + t.unseong))));
+    out.push(sec('분야별', '',
+      card('일 · 공부', a.work, '', ''), card('돈', a.money, '오늘 참을 것은 **' + a.dont + '**.', ''),
+      card('연애 · 사람', a.love + (sp ? ' **연애의 별이 들어온 날**이라 먼저 하는 연락이 통해.' : ''), '', why((f.F ? '여자는 관성' : '남자는 재성') + '을 연애의 별로 봄'))));
+    out.push(sec('오늘의 개운 하나', '', card(f.g.main + ' 기운 채우기', '**' + X.habit + '**. 색은 ' + X.color + ', 장소는 ' + X.place + '.', '', why('네 사주에 제일 필요한 오행 ' + f.g.main))));
+    out.push('!! ' + tone(f, hello(f, '오늘은 ' + a.doo + (/(하나|한 번)$/.test(a.doo) ? '만' : ' 하나만') + ' 해도 충분해.'), '오늘 ' + a.dont + '만 안 해도 반은 성공이야.'));
+    return out.join('\n');
+  }
+
+  /* 개운 처방전. o.gaeun = 앱의 GAEUN[1순위 오행](운동·장소·음식·바꿔 하기), o.excessTip = 넘치는 기운 줄이는 법 */
+  function luckLetter(f, o) {
+    var g = f.g, el = g.main, X = ELX[el], A = o.gaeun || {}, ex = g.excess, have = f.c.elements[el] || 0, out = [];
+    function hit(x) { return ganElOf(x.gz[0]) === el || zhiElOf(x.gz[1]) === el; }
+    var ms = next12(f).filter(hit).slice(0, 3), ys = E.seun(f.c, f.y, f.y + 6).filter(hit).slice(0, 2), second = g.helpful.filter(function (k) { return k !== el; });
+    out.push('@@ 처방 1순위: **' + el + '(' + EL_NAT[el] + ')** 기운 채우기');
+    out.push('@@ ' + (g.strong ? '힘이 **센 사주**라 덜어 쓰는 게 약' : '힘이 **약한 사주**라 채우는 게 약') + ' · 나를 돕는 기운 ' + g.ratio + '%');
+    if (ex) out.push('@@ 덜어낼 것: **' + ex + '(' + EL_NAT[ex] + ')** 기운');
+    out.push(sec('왜 ' + el + ' 기운이야', '부적이나 행운템 말고, 몸을 움직이는 처방만 줄게',
+      card('네 사주의 균형', g.strong ? '내 기운과 나를 돕는 기운이 ' + g.ratio + '%로 넘쳐. 힘을 **밖으로 쓰게 하는** 기운이 들어와야 운이 돌아.' : '내 기운과 나를 돕는 기운이 ' + g.ratio + '%로 모자라. **나를 받쳐주는** 기운이 들어와야 실력이 나와.',
+        '그중 8글자에 ' + (have ? have + '개뿐인' : '아예 없는') + ' **' + el + '**' + (jong(el) ? '이' : '가') + ' 1순위야.' + (second.length ? ' 2순위는 ' + second.join(' · ') + '.' : ''), why('오행 분포 ' + elsLine(f.c) + ' · 나를 돕는 기운 ' + g.ratio + '%')),
+      card('모자라서 생기는 일', X.none + '.', '성격 탓이 아니라 기운이 모자라서 그래. 채우면 풀려.', why('8글자 중 ' + el + ' ' + have + '개'))));
+    out.push(sec('매일 하는 처방', '하나만 골라서 7일만 해 봐',
+      card('몸', '**' + (A.move || X.habit) + '**.', '제일 쉬운 건 ' + X.habit + '.', ''),
+      card('장소와 시간', '**' + (A.place || X.place) + '**.' + (A.time ? ' 시간은 ' + A.time + '.' : ''), A.dir ? '자리를 고를 수 있으면 ' + A.dir + '.' : '', ''),
+      card('먹는 것과 색', (A.food ? '**' + A.food + '**. ' : '') + '색은 ' + (A.color || X.color) + '.', '', '')));
+    if (A.swaps && A.swaps.length) out.push(sec('이거 말고, 이거', '가만히 앉아서 하는 개운은 효과가 약해',
+      '| 이거 말고 | 이거 |\n|---|---|\n' + A.swaps.map(function (s) { return '| ' + s[0] + ' | **' + s[1] + '** |'; }).join('\n')));
+    if (ex) out.push(sec('덜어낼 것', '', card(ex + ' 기운이 넘쳐서', ELX[ex].many + '.', '그만둘 것 하나: **' + ELX[ex].stop + '**.' + (o.excessTip ? ' ' + o.excessTip + '.' : ''), why('8글자 중 ' + ex + ' ' + (f.c.elements[ex] || 0) + '개'))));
+    out.push(sec('언제 크게 들어와', '운에서 ' + el + ' 기운이 오는 때에 처방이 제일 잘 들어',
+      card('가까운 달', ms.length ? '**' + ms.map(function (x) { return ym(x, f); }).join(', ') + '**. 새로 시작하는 건 이 달에 몰아.' : '앞으로 열두 달엔 ' + el + ' 기운이 크게 오는 달이 없어. 그래서 **생활로 채우는 게 더 중요**해.', '', why(ms.map(function (x) { return ym(x, f) + ' ' + x.ko; }).join(' / ') || '월운에 ' + el + ' 없음')),
+      ys.length ? card('가까운 해', '**' + yl(ys) + '**. 이 해엔 처방을 안 해도 기운이 들어와. 크게 움직여도 돼.', '', why('세운에 ' + el + ' 기운')) : ''));
+    out.push('!! ' + tone(f, hello(f, '오늘은 ' + X.habit + ' 하나만 해. 그게 처방의 전부야.'), '읽기만 하면 0이야. 오늘 ' + X.habit + ' 하고 자.'));
+    return out.join('\n');
+  }
+
+  /* 우리 무리 편지. o.members = [{name, c}] (고른 사람 전부) */
+  var CHAT = { 갑: '단톡방에서 "그래서 언제 어디서 봐?" 하고 정리하는 사람', 을: '다 읽고 있다가 분위기가 싸해지면 이모티콘으로 푸는 사람', 병: '답장이 제일 빠르고 리액션이 제일 큰 사람', 정: '생일과 기념일을 기억했다가 먼저 챙기는 사람', 무: '답은 느린데 모이면 끝까지 남는 사람', 기: '예약, 정산, 준비물을 조용히 다 해 놓는 사람', 경: '"그건 아니지" 하고 정리해 주는 사람', 신: '사진을 골라서 올려 주고 맛집 기준이 제일 높은 사람', 임: '갑자기 "여행 갈래?"를 던지는 사람', 계: '말은 적은데 누가 힘든지 제일 먼저 알아채는 사람' };
+  var EL_TOGETHER = { 목: '새로 배우는 것. 클래스, 스터디, 등산', 화: '보여주는 것. 여행, 공연, 파티', 토: '꾸준히 모이는 것. 정기 모임, 맛집 도장 깨기', 금: '목표가 분명한 것. 운동 챌린지, 자격증, 사이드 프로젝트', 수: '깊게 떠드는 것. 밤샘 수다, 캠핑, 독서 모임' };
+  function squadLetter(f, o) {
+    var ms = (o.members || []).filter(function (m) { return m && m.c && G[m.c.dayGanKo]; }); if (ms.length < 2) return null;
+    var els = { 목: 0, 화: 0, 토: 0, 금: 0, 수: 0 }, pairs = [], out = [];
+    ms.forEach(function (m) { EL.forEach(function (k) { els[k] += m.c.elements[k] || 0; }); });
+    for (var i = 0; i < ms.length; i++) for (var j = i + 1; j < ms.length; j++) pairs.push({ a: ms[i], b: ms[j], r: E.compat(ms[i].c, ms[j].c) });
+    pairs.sort(function (x, y) { return y.r.score - x.r.score; });
+    var avg = Math.round(pairs.reduce(function (s, p) { return s + p.r.score; }, 0) / pairs.length), ord = elTop(els), big = ord[0], small = ord[4], best = pairs[0], worst = pairs[pairs.length - 1];
+    var imgs = ms.map(function (m) { return G[m.c.dayGanKo].img; }), uniq = imgs.filter(function (x, i) { return imgs.indexOf(x) === i; });
+    var fs = ms.map(function (m) { return { c: m.c, dzh: m.c.pillars[1].zhi, g: E.gaeun(m.c) }; });
+    var mo = next12(f).map(function (x) { return { x: x, pts: fs.reduce(function (s, mf) { return s + flow(mf, x.gz, x.unseong).pts; }, 0) }; }), gm = mo.slice().sort(function (a, b) { return b.pts - a.pts; }).slice(0, 2), bm = mo.slice().sort(function (a, b) { return a.pts - b.pts; })[0];
+    function pos(p) { return p.r.why.filter(function (w) { return w.n > 0; }); } function neg(p) { return p.r.why.filter(function (w) { return w.n < 0; }); }
+    out.push('@@ **' + uniq.join(', ') + '**' + (jong(uniq[uniq.length - 1]) ? '이' : '가') + ' 모인 무리');
+    out.push('@@ 서로 궁합 평균 **' + avg + '점**');
+    out.push('@@ 제일 센 기운은 **' + big + '(' + EL_NAT[big] + ')**' + (els[small] === 0 ? ', 없는 기운은 **' + small + '**' : ''));
+    out.push(sc('무리 케미', 2.5 + (avg - 60) / 14), sc('오래가는 지수', 2.5 + (worst.r.score - 55) / 14), sc('단톡방 텐션', 2 + (els['화'] + els['목']) / (ms.length * 1.6)));
+    out.push(sec('우리 무리 한 줄 정의', uniq.join(', ') + (jong(uniq[uniq.length - 1]) ? '이' : '가') + ' 한자리에 있는 무리.',
+      card('무리의 색깔', '다 합치면 **' + big + '** 기운이 ' + els[big] + '개로 제일 많아. 모이면 ' + ELX[big].many.replace(/^일을 /, '일을 ') + '.', els[small] === 0 ? '**' + small + '** 기운은 아무도 없어. 그래서 무리 전체가 ' + ELX[small].none.replace(/\.$/, '') + '.' : '제일 적은 건 ' + small + ' ' + els[small] + '개야.', why('무리 오행 합계 목' + els['목'] + ' 화' + els['화'] + ' 토' + els['토'] + ' 금' + els['금'] + ' 수' + els['수']))));
+    out.push(sec.apply(null, ['멤버별 역할', '한 명씩 보면'].concat(ms.map(function (m) { var g = G[m.c.dayGanKo]; return card(m.name + ' · ' + g.img, CHAT[m.c.dayGanKo] + '.', '무리에선 **' + g.work + '**을 맡아.', why('일간 ' + m.c.dayGanKo + m.c.dayEl)); }))));
+    out.push(sec('찰떡 조합', '',
+      card(best.a.name + ' ♡ ' + best.b.name + ' · ' + best.r.score + '점', pos(best).length ? pos(best).slice(0, 2).map(function (w) { return nmAB(w.t.split(' — ')[1] || w.t, best.a.name, best.b.name); }).join('. ') + '.' : '크게 부딪히는 글자가 없어서 편한 사이야.', '둘이 먼저 정하면 무리 일정이 빨리 잡혀.', why(pos(best).slice(0, 2).map(function (w) { return nmAB(w.t.split(' — ')[0], best.a.name, best.b.name); }).join(' / ') || '충 없음'))));
+    if (pairs.length > 1) out.push(sec('삐걱 조합과 화해법', '깨지는 사이가 아니라 규칙이 필요한 사이야',
+      card(worst.a.name + ' · ' + worst.b.name + ' · ' + worst.r.score + '점', neg(worst).length ? neg(worst).slice(0, 2).map(function (w) { return nmAB(w.t.split(' — ')[1] || w.t, worst.a.name, worst.b.name).replace(/\s*\(조율 포인트\)/, ''); }).join('. ') + '.' : '점수가 제일 낮을 뿐, 걸리는 글자는 없어. 둘만 있을 때 어색한 정도야.', worst.a.name + ': **' + G[worst.a.c.dayGanKo].fix + '**. ' + worst.b.name + ': **' + G[worst.b.c.dayGanKo].fix + '**.', why(neg(worst).slice(0, 2).map(function (w) { return nmAB(w.t.split(' — ')[0], worst.a.name, worst.b.name); }).join(' / ') || '충 없음'))));
+    out.push(sec('같이 하면 잘 되는 것', '',
+      card('잘 맞는 것', '**' + EL_TOGETHER[big] + '**.', '무리에 ' + big + ' 기운이 제일 많아서 힘 안 들이고 돼.', ''),
+      card('일부러 넣을 것', '**' + EL_TOGETHER[small] + '**.', '무리에 ' + small + ' 기운이 제일 적어. 가끔 넣어야 오래 가.', '')));
+    out.push(sec('앞으로 열두 달', '다 같이 기운이 순한 달에 모여',
+      card('모이기 좋은 달', '**' + gm.map(function (a) { return ym(a.x, f); }).join(', ') + '**. 여행이나 큰 약속은 이때.', bm.pts < 0 ? '**' + ym(bm.x, f) + '**은 여럿이 예민해. 돈 얘기와 서운한 얘기는 미뤄.' : '', why('멤버 ' + ms.length + '명의 월운을 같이 봄'))));
+    out.push('!! ' + tone(f, '이 편지 단톡방에 올려. 다들 자기 얘기부터 찾을 거야.', '무리가 깨지는 건 사주가 아니라 정산 때문이야. 그날 바로 해.'));
+    return out.join('\n');
+  }
+
+  /* 추구미 편지 · 위클리. 실존 인물이라 분위기·이미지만 다루고 삶은 예측하지 않는다.
+     o.other = 추구미 사주(공개 생일, 시간 모름), o.otherName, o.moods = 앱의 MOOD_EL, o.want = 그쪽에 많고 나에게 적은 오행, o.weekly */
+  function museLetter(f, o) {
+    var B = o.other, MD = o.moods; if (!B || !MD || !G[B.dayGanKo]) return null;
+    var bn = o.otherName || '추구미', bG = G[B.dayGanKo], want = o.want || [], k = want[0] || B.dayEl, M = MD[k] || MD['목'], mine = MD[f.el] || M, bTop = elTop(B.elements)[0], same = B.dayEl === f.el, out = [];
+    var shared = EL.filter(function (e) { return (B.elements[e] || 0) >= 2 && (f.c.elements[e] || 0) >= 2; });
+    out.push('@@ ' + jo(bn, '은', '는') + ' **' + bG.img + '**, 너는 **' + f.G.img + '**');
+    out.push('@@ 빌려올 기운: **' + k + '(' + M.mood + ')**');
+    out.push('@@ ' + (same ? '타고난 결이 **같아서** 따라 하기 쉬운 추구미' : '결이 **달라서** 통째로 말고 한 스푼만 빌려올 추구미'));
+    out.push(sec('그 분위기의 정체', '공개된 생일로 본 이미지 얘기야. 그 사람의 삶은 건드리지 않아',
+      card(bn + '의 결', '**' + bG.img + '** 같은 ' + B.dayGanKo + B.dayEl + ' 일간이야. 겉으로 보이는 무드는 **' + (MD[B.dayEl] || M).mood + '**.', bTop !== B.dayEl ? '8글자 중엔 ' + bTop + ' 기운이 제일 많아서 **' + (MD[bTop] || M).mood + '** 쪽 분위기가 같이 나와.' : '', why('일간 ' + B.dayGanKo + B.dayEl + ' · 오행 분포 ' + elsLine(B) + ' · 태어난 시간은 몰라서 여섯 글자만 봄'))));
+    out.push(sec('너랑 닮은 점, 다른 점', '',
+      card('닮은 점', same ? '둘 다 **' + f.el + '** 일간이야. 기본 무드가 **' + mine.mood + '**로 같아.' : shared.length ? '둘 다 **' + shared.join(' · ') + '** 기운을 2개 이상 갖고 있어. 그 부분의 분위기는 이미 닮았어.' : '겹치는 기운이 적어. 닮아서가 아니라 **없는 걸 갖고 있어서** 끌리는 거야.', '', why('내 오행 ' + elsLine(f.c))),
+      card('다른 점', want.length ? jo(bn, '은', '는') + ' 많고 너는 적은 기운이 **' + want.join(' · ') + '**' + (jong(want[want.length - 1]) ? '이야' : '야') + '. 네가 끌리는 그 분위기의 정체가 이거야.' : (same ? '일간도 오행 구성도 비슷해. 다른 건 기운이 아니라 쓰는 방식이야.' : '오행 구성은 비슷한데 **일간**이 달라. 같은 재료를 다른 방식으로 쓰는 사이야.'), same ? '' : '네 기본은 **' + mine.mood + '**, 그쪽은 **' + (MD[B.dayEl] || M).mood + '**.', '')));
+    out.push(sec('네 사주가 그 무드를 소화하는 법', k + ' 기운만 빌려와',
+      '| 어디에 | 이렇게 |\n|---|---|\n| 컬러 | ' + M.color + ' |\n| 메이크업 | ' + M.makeup + ' |\n| 패션 | ' + M.fashion + ' |\n| 말투 | ' + M.talk + ' |\n| SNS | ' + M.sns + ' |'));
+    out.push(sec('따라 하면 안 맞는 것', '',
+      card('이건 빼기', M.avoid + '.', '', ''),
+      card('네 결 지키기', f.G.img + ' 일간은 ' + mine.mood + ' 쪽이 기본이야. **' + mine.avoid + '**만 피하면 돼.', '', why('일간 ' + f.dg + f.el))));
+    if (o.weekly) {
+      var best = null; for (var i = 0; i < 7 && !best; i++) { var d = new Date(f.now.getTime() + i * 864e5), t = E.today(f.c, d); if (ganElOf(t.dayGz[0]) === k) best = { d: d, t: t }; }
+      out.push(sec('이번 주 따라 할 것 셋', '',
+        card('하나: 색', '**' + M.color.split(',')[0].trim() + '** 하나만 걸쳐.', '', ''), card('둘: 얼굴', M.makeup + '.', '', ''), card('셋: 올리는 것', M.sns + ' 한 장.', '', ''),
+        best ? card('제일 잘 받는 날', '**' + (best.d.getMonth() + 1) + '/' + best.d.getDate() + '(' + DAYS[best.d.getDay()] + ')**. ' + k + ' 기운이 들어오는 날이라 이날 하면 제일 자연스러워.', '', why('일진 ' + best.t.dayKo)) : ''));
+    }
+    out.push(sec('내 버전 공식', '', card('한 문장으로', '내 ' + f.G.img + '의 **' + mine.mood + '** + ' + bn + '의 **' + M.mood + '** 한 스푼.', '오늘은 ' + M.color.split(',')[0].trim() + ' 하나만 걸쳐 봐.', '')));
+    out.push('!! ' + tone(f, '똑같아지려고 하지 마. 네 결에 한 스푼만 얹는 게 제일 예뻐.', '통째로 따라 하면 남의 옷이야. 한 가지만 가져와.'));
+    return out.join('\n');
+  }
+
+  /* 질문 답장: 앱 Ask의 정해진 질문 17개(주제 키 + 순서). 결론 먼저, 근거 카드 2~3장 */
+  var SP_EL = {
+    목: ['선이 곧고 단정한 인상', '교육, 기획, 디자인, 출판처럼 키우고 만드는 일', '말이 곧고 성장 욕심이 있는 분위기'],
+    화: ['표정이 크고 눈에 띄는 인상', '방송, 마케팅, 영업, 뷰티처럼 사람 앞에 서는 일', '리액션이 좋고 같이 있으면 텐션이 올라가는 분위기'],
+    토: ['둥글고 듬직한 인상', '부동산, 공공, 운영, 요식처럼 중심을 지키는 일', '말수는 적어도 약속을 지키는 분위기'],
+    금: ['이목구비가 또렷하고 깔끔한 인상', '금융, 기술, 법, 의료처럼 정확함이 필요한 일', '맺고 끊는 게 분명하고 자기 관리가 되는 분위기'],
+    수: ['눈빛이 깊고 조용한 인상', '연구, 무역, IT, 콘텐츠처럼 흐름을 읽는 일', '생각이 깊고 속을 천천히 보여주는 분위기']
+  };
+  function spEl(f) { return f.F ? EL.filter(function (e) { return KE[e] === f.el; })[0] : KE[f.el]; }
+  var ANS = {
+    love0: function (f) {
+      var onDay = f.stars['도화살'] && [].concat(f.stars['도화살'].where).indexOf('일주') >= 0, rows = [['기본', 35]];
+      if (f.stars['도화살']) rows.push(['도화살', 25]); if (onDay) rows.push(['도화가 일주에 있음', 10]); if (f.stars['홍염살']) rows.push(['홍염살', 15]); if (f.stars['화개살']) rows.push(['화개살', 8]); if (f.stars['천을귀인']) rows.push(['천을귀인', 4]);
+      var fire = Math.min(6, (f.c.elements['화'] || 0) * 2); if (fire) rows.push(['화 기운 ' + f.c.elements['화'] + '개', fire]);
+      var v = Math.min(98, rows.reduce(function (s, r) { return s + r[1]; }, 0)), ch = charm(f);
+      return ['@@ 도화 지수 **' + v + '점**', '@@ ' + (v >= 80 ? '가만히 있어도 **시선이 모이는** 쪽' : v >= 60 ? '**알수록 빠지는** 매력이 섞인 쪽' : '첫눈보다 **세 번째 만남**에 강한 쪽'),
+        sec('점수는 이렇게 나왔어', '주주가 정한 채점표로 네 사주를 계산한 거야',
+          '| 항목 | 점수 |\n|---|---|\n' + rows.map(function (r) { return '| ' + r[0] + ' | +' + r[1] + ' |'; }).join('\n'),
+          ch.has.length ? card('갖고 있는 매력살', ch.has.map(function (k) { return '**' + k + '**: ' + STAR[k] + ' (100명 중 ' + STAR_PCT[k] + '명쯤)'; }).join(' / ') + '.', '', why(ch.has.map(function (k) { return k + '(' + [].concat(f.stars[k].where).join('·') + ')'; }).join(', ')))
+            : card('매력살은 없어', '도화·홍염·화개가 없는 사람은 100명 중 ' + Math.round(CHARM_PCT[0]) + '명쯤이야. 네 무기는 **' + f.G.good + '**.', '', why('매력살 없음'))),
+        sec.apply(null, ['그래서 연애할 때', ''].concat(hitCards(f, ['love'], 2))),
+        '!! ' + tone(f, '점수보다 중요한 건 어디서 쓰느냐야. 사람 많은 자리에 한 번 더 나가.', '점수 높아도 집에만 있으면 0점이야.')].join('\n');
+    },
+    love1: function (f) {
+      var rs = [];
+      if (f.day.unseong === '목욕') rs.push(['일지가 목욕이야', '새로운 것에 빨리 끌리고 빨리 익숙해져. 익숙해지는 순간을 식었다고 느끼는 거야.', '일주 ' + f.day.ko + ' · 목욕']);
+      if (f.day.unseong === '절') rs.push(['일지가 절이야', '마음이 확 붙었다가 확 끊겨. 중간 온도가 없어.', '일주 ' + f.day.ko + ' · 절']);
+      if ((f.c.elements['화'] || 0) >= 3) rs.push(['화 기운이 ' + f.c.elements['화'] + '개야', '불이 빨리 붙고 빨리 타. 초반 2주에 다 태워.', '8글자 중 화 ' + f.c.elements['화'] + '개']);
+      if (f.groups['식상'] >= 3) rs.push(['식상이 ' + f.groups['식상'] + '개야', '설렘을 표현하는 순간이 제일 재밌고, 알아가는 단계는 지루해져.', '식상 ' + f.groups['식상'] + '개']);
+      if (f.groups['인성'] >= 3) rs.push(['인성이 ' + f.groups['인성'] + '개야', '머릿속 상상이 실제보다 커. 실물을 알수록 상상이 꺼져.', '인성 ' + f.groups['인성'] + '개']);
+      if (f.stars['도화살']) rs.push(['도화살이 있어', '시작이 쉬워. 쉽게 시작한 만큼 확인도 빨리 끝나.', '도화살']);
+      if (!f.spN) rs.push(['연애의 별이 원국에 없어', '설렘이 지나면 붙잡아 둘 고리가 약해. 운에서 들어오는 해엔 달라져.', f.spK + ' 0개']);
+      if (f.spMix) rs.push(['연애의 별이 정·편으로 섞였어', '한 사람을 보면서 다른 타입이 궁금해져.', f.spTen.join('·') + ' 섞임']);
+      var guilty = rs.length >= 2;
+      return ['@@ ' + (guilty ? '사주가 **공범**이야. 걸리는 구조가 ' + rs.length + '개' : rs.length ? '사주 탓은 **절반**만' : '사주는 **범인이 아니야**'),
+        '@@ 반복되는 패턴: **' + f.G.trap + '**',
+        sec.apply(null, ['금방 식는 이유', guilty ? '네 잘못이 아니라 구조가 이래' : '식은 게 아니라 확인이 끝난 거야'].concat(rs.length ? rs.slice(0, 3).map(function (r) { return card(r[0], r[1], '', why(r[2])); }) : [card('식는 구조는 약해', '목욕, 화 쏠림, 식상 쏠림처럼 금방 식게 하는 글자가 네 사주엔 약해.', '그러면 식은 게 아니라 **아닌 걸 빨리 알아본 것**이야.', why('일주 ' + f.day.ko + ' · ' + f.day.unseong))])),
+        sec('그래서 어떻게', '', card('판단은 세 번째 만남까지 미루기', '**' + f.G.fix + '**.', '식었다 싶을 때 하루만 더 봐. 심심한 건지 아닌 건지는 하루면 갈려.', why('일간 ' + f.dg + f.el))),
+        '!! ' + tone(f, '빨리 반하는 건 재능이야. 빨리 끝내는 것만 하루 늦추면 돼.', '금사빠가 문제가 아니라 금방 접는 게 문제야.')].join('\n');
+    },
+    love2: function (f) {
+      var lm = loveMonths(f), inY = lm.filter(function (x) { return x.x.year === f.y && x.pts >= 2; }), nxt = lm.filter(function (x) { return x.pts >= 2; })[0], seSp = isSp(f, f.se.ganTen) || isSp(f, f.se.zhiTen), se1Sp = isSp(f, f.se1.ganTen) || isSp(f, f.se1.zhiTen);
+      return ['@@ ' + (inY.length ? '올해 남은 달 중엔 **' + inY.map(function (x) { return x.x.m + '월'; }).join(', ') + '**이 열려' : nxt ? '올해 남은 달은 조용해. 제일 가까운 건 **' + nxt.label + '**' : '앞으로 열두 달은 **내 준비 기간**'),
+        '@@ ' + f.y + '년은 ' + (seSp ? '**연애의 별이 들어온 해**' : '연애의 별이 직접 들어온 해는 아니야'),
+        sec('몇 월이야', '날짜가 아니라 문이 열리는 달이야. 나가야 만나',
+          card('열리는 달', lm.filter(function (x) { return x.pts >= 2; }).length ? '**' + lm.filter(function (x) { return x.pts >= 2; }).slice(0, 3).map(function (x) { return x.label; }).join(', ') + '**.' : '크게 열리는 달이 안 보여.', '이 달엔 약속을 거절하지 마. 소개, 모임, 먼저 하는 연락이 통해.', why(lm.filter(function (x) { return x.pts >= 2; }).slice(0, 3).map(function (x) { return x.label + ' ' + x.x.ko + '(' + x.tags.join(', ') + ')'; }).join(' / ') || '월운에 연애의 별·일지 합 없음')),
+          card(f.y + '년 · ' + (f.y + 1) + '년', f.y + '년은 ' + seunLine(f, f.se, 'love'), (f.y + 1) + '년은 ' + seunLine(f, f.se1, 'love') + (se1Sp ? ' **연애의 별이 들어오는 해**야.' : ''), why(f.y + ' ' + f.se.ko + '년(' + f.se.ganTen + ') · ' + (f.y + 1) + ' ' + f.se1.ko + '년(' + f.se1.ganTen + ')'))),
+        '!! ' + tone(f, '달이 열려도 집에 있으면 운도 집에 있어.', '생기냐고 묻기 전에 이번 달에 새 사람 몇 명 만났는지 세어 봐.')].join('\n');
+    },
+    marry0: function (f) {
+      var e = spEl(f), S = SP_EL[e];
+      return ['@@ 배우자 별의 기운: **' + e + '(' + EL_NAT[e] + ')**', '@@ 한 줄로: **' + S[2] + '**',
+        sec('이런 사람한테 끌려', '얼굴을 맞히는 게 아니라 네가 끌리는 결이야',
+          card('인상', S[0] + '.', '', why((f.F ? '여자는 관성' : '남자는 재성') + ' = ' + e + ' 기운')),
+          card('하는 일', S[1] + ' 쪽이거나 그런 결의 사람.', '', ''),
+          card('같이 살면', DZ[f.dz], '', why('일지 ' + f.dz + ' · 배우자 자리'))),
+        sec.apply(null, ['그 사람 앞에서의 너', ''].concat(hitCards(f, ['love'], 2))),
+        '!! ' + tone(f, '조건표 말고 이 분위기를 기억해 둬. 만나면 알아볼 거야.', '이런 사람이 와도 네가 ' + f.G.stop + ' 못 고치면 똑같이 끝나.')].join('\n');
+    },
+    marry1: function (f) {
+      var ys = spYears(f, 2);
+      return ['@@ 유력한 해: **' + (ys.length ? ys.map(function (x) { return x.s.year + '년'; }).join(', ') : '13년 안엔 강하게 안 보여') + '**', '@@ 정해진 날짜가 아니라 **문이 열리는 해**',
+        sec('왜 그 해야', '',
+          ys.length ? card(ys.map(function (x) { return x.s.year + '년'; }).join(' · '), ys.map(function (x) { return x.s.year + '년(' + x.s.ko + ')은 ' + (isSp(f, x.s.ganTen) || isSp(f, x.s.zhiTen) ? '배우자 별이 들어오고' : '일지가 합으로 묶이고') + (pairIn(LH, x.s.gz[1], f.dzh) ? ' 배우자 자리가 움직여' : ' 인연이 진지해져'); }).join('. ') + '.', '이 해에 **만나고 있는 사람**이 있으면 얘기가 빨라져.', why(ys.map(function (x) { return x.s.year + ' ' + x.s.ko + '(' + x.s.ganTen + '/' + x.s.zhiTen + ')'; }).join(' / ')))
+            : card('강한 해가 안 보여', '앞으로 13년 세운에 배우자 별과 일지 합이 겹치는 해가 없어.', '결혼을 못 한다는 뜻이 아니야. 운이 밀어주는 게 아니라 **네가 정하는 결혼**이라는 뜻이야.', why('세운 ' + f.y + '~' + (f.y + 12))),
+          card('네 연애의 별', spCountTxt(f)[0], '', why(spCountTxt(f)[2]))),
+        '!! ' + tone(f, '해가 열려도 사람은 네가 골라. 그 해엔 소개를 거절하지 마.', '해가 와도 연애를 안 하고 있으면 그냥 지나가.')].join('\n');
+    },
+    work0: function (f) {
+      var sig = [];
+      if (f.groups['식상'] >= 2) sig.push(['표현하는 기운', '식상 ' + f.groups['식상'] + '개. 만들고 말하는 게 체질이야.']);
+      if (f.stars['도화살']) sig.push(['도화살', '얼굴이나 목소리가 나오는 콘텐츠에서 반응이 와.']);
+      if ((f.c.elements['화'] || 0) >= 2) sig.push(['화 기운 ' + f.c.elements['화'] + '개', '드러나는 걸 부담스러워하지 않아.']);
+      if (f.tens['편재']) sig.push(['편재', '불특정 다수와 돈이 오가는 판에 감이 있어.']);
+      if (f.stars['문창귀인']) sig.push(['문창귀인', '글과 자막, 캡션에서 매력이 나와.']);
+      if (f.stars['역마살']) sig.push(['역마살', '돌아다니는 콘텐츠가 맞아. 여행, 탐방, 현장.']);
+      var n = sig.length, fmt = f.tens['상관'] ? '말과 의견이 나오는 짧은 영상' : f.tens['식신'] ? '꾸준히 올리는 일상, 루틴, 먹는 것' : f.groups['인성'] >= 2 ? '정보를 정리해 주는 콘텐츠' : f.stars['문창귀인'] ? '글과 뉴스레터' : '한 가지 주제를 오래 파는 기록';
+      return ['@@ ' + (n >= 4 ? '**떡상 재료가 많은** 사주' : n >= 2 ? '**꾸준히 하면 터지는** 사주' : '**얼굴보다 내용으로** 가야 하는 사주'), '@@ 맞는 형식: **' + fmt + '**',
+        sec.apply(null, ['재료 ' + n + '개', '여섯 개 중 몇 개인지 봐'].concat(n ? sig.slice(0, 4).map(function (s) { return card(s[0], s[1], '', ''); }) : [card('드러나는 재료는 적어', '식상, 도화, 화 기운, 편재, 문창, 역마 중에 걸리는 게 없어.', '그러면 얼굴이 아니라 **전문성**으로 가는 계정이 맞아. ' + GRP[f.top].many.jobs + ' 쪽 얘기를 해.', why(f.top + ' ' + f.topN + '개'))])),
+        sec('막히는 지점', '', card('이것만 조심', f.none.indexOf('식상') >= 0 ? '올리기 전에 너무 다듬어. **완성도 70%에서 올리는 것**이 네 숙제야.' : f.none.indexOf('관성') >= 0 ? '재밌을 때만 올려. **요일을 정해 놓는 것**이 네 숙제야.' : !f.g.strong ? '반응에 기분이 크게 흔들려. **숫자는 일주일에 한 번만** 봐.' : '혼자 다 하려고 해. **편집이나 기획 하나는 남의 손**을 빌려.', '', why(f.none.length ? f.none[0] + ' 0개' : (f.g.strong ? '힘이 센 사주' : '힘이 약한 사주')))),
+        '!! ' + tone(f, '사주가 밀어줘도 30개는 올려야 알아. 오늘 하나 올려.', '떡상은 사주가 아니라 업로드 수가 해.')].join('\n');
+    },
+    work1: function (f) {
+      function mv(s) { var r = []; if (f.c.pillars[2].gz && pairIn(CH, s.gz[1], f.c.pillars[2].zhi)) r.push('월지와 충'); if (pairIn(CH, s.gz[1], f.dzh)) r.push('일지와 충'); if (['상관', '편재', '겁재'].indexOf(s.ganTen) >= 0) r.push('천간 ' + s.ganTen); return r; }
+      function st(s) { var r = []; if (['정관', '정인', '정재'].indexOf(s.ganTen) >= 0) r.push('천간 ' + s.ganTen); if (pairIn(LH, s.gz[1], f.dzh)) r.push('일지와 합'); return r; }
+      var a = f.se, b = f.se1, ma = mv(a), mb = mv(b), sa = st(a), sb = st(b), go = (mb.length - sb.length) + (ma.length - sa.length) * 0.5;
+      function line(s, m, t) { return s.year + '년(' + s.ko + ')은 ' + (m.length > t.length ? '**움직이는 기운**이 더 커. 자리가 흔들려' : t.length > m.length ? '**자리를 지키는 기운**이 더 커. 버티면 인정이 와' : '어느 쪽도 크지 않아. 네가 정하는 대로 가'); }
+      return ['@@ 사주는 **' + (go >= 1 ? '탈출 쪽' : go <= -1 ? '존버 쪽' : '준비하면서 존버 쪽') + '**', '@@ 타이밍: ' + (mb.length > ma.length ? '**' + b.year + '년**이 더 크게 움직여' : ma.length ? '**올해**가 이미 흔들리는 해' : '급하게 움직일 해는 아니야'),
+        sec('해마다 보면', '',
+          card(String(a.year) + '년', line(a, ma, sa) + '.', '', why(a.ko + '년 · ' + (ma.concat(sa).join(', ') || '충·합 없음'))),
+          card(String(b.year) + '년', line(b, mb, sb) + '.', '', why(b.ko + '년 · ' + (mb.concat(sb).join(', ') || '충·합 없음')))),
+        sec('그래서', '', card(go >= 1 ? '나가도 돼. 대신 순서대로' : go <= -1 ? '지금은 쌓는 구간이야' : '이력서부터 고쳐 놔', go >= 1 ? '**갈 곳을 정하고 나가.** 충이 든 해에 감정으로 나가면 같은 문제를 다음 회사에서 또 만나.' : go <= -1 ? '**직함이나 평가가 올 때까지 버텨.** 그걸 들고 나가야 값이 달라져.' : '**석 달 안에 지원 세 군데.** 붙고 나서 고민해도 늦지 않아.', '', ''))
+          + '\n' + hitCards(f, ['work'], 1).join('\n'),
+        '!! ' + tone(f, '어느 쪽이든 네가 고르면 변화고, 떠밀리면 사고야.', '존버냐 탈출이냐보다, 지금 이력서 열어 본 지 얼마나 됐는지가 문제야.')].join('\n');
+    },
+    work2: function (f) {
+      var org = f.groups['관성'] + f.groups['인성'], biz = f.groups['식상'] + f.groups['재성'] + f.groups['비겁'], tot = Math.max(1, org + biz), p = Math.round(biz / tot * 100);
+      var v = p >= 70 ? '창업형' : p <= 40 ? '조직형' : '조직 안에서 내 판을 만드는 형';
+      return ['@@ 냉정하게 **' + v + '**', '@@ 내 판 기운 ' + p + '% · 조직 기운 ' + (100 - p) + '%',
+        sec('근거', '',
+          card('글자 수로 보면', '조직에서 쓰는 기운(관성·인성)이 ' + org + '개, 내 판에서 쓰는 기운(식상·재성·비겁)이 ' + biz + '개야.', p >= 70 ? '시키는 일을 오래 하면 몸이 아파. 작게라도 **내 이름으로** 해.' : p <= 40 ? '틀과 직함이 있을 때 실력이 나와. 혼자 다 책임지는 판은 소모가 커.' : '월급은 받으면서 **사내 신사업, 부업, 프로젝트 리드**처럼 반쯤 내 판인 자리가 맞아.', why('관성 ' + f.groups['관성'] + ' · 인성 ' + f.groups['인성'] + ' · 식상 ' + f.groups['식상'] + ' · 재성 ' + f.groups['재성'] + ' · 비겁 ' + f.groups['비겁'])),
+          card('힘으로 보면', f.g.strong ? '힘이 센 사주라 책임을 져도 버텨. 창업 쪽에 한 표.' : '힘이 약한 사주라 혼자 다 지면 먼저 지쳐. **동업자나 조직**이 있어야 해.', '', why('나를 돕는 기운 ' + f.g.ratio + '%')),
+          card('잘 맞는 일', GRP[f.top].many.jobs + '.', '', why(f.top + ' ' + f.topN + '개'))),
+        '!! ' + tone(f, '형태보다 중요한 건 네가 결정권을 얼마나 갖느냐야.', '창업형이라고 다 창업하는 건 아니야. 통장 6개월치부터 만들어.')].join('\n');
+    },
+    money0: function (f) {
+      var w = f.groups['재성'], type = !w ? ['이름이 먼저 쌓이는 형', '돈보다 기술과 평판이 먼저 쌓여. 그게 나중에 돈이 돼.'] : f.groups['식상'] >= 2 ? ['재능이 돈이 되는 형', '만든 것이 팔리는 구조야. 결과물을 쌓아.'] : w >= 3 && !f.g.strong ? ['그릇을 키워야 담기는 형', '기회는 많은데 체력과 시간이 모자라. 하나만 골라야 남아.'] : f.groups['관성'] >= 2 ? ['직급으로 불리는 형', '조직 안에서 올라갈수록 돈이 따라와.'] : f.g.strong ? ['직접 굴려서 키우는 형', '벌 힘이 있어. 수입원을 늘리는 쪽이 맞아.'] : ['꾸준히 모으는 형', '한 방보다 자동이체가 이겨.'];
+      var ys = yearsBy(f, ['정재', '편재'], 2), dw = (f.c.daeun || []).filter(function (d) { return d.endYear >= f.y && (grp(d.ganTen) === '재성' || grp(d.zhiTen) === '재성'); })[0];
+      return ['@@ 솔직하게: **' + type[0] + '**', '@@ 돈의 별 **' + w + '개**' + (f.groups['비겁'] >= 3 ? ', 새는 구멍도 있어' : ''),
+        sec('네 돈의 구조', f.dg + f.el + ' 일간 돈 특: ' + f.G.money + '.',
+          card(type[0], type[1], '', why('재성 ' + w + '개 · 식상 ' + f.groups['식상'] + '개 · ' + (f.g.strong ? '힘이 센 사주' : '힘이 약한 사주'))),
+          card('언제 커져', (dw ? '**' + dw.ko + ' 대운(' + dw.startYear + '~' + dw.endYear + ')**에 돈의 별이 들어와. ' : '') + (ys.length ? '가까운 해로는 **' + yl(ys) + '**.' : '가까운 13년 세운엔 돈의 별이 약해. 버는 것보다 지키는 게 일이야.'), '투자 권유가 아니라 기운이 열리는 때야.', why('대운·세운의 재성'))),
+        sec.apply(null, ['돈 앞에서의 너', ''].concat(hitCards(f, ['money'], 2))),
+        '!! ' + tone(f, '부자 사주냐보다 네 방식이 뭔지가 먼저야. 위에 적힌 한 줄대로 해.', '부자 되는 사주여도 ' + GRP[f.top].many.money + '. 그거부터 막아.')].join('\n');
+    },
+    money1: function (f) {
+      var L = [];
+      if (f.tens['겁재']) L.push([f.tens['겁재'] * 2 + 1, '사람', '밥값, 선물, 빌려준 돈. 사람 좋아서 나가는 돈이 제일 커.', '겁재 ' + f.tens['겁재'] + '개', '빌려줄 땐 못 받아도 되는 금액만']);
+      if (f.groups['식상'] >= 2) L.push([f.groups['식상'] * 1.5, '먹는 것과 꾸미는 것', '배달, 카페, 옷, 취미. 기분 좋게 쓰는 돈이 쌓여.', '식상 ' + f.groups['식상'] + '개', '배달 앱 결제 수단을 체크카드로']);
+      if (f.tens['편재']) L.push([f.tens['편재'] * 2, '충동 결제', '"이건 투자야" 하고 지르는 돈. 큰 금액이 한 번에 나가.', '편재 ' + f.tens['편재'] + '개', '10만 원 넘으면 하루 뒤에 결제']);
+      if (f.groups['인성'] >= 2) L.push([f.groups['인성'] * 1.4, '배우는 것과 장비', '강의, 책, 구독, 장비. 결제하고 안 쓰는 게 많아.', '인성 ' + f.groups['인성'] + '개', '구독 목록을 열어서 안 쓰는 것 해지']);
+      if (f.groups['관성'] >= 2) L.push([f.groups['관성'] * 1.3, '체면', '경조사, 모임 회비, 남 보기에 필요한 것.', '관성 ' + f.groups['관성'] + '개', '모임 하나는 정리']);
+      if ((f.c.elements['화'] || 0) >= 3) L.push([f.c.elements['화'], '기분', '기분이 좋아도 나빠도 결제해.', '화 ' + f.c.elements['화'] + '개', '결제 전에 물 한 잔']);
+      L.sort(function (a, b) { return b[0] - a[0]; });
+      var top = L[0] || [0, '고정비', '크게 새는 구멍은 없어. 대신 구독과 보험 같은 고정비가 조용히 나가.', f.top + ' ' + f.topN + '개', '고정비 목록을 한 번 적어 보기'];
+      return ['@@ 범인은 **' + top[1] + '**', L[1] ? '@@ 공범은 **' + L[1][1] + '**' : '@@ 공범은 없어',
+        sec.apply(null, ['돈이 새는 곳', '사주에서 그쪽 글자가 많아서 그래'].concat([top].concat(L[1] ? [L[1]] : []).map(function (x) { return card(x[1], x[2], '막는 법: **' + x[4] + '**.', why(x[3])); }))),
+        sec.apply(null, ['지갑 열 때의 너', ''].concat(hitCards(f, ['money'], 2))),
+        '!! ' + tone(f, '범인을 알았으니 이번 달엔 그 칸만 적어 봐.', '몰라서 새는 게 아니야. 알면서 결제하는 거지.')].join('\n');
+    },
+    year0: function (f) {
+      var Y = 2027, s = E.seun(f.c, Y, Y)[0], t = T[s.ganTen] || T['비견'], fl = flow(f, s.gz, s.unseong), sp = isSp(f, s.ganTen) || isSp(f, s.zhiTen);
+      var ms = E.months(f.c, Y).map(function (x) { return { x: x, pts: flow(f, x.gz, x.unseong).pts }; }).sort(function (a, b) { return b.pts - a.pts; }).slice(0, 2).filter(function (a) { return a.pts > 0; }).sort(function (a, b) { return a.x.m - b.x.m; });
+      return ['@@ ' + Y + '년 한 줄: **' + t.kw + '**의 해', '@@ ' + (fl.pts >= 3 ? '바람이 **등 뒤에서** 부는 해' : fl.pts >= 0 ? '**쓰는 만큼** 돌아오는 해' : '**버티면 급이 오르는** 해'),
+        sec(Y + ' ' + s.ko + '년', f.dg + f.el + '한테 ' + s.ko + '년 특: ' + t.kw + '.',
+          card('한 줄을 풀면', t.year, sp ? '**연애의 별이 들어오는 해**라 인연 체감도 커.' : '', why(s.ko + '년 · 천간 ' + s.ganTen + ' / 지지 ' + s.zhiTen + ' · ' + s.unseong)),
+          card('할 것, 참을 것', '할 것: **' + t.doo + '**.', '참을 것: **' + t.dont + '**.', ''),
+          ms.length ? card('밀어붙일 달', '**' + ms.map(function (a) { return a.x.m + '월'; }).join(', ') + '**.', '중요한 결정은 이 달에 몰아.', why(ms.map(function (a) { return a.x.m + '월 ' + a.x.ko; }).join(' / '))) : ''),
+        '!! ' + tone(f, '달마다 보고 싶으면 신년 편지를 열어 봐. 열두 달이 다 있어.', '한 줄로 끝내지 말고 신년 편지에서 달별로 봐.')].join('\n');
+    },
+    year1: function (f) {
+      var Y = 2027, ms = E.months(f.c, Y).map(function (x) { var r = loveFlow(f, x); return { x: x, pts: r.pts, tags: r.tags }; });
+      var up = ms.filter(function (a) { return a.pts >= 2; }).sort(function (a, b) { return b.pts - a.pts; }).slice(0, 3).sort(function (a, b) { return a.x.m - b.x.m; }), dn = ms.filter(function (a) { return a.pts < 0; }).slice(0, 2);
+      return ['@@ 터지는 달: **' + (up.length ? up.map(function (a) { return a.x.m + '월'; }).join(', ') : '크게 터지는 달은 없어') + '**', '@@ 조심할 달: **' + (dn.length ? dn.map(function (a) { return a.x.m + '월'; }).join(', ') : '딱히 없어') + '**',
+        sec(Y + '년 연애 달력', '날짜가 아니라 기운이 열리는 달이야',
+          up.length ? card('터지는 달', '**' + up.map(function (a) { return a.x.m + '월'; }).join(', ') + '**. 소개, 고백, 먼저 하는 연락은 이 달에.', '', why(up.map(function (a) { return a.x.m + '월 ' + a.x.ko + '(' + a.tags.join(', ') + ')'; }).join(' / ')))
+            : card('조용한 해', Y + '년 월운엔 연애의 별과 일지 합이 겹치는 달이 없어.', '인연이 없다는 게 아니라, 운이 밀어주지 않으니 **네가 움직인 만큼만** 생겨.', why(Y + '년 열두 달 월운')),
+          dn.length ? card('조심할 달', '**' + dn.map(function (a) { return a.x.m + '월'; }).join(', ') + '**. 서운한 얘기를 크게 만들지 마.', '헤어지자는 말은 이 달에 하지도 듣지도 마. 한 달만 넘겨.', why(dn.map(function (a) { return a.x.m + '월 ' + a.x.ko + '(' + a.tags.join(', ') + ')'; }).join(' / '))) : ''),
+        '!! ' + tone(f, up.length ? up[0].x.m + '월 달력에 지금 하트 하나 그려 둬.' : '조용한 해엔 내 생활을 예쁘게 만들어 둬. 그게 다음 인연의 기준이야.', '달이 와도 연락을 안 하면 그냥 지나가.')].join('\n');
+    },
+    me0: function (f) {
+      var j = GRP[f.top].many;
+      return ['@@ 인정하기 싫은 것 1번: **' + f.G.fact + '**',
+        sec('팩폭 셋', '울지 않기. 근데 다 맞는 말이야',
+          card('하나', '**' + f.G.fact + '**.', f.G.scene, why('일간 ' + f.dg + f.el)),
+          card('둘', '**' + j.fact + '**.', j.self + '. 그게 지나쳐서 그래.', why(f.top + ' ' + f.topN + '개')),
+          card('셋', f.none.length ? '**' + GRP[f.none[0]].none + '**.' : '**' + ELX[f.g.excess || f.el].many + '**.', '', why(f.none.length ? f.none[0] + ' 0개' : '오행 ' + (f.g.excess || f.el) + ' 쏠림'))),
+        sec.apply(null, ['그리고 이것도', '네 사주에만 나오는 장면'].concat(hitCards(f, ['self', 'people'], 2))),
+        sec('고치는 법은 하나씩', '', card('오늘부터', '**' + f.G.fix + '**.', '', '')),
+        '!! ' + f.G.fact + '. 그래도 이걸 끝까지 읽은 너는 바뀔 사람이야.'].join('\n');
+    },
+    me1: function (f) {
+      var e = f.c.elements, g = f.groups, tn = f.tens;
+      function n(k) { return tn[k] || 0; }
+      var E_ = (e['화'] || 0) + (e['목'] || 0) + g['식상'] + (f.stars['도화살'] ? 1 : 0), I_ = (e['금'] || 0) + (e['수'] || 0) + g['인성'] + (f.stars['화개살'] ? 1 : 0);
+      var N_ = n('편인') * 1.5 + n('상관') + (e['수'] || 0) + (f.stars['귀문관살'] ? 1 : 0), S_ = g['재성'] + n('정관') + (e['토'] || 0);
+      var T_ = (e['금'] || 0) + g['관성'] + g['비겁'], F_ = (e['화'] || 0) + n('식신') + n('정인') + (e['수'] || 0) * 0.5;
+      var J_ = n('정관') + n('정재') + n('정인') + (e['토'] || 0), P_ = n('편재') + n('상관') + n('편인') + (f.stars['역마살'] ? 1 : 0) + (e['수'] || 0) * 0.5;
+      var m = (E_ >= I_ ? 'E' : 'I') + (N_ > S_ ? 'N' : 'S') + (T_ > F_ ? 'T' : 'F') + (J_ >= P_ ? 'J' : 'P');
+      function row(a, b, x, y, why1) { return '| ' + (x >= y ? a : b) + ' | ' + a + ' ' + (Math.round(x * 10) / 10) + ' : ' + b + ' ' + (Math.round(y * 10) / 10) + ' | ' + why1 + ' |'; }
+      return ['@@ 사주로 보면 **' + m + '** 쪽', '@@ 검사가 아니라 **재미로 보는 추정**이야',
+        sec('글자별 근거', '오행과 십성 개수를 주주 방식으로 세어 본 거야',
+          '| 결과 | 점수 | 본 것 |\n|---|---|---|\n' + row('E', 'I', E_, I_, '목·화·식상 대 금·수·인성') + '\n' + row('N', 'S', N_, S_, '편인·상관·수 대 재성·정관·토') + '\n' + row('T', 'F', T_, F_, '금·관성·비겁 대 화·식신·정인') + '\n' + row('J', 'P', J_, P_, '정관·정재·정인·토 대 편재·상관·편인'),
+          card('실제 MBTI랑 다르면', '사주는 타고난 결이고 MBTI는 지금 쓰는 방식이야. 다르면 **환경에 맞춰 살고 있다**는 뜻이야.', '점수 차가 1 안쪽인 글자는 반대로 나와도 이상하지 않아.', why('오행 분포 ' + elsLine(f.c)))),
+        sec.apply(null, ['MBTI엔 안 나오는 너', ''].concat(hitCards(f, ['self'], 2))),
+        '!! ' + tone(f, '네 글자보다 위에 적힌 장면들이 더 너야.', 'MBTI 뒤에 숨지 마. 위에 적힌 게 진짜 너야.')].join('\n');
+    },
+    me2: function (f) {
+      var Y = f.y + 10, d = (f.c.daeun || []).filter(function (x) { return Y >= x.startYear && Y <= x.endYear; })[0], t = d ? (T[d.ganTen] || T['비견']) : T[f.se.ganTen], r = d ? flow(f, d.gz, d.unseong) : { pts: 0 };
+      return ['@@ ' + Y + '년의 너: **' + t.kw + '** 구간', '@@ 확률이 제일 높은 건 **' + GRP[f.top].many.jobs.split(',')[0] + '** 쪽',
+        sec('10년 뒤 흐름', '예언이 아니라 그때 들어와 있는 10년짜리 기운이야',
+          d ? card(d.ko + ' 대운 (' + d.startYear + '~' + d.endYear + ')', t.year, r.pts >= 2 ? '네 사주를 살리는 기운이라 **지금보다 판이 커져** 있을 확률이 높아.' : r.pts < 0 ? '쉽지 않은 구간이야. 대신 이때 버틴 사람이 다음 10년을 가져가.' : '크게 튀진 않아도 **하던 걸 계속한 사람**이 이기는 구간이야.', why('대운 ' + d.ko + ' · ' + d.ganTen + ' / ' + d.zhiTen)) : card('흐름', t.year, '', ''),
+          card('하고 있을 일', '**' + GRP[f.top].many.jobs + '**.', f.G.work + '을 하고 있을 때 눈이 살아.', why(f.top + ' ' + f.topN + '개 · 일간 ' + f.dg + f.el)),
+          card('그러려면 지금', '**' + t.doo + '**부터. 그만둘 건 **' + f.G.stop + '**.', '', '')),
+        '!! ' + tone(f, '10년 뒤의 너는 오늘 한 것의 합이야. 하나만 시작해.', '10년 뒤가 궁금하면 최근 한 달 동안 뭘 했는지 봐. 그게 답이야.')].join('\n');
+    },
+    people0: function (f) {
+      var el = f.g.main, lh = partners(f, LH);
+      return ['@@ 끝까지 갈 친구: **' + el + '(' + EL_NAT[el] + ')** 기운이 진한 사람', '@@ 띠로는 **' + (lh.join(', ') || '따로 없어') + '**',
+        sec('이런 친구야', '같이 있으면 네가 편해지는 사람',
+          card(el + ' 기운 친구', '일간이 **' + EL_GAN[el] + '**이거나, ' + ELX[el].place + '을 좋아하는 사람이야.', '네 사주에 제일 모자란 ' + el + ' 기운을 옆에서 채워 줘. 같이 있으면 ' + ELX[el].none.split('.')[0] + '던 게 풀려.', why('네 사주에 제일 필요한 오행 ' + el)),
+          lh.length ? card(lh.join(', '), '네 일지 ' + f.dz + '와 합이 되는 띠야. 오래 봐도 덜 부딪혀.', '', why('일지 ' + f.dz + ' 육합')) : '',
+          card('네가 해 줄 것', '너는 그 친구한테 **' + f.G.good + '**을 줘.', '', why('일간 ' + f.dg + f.el))),
+        sec.apply(null, ['친구 사이의 너', ''].concat(hitCards(f, ['people'], 2))),
+        '!! ' + tone(f, '떠오른 사람 있지. 오늘 먼저 연락해.', '좋은 친구도 연락 안 하면 남이야.')].join('\n');
+    },
+    people1: function (f) {
+      var L = [];
+      if (!f.g.strong && f.groups['재성'] >= 3) L.push(['부탁을 당연하게 하는 사람', '벌여 놓은 게 많아서 체력이 모자란 사주야. 네 시간을 공짜로 쓰는 사람이 제일 해로워.', '재성 ' + f.groups['재성'] + '개 · 힘이 약한 사주']);
+      if (f.groups['비겁'] >= 3 || f.tens['겁재']) L.push(['돈 얘기를 자꾸 꺼내는 사람', '사람 때문에 돈이 새는 구조야. 빌려달라, 같이 하자는 말이 잦은 사람은 거리를 둬.', '겁재 ' + (f.tens['겁재'] || 0) + '개 · 비겁 ' + f.groups['비겁'] + '개']);
+      if (f.groups['관성'] >= 3) L.push(['평가하고 통제하는 사람', '눈치 레이더가 이미 과하게 켜진 사주야. "다 너 잘되라고"로 시작하는 사람이 제일 지쳐.', '관성 ' + f.groups['관성'] + '개']);
+      if (f.groups['인성'] >= 3) L.push(['대신 정해 주는 사람', '생각이 많아서 결정을 넘기기 쉬운 사주야. 네 결정을 대신 해 주는 사람 옆에선 계속 제자리야.', '인성 ' + f.groups['인성'] + '개']);
+      if (f.groups['식상'] >= 3) L.push(['네 말을 옮기는 사람', '말이 많이 나가는 사주야. 들은 걸 옮기는 사람 하나가 네 평판을 바꿔.', '식상 ' + f.groups['식상'] + '개']);
+      if (!f.groups['비겁']) L.push(['네 편인 척 조종하는 사람', '혼자 정하는 힘이 약한 사주야. "나만 믿어" 하는 사람을 조심해.', '비겁 0개']);
+      if (f.stars['원진살']) L.push(['미운데 자꾸 보게 되는 사람', '애증이 생기기 쉬운 구조야. 만나고 오면 기분이 나쁜데 또 만나는 사람이 있지.', '원진살']);
+      if (!L.length) L.push(['네 속도를 무시하는 사람', f.G.stress + '게 하는 사람이야. 만나고 온 날 몸이 먼저 알아.', '일간 ' + f.dg + f.el]);
+      var ex = f.g.excess;
+      return ['@@ 거리 둘 유형 1번: **' + L[0][0] + '**', '@@ 띠나 생일이 아니라 **행동**으로 골라',
+        sec.apply(null, ['이런 사람', '사람이 나쁜 게 아니라 네 사주의 약한 곳을 건드리는 유형이야'].concat(L.slice(0, 3).map(function (x) { return card(x[0], x[1], '', why(x[2])); }))),
+        sec('정리하는 법', '', card('끊기 전에 줄이기', '답장을 하루 늦추고, 만나는 횟수를 반으로 줄여 봐. 그래도 편하면 그게 답이야.', ex ? '너한테 넘치는 ' + ex + ' 기운을 더 얹는 사람도 조심해. 같이 있으면 ' + ELX[ex].many + '.' : '', '')),
+        '!! ' + tone(f, '손절은 미워서가 아니라 네 체력을 지키려고 하는 거야.', '손절할 사람을 찾기 전에 네가 왜 못 끊는지부터 봐.')].join('\n');
+    }
+  };
+  function answer(key, chart, opts) {
+    opts = opts || {}; var fn = ANS[key]; if (!fn || !G[chart.dayGanKo]) return null;
+    return fn(facts(chart, opts), opts);
+  }
   var KINDS = {
     c1: function (f) { return wonguk(f); }, c2: lifeStages, c3: function (f) { return money(f, false); }, c4: career, c5: love, c6: marriage, c7: health, c8: people,
     c9: function (f) { return life(f); }, c10: seunLetter, c11: advice,
     'new': function (f) { return yearLetter(f, f.y + 1, 'new'); }, left: function (f) { return f.m <= 2 ? yearLetter(f, f.y, 'new') : yearLetter(f, f.y, 'left'); },
-    month: monthLetter, fact: fact, money: function (f) { return money(f, true); }, reunion: reunion, match: match, love: love
+    month: monthLetter, fact: fact, money: function (f) { return money(f, true); }, reunion: reunion, match: match, love: love,
+    today: todayLetter, luck: luckLetter, squad: squadLetter, muse: museLetter
   };
   function letter(kind, chart, opts) {
     opts = opts || {};
@@ -771,5 +1156,5 @@
     if (id === 's_new' + (y + 1)) return 'new'; if (id === 's_new' + y) return 'left';
     return ({ s_month: 'month', s_fact: 'fact', s_money: 'money', s_reunion: 'reunion' })[id] || null;
   }
-  root.JujuQuick = { letter: letter, hits: function (c, kinds) { var f = facts(c), o = { all: hitList(f) }; (kinds || []).forEach(function (k) { o[k] = HIT_FOR[k] ? pickHits(f, HIT_FOR[k][0], HIT_FOR[k][1], HIT_FOR[k][4]) : []; }); return o; }, kindOf: kindOf, kinds: Object.keys(KINDS), charm: function (c) { return charm(facts(c)); }, goodDays: function (c, n, love, now) { return goodDays(facts(c, { now: now }), n, love); } };
+  root.JujuQuick = { letter: letter, answer: answer, hits: function (c, kinds) { var f = facts(c), o = { all: hitList(f) }; (kinds || []).forEach(function (k) { o[k] = HIT_FOR[k] ? pickHits(f, HIT_FOR[k][0], HIT_FOR[k][1], HIT_FOR[k][4]) : []; }); return o; }, kindOf: kindOf, kinds: Object.keys(KINDS), charm: function (c) { return charm(facts(c)); }, goodDays: function (c, n, love, now) { return goodDays(facts(c, { now: now }), n, love); } };
 })(typeof window !== 'undefined' ? window : this);
