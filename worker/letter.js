@@ -22,7 +22,7 @@ const SYSTEM =
   "글은 폰에서 읽힌다. 문단 하나는 2~3문장(200자 안쪽)으로 짧게 끊고 문단 사이에 빈 줄을 둔다. 문단 안에서는 줄을 임의로 바꾸지 않는다.";
 
 // 같은 사이트, ALLOWED_ORIGINS에 적은 사이트(예전 GitHub Pages 주소), 로컬 개발 주소에서 온 요청만 받는다.
-function corsHeaders(request, env) {
+export function corsHeaders(request, env) {
   const origin = request.headers.get("Origin") || "";
   const allowed = (env.ALLOWED_ORIGINS || "").split(",").map((o) => o.trim()).filter(Boolean);
   const ok = origin === new URL(request.url).origin || allowed.includes(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
@@ -32,7 +32,7 @@ function corsHeaders(request, env) {
     : null;
 }
 
-function json(status, body, cors) {
+export function json(status, body, cors) {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...cors } });
 }
 

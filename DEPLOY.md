@@ -70,6 +70,8 @@ Mixpanel 토큰은 Cloudflare → jujus-letter → Settings → Build → Build 
 Supabase → Table Editor → `letter_daily`: 날짜별 편지 수, 사람 수, 오류, 걸린 시간, 토큰, 어림 비용(달러).
 Cloudflare → jujus-letter → Logs: 편지 서버 오류 기록.
 
+후킹 질문 순위: `주소/stats.html#<코드>` 또는 Table Editor → `hook_rank` (`TRACKING.md`). `/hook`은 `SUPABASE_URL`만 있으면 돈다(secret 키가 없을 땐 `wrangler.jsonc`의 공개용 키로 `hook_` 함수 두 개만 부른다).
+
 ## 로컬에서 돌려보기
 ```
 npm install

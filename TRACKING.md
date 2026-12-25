@@ -1,7 +1,8 @@
 # 유입·행동 측정
 
-도구 두 개를 같이 쓴다. 둘 다 무료.
-- **GoatCounter** (이미 있음): 방문 수를 빠르게 보는 용도.
+도구는 전부 무료.
+- **후킹 질문 클릭률** (`hooks.js` → Supabase): 지금 바로 쌓인다. 아래 '후킹 질문' 참고.
+- **GoatCounter**: 방문 수를 빠르게 보는 용도. 12/26에 확인해 보니 `jujusletter.goatcounter.com`에 가입된 사이트가 없어서 숫자가 쌓이지 않고 있다. 쓰려면 goatcounter.com에서 코드 `jujusletter`로 가입해야 한다.
 - **Mixpanel** (`track.js`): 콘텐츠별 유입, 퍼널, 재방문. `MIXPANEL_TOKEN`이 있을 때만 켜진다.
 
 ## 켜는 법 (영은)
@@ -35,7 +36,8 @@
 | `visit` | 새 방문 (30분 비었거나, 날이 바뀌었거나, 다른 콘텐츠 링크로 옴) | place, landing, is_returning, visit_day_n, days_since_first |
 | `start_clicked` | 랜딩 버튼 | landing |
 | `saju_created` | 생일 입력 완료 (= 이용자) | place, landing, ilgan, is_first |
-| `app_opened_from_ilgan` | 일간 찾기 → 앱 | to |
+| `app_opened_from_ilgan` | 일간 찾기 → 앱 | to(today·home·hook) |
+| `hook_shown` / `hook_clicked` | 일간 결과 아래 후킹 질문이 화면에 보임 / 누름 (브라우저마다 질문당 하루 한 번) | question, position, place |
 | `daily_letter_opened` | 오늘의 편지 뜯기 | ilgan, streak |
 | `mood_answered` | 뜯기 전 기분 질문 답함/건너뜀 (답 내용은 안 보냄) | slot(am/pm/night), skipped |
 | `card_viewed` / `share_clicked` | 카드 보기 / 친구한테 보내기 | card |
@@ -49,6 +51,18 @@
 
 모든 이벤트에 `source / medium / content`(마지막으로 들어온 콘텐츠)와 `first_*`(처음 들어온 콘텐츠)가 붙는다.
 이름, 생년월일, 질문, 편지 내용은 보내지 않는다. 새 값을 추가할 때도 EVENTS에 허용 값을 먼저 적는다.
+
+## 후킹 질문과 질문별 클릭률 (12/26)
+일간 결과(`/ilgan/` 결과, 앱 `#ilgan`) 바로 아래에 질문 3개가 나온다. 누르면 그 질문에 답하는 편지나 화면으로 간다.
+- 질문은 `hooks.js`의 `LIST` 한 곳에 있다(6개). 방문마다 섞어서 3개를 보여 주므로 자리 때문에 유리한 질문이 없다.
+- **문구를 바꾸면 id도 새로 짓는다.** 같은 id로 두면 옛 문구 숫자와 섞인다. 새 질문은 `LIST`에 한 줄 더하면 끝(서버·표는 그대로).
+- 클릭률 = 누른 사람 ÷ 본 사람. '봤다'는 질문이 화면에 반 넘게 0.5초 보였을 때. 같은 브라우저는 질문마다 하루 한 번만 센다.
+- 숫자는 Mixpanel 없이도 쌓인다: 브라우저 → `/hook`(Worker, `worker/hook.js`) → Supabase `hook_daily`(날짜·질문 id·본 수·누른 수뿐). 누가 봤는지는 남기지 않는다.
+- **순위 보는 곳:** `주소/stats.html#<코드>`. 코드는 영은만 가진다(저장소에는 코드의 sha256만 있다). 본 사람이 100명 안 된 질문은 회색으로 두고 순위에서 뺀다. Supabase Table Editor의 `hook_rank`로도 보인다.
+- 같이 세는 앞 단계: `step_land`(일간 찾기 연 사람), `step_ilgan`(일간 확인한 사람).
+- 일간 찾기에서 질문을 누르면 방금 넣은 생일을 그 탭의 sessionStorage에 잠깐 맡기고, 앱이 읽자마자 지운다. 주소에는 질문 id(`?q=`)만 간다. 앱에서는 성별만 고르면 답이 열린다.
+- `?me=1`로 측정을 끈 브라우저와 캡처 모드(`?cap=1`)는 세지 않는다.
+- 점검: `tests/hooks.mjs` 맨 위 설명 참고.
 
 ## 한계
 - 사람이 아니라 브라우저를 센다. 인스타 인앱 브라우저로 본 사람이 사파리로 다시 오면 새 사람이다. 재방문은 실제보다 적게 나온다.

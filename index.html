@@ -685,6 +685,7 @@ h1,h2,h3,.ps-one,.dr-line,.dr-h,.land-h{text-wrap:balance}
 .ig .ps-grid{margin-top:16px;text-align:left}
 </style>
 <script src="track.js"></script>
+<script src="hooks.js"></script>
 <script data-goatcounter="https://jujusletter.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -2343,20 +2344,22 @@ function submitQuick(){
   if(t){ if(t.length<=2){ h=+t; } else { t=t.padStart(4,'0'); h=+t.slice(0,2); mi=+t.slice(2,4); } if(!(h>=0&&h<=23&&mi>=0&&mi<=59)){ toast('시간은 0000~2359 사이로 적어주세요'); return; } }
   var p={id:uid(), name:name||(state.profiles.length?'사주 '+(state.profiles.length+1):'나'), relation:state.profiles.length?'친구':'본인', gender:qd.gender, calendar:qd.cal==='solar'?'solar':'lunar', leap:qd.cal==='leap', y:y,m:m,d:d,h:h,mi:mi, opts:{localCorrection:true,yajasi:false}};
   try{ E.compute(p); }catch(err){ toast('계산할 수 없는 날짜예요. 음력/윤달을 확인해주세요'); return; }
-  state.profiles.push(p); state.currentId=p.id; var first1=!!document.querySelector('.first-box'); if(first1){ state.chars=state.chars||{}; state.chars[p.id]=pickC; firstMode=false; } save(); if(!first1) toast(p.name+' 사주를 펼쳤어요'); track('form_done'); madeSaju(p, state.profiles.length===1); if(landTo&&landTo.gift&&giftIn){ landTo=null; giftGo(true); } else if(landTo){ var T=landTo; landTo=null; go(T.to, T.sub); } else go(first1?'ilgan':'chart');
+  handed=null; state.profiles.push(p); state.currentId=p.id; var first1=!!document.querySelector('.first-box'); if(first1){ state.chars=state.chars||{}; state.chars[p.id]=pickC; firstMode=false; } save(); if(!first1) toast(p.name+' 사주를 펼쳤어요'); track('form_done'); madeSaju(p, state.profiles.length===1); if(landTo&&landTo.gift&&giftIn){ landTo=null; giftGo(true); } else if(landTo){ var T=landTo; landTo=null; go(T.to, T.sub); } else go(first1?'ilgan':'chart');
 }
 /* 첫 화면 입력: 생일 먼저, 이름·성별 한 줄, 시간은 접어 둠. id는 quickForm과 같아서 submitQuick()이 그대로 읽는다 */
 function firstForm(btn){
+  if(handed) qd.cal=handed.cal;
   function sg(k,v,l){ return '<button type="button" data-q="'+k+'" data-v="'+v+'" aria-pressed="'+(qd[k]===v)+'">'+l+'</button>'; }
   return '<form class="form" id="qform">'+
    '<div><div class="first-l"><label class="l" for="q_birth">생년월일 8자리</label><span class="seg">'+sg('cal','solar','양력')+sg('cal','lunar','음력')+sg('cal','leap','윤달')+'</span></div>'+
-   '<input class="inp birth" id="q_birth" inputmode="numeric" placeholder="19980124" maxlength="10" autocomplete="off"></div>'+
+   '<input class="inp birth" id="q_birth" inputmode="numeric" placeholder="19980124" maxlength="10" autocomplete="off" value="'+(handed?handed.b:'')+'"></div>'+
    '<div class="grid2"><div><label class="l" for="q_name">이름</label><input class="inp" id="q_name" placeholder="안 적어도 돼요" autocomplete="off"></div><div><span class="l">성별</span><div class="seg g-seg">'+sg('gender','F','여')+sg('gender','M','남')+'</div></div></div>'+
-   '<details><summary>태어난 시간도 알아요</summary><div class="grid2"><input class="inp" id="q_time" type="time" aria-label="태어난 시각">'+sijinSel('q_sijin').replace(' style="margin-top:6px"','')+'</div></details>'+
+   '<details'+(handed&&handed.late?' open':'')+'><summary>태어난 시간도 알아요</summary><div class="grid2"><input class="inp" id="q_time" type="time" aria-label="태어난 시각"'+(handed&&handed.late?' value="23:45"':'')+'>'+sijinSel('q_sijin').replace(' style="margin-top:6px"','')+'</div></details>'+
    '<button class="btn ink" type="submit">'+btn+'</button>'+
    '<p class="tiny muted" style="margin:0;text-align:center">입력한 생일은 이 폰에만 저장돼요. <a href="privacy.html" style="color:inherit">개인정보 안내</a></p></form>';
 }
 function vWelcome(){
+  if(landTo&&handed) return firstHTML('성별만 골라 주세요','생일은 방금 넣은 걸로 채워 뒀어요', firstForm('답 보러 가기 ♡'));
   return landTo ? firstHTML('나랑 닮은 동물은?','고르고 생일만 넣으면 편지가 바로 열려요', firstForm('편지 열어보기 ♡'))
     : firstHTML('나랑 닮은 동물은?','고르고 생일을 넣으면 내 일간이 나와요', firstForm('내 일간 보기 ♡'));
 }
@@ -2368,6 +2371,7 @@ function vIlgan(){
   return '<div class="first"><div class="first-top" style="margin-bottom:12px"><div class="logo"><span class="s">Juju\'s</span><span class="p">LET<br>TER</span></div></div></div>'+
    ilganHero({char:charOf(p).id, hz:d.gan, icon:GAN_IC[c.dayGanKo], who:esc(p.name)+'의 일간은', name:c.dayGanKo+c.dayEl+', '+P.img, sub:d.ko+'일주 · '+P.tags.join(' · '), one:P.one,
      more:'<p class="ig-desc">'+P.desc+'</p><div class="ps-grid">'+box('잘하는 것',P.good)+box('조심할 것',P.care)+'</div>'})+
+   (window.JujuHooks?JujuHooks.html({place:'app', ic:ic}):'')+
    '<div class="sec-h"><h2>Letters</h2><span class="sel">더 궁금하면 편지로</span></div>'+doorsHTML()+
    '<button class="btn ink" style="width:100%;margin:2px 0 16px" data-go="home">내 사주 홈으로 가기</button>';
 }
@@ -2388,6 +2392,15 @@ var LANDS={
 /* ?go=first = 이미 생일을 넣은 폰에서도 첫 화면을 다시 보기 */
 var firstMode=GO==='first';
 var landMode=!!LANDS[GO], landTo=null, evQ=[];
+/* 일간 찾기(/ilgan/)에서 넘어온 사람: 방금 넣은 생일(한 번 읽고 지움)과 누른 후킹 질문(?q=, hooks.js) */
+var handed=(function(){ try{ var v=sessionStorage.getItem('jl-birth'); if(!v) return null; sessionStorage.removeItem('jl-birth'); v=JSON.parse(v); return /^\d{8}$/.test(v.b)&&['solar','lunar','leap'].indexOf(v.cal)>=0?{b:v.b,cal:v.cal,late:v.late===true}:null; }catch(e){ return null; } })();
+function openHook(){
+  var h=window.JujuHooks&&JujuHooks.find(QS.get('q')); if(!h) return false;
+  try{ var u=new URL(location.href); u.searchParams.delete('q'); history.replaceState(null,'',u.pathname+u.search); }catch(e){}
+  var same=!handed?cur():state.profiles.find(function(p){ return p.calendar===(handed.cal==='solar'?'solar':'lunar')&&!!p.leap===(handed.cal==='leap')&&p.y+pad(p.m)+pad(p.d)===handed.b; });
+  if(same){ handed=null; state.currentId=same.id; go(h.go,h.sub); return true; }
+  landTo={to:h.go,sub:h.sub}; firstMode=true; render(); return true;
+}
 function track(ev){
   var path='ev/'+(GO||'direct')+'/'+ev+(SRC?'?src='+SRC:'');
   try{ var L=JSON.parse(localStorage.getItem('jl-ev')||'{}'); L[path]=(L[path]||0)+1; localStorage.setItem('jl-ev',JSON.stringify(L)); }catch(e){}
@@ -3859,8 +3872,8 @@ async function runMatch(deep){
 try{ if(/[?&]cap=1/.test(location.search)) sessionStorage.setItem('jj-cap','1'); if(/[?&]cap=0/.test(location.search)) sessionStorage.removeItem('jj-cap'); if(sessionStorage.getItem('jj-cap')) document.documentElement.classList.add('cap'); }catch(e){}
 if(location.hash.indexOf('#gift=')===0){ giftIn=giftParse(location.hash.slice(6)); try{ history.replaceState(null,'',location.pathname+location.search+'#gift'); }catch(e){} if(giftIn) track('gift_land'); }
 route = (location.hash.replace('#','')||'home'); if(route==='love'){ route='ask'; sub='love'; } if(!({read:1, muse:1, luck:1, home:1,chart:1,letters:1,ask:1,reunion:1,talk:1,people:1,match:1,gift:1})[route]) route='home';
-render();
 if(window.JL) JL.start('app', GO);
+if(!openHook()) render();
 if(landMode) track('land'); else if(GO) track('land_unknown');
 cloudInit();
 })();

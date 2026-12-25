@@ -11,20 +11,21 @@ const all = [];
 
 async function device(opts = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, ...opts });
-  const sent = [];
+  const sent = [], hooks = [];
   await ctx.route(/^https?:\/\/(?!localhost)/, (route) => {
     const r = route.request();
     if (r.url().startsWith("https://api-js.mixpanel.com/track/")) {
       const raw = new URLSearchParams(r.postData()).get("data");
       all.push(raw + r.url());
-      for (const e of JSON.parse(raw)) sent.push({ name: e.event, ...e.properties });
+      // 후킹 질문 이벤트는 화면에 보이는 순서에 따라 끼어들어서 따로 모은다
+      for (const e of JSON.parse(raw)) (/^hook_/.test(e.event) ? hooks : sent).push({ name: e.event, ...e.properties });
       return route.fulfill({ status: 200, headers: { "access-control-allow-origin": "*" }, body: "1" });
     }
     return route.abort();
   });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => assert.fail("화면 오류: " + e.message));
-  return { ctx, page, sent, names: () => sent.map((e) => e.name) };
+  return { ctx, page, sent, hooks, names: () => sent.map((e) => e.name) };
 }
 const wait = (p, ms = 500) => p.waitForTimeout(ms);
 
@@ -38,6 +39,7 @@ const wait = (p, ms = 500) => p.waitForTimeout(ms);
   assert.equal(d.sent[0].is_returning, false);
   await p.fill("#f_birth", BIRTH); await p.click("#fform [type=submit]"); await wait(p);
   assert.equal(d.sent.at(-1).name, "saju_created"); assert.equal(d.sent.at(-1).place, "ilgan"); assert.ok(d.sent.at(-1).ilgan);
+  assert.equal(d.hooks[0].name, "hook_shown"); assert.match(d.hooks[0].question, /^[a-z0-9_]+$/); assert.equal(d.hooks[0].place, "ilgan");
   await p.click("[data-ev=to_today]"); await p.waitForURL(/go=today/); await wait(p);
   await p.click("[data-land]"); await wait(p);
   await p.fill("#q_name", NAME); await p.fill("#q_birth", BIRTH); await p.click("#qform [type=submit]"); await wait(p);
