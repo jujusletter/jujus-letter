@@ -39,11 +39,13 @@ git add -A && git commit -m "..." && git push
 배포 후 1~2분 뒤 사이트에서 확인. 새 배포 파일(아이콘 등)을 추가하면 `scripts/build.mjs`의 FILES에도 넣는다.
 
 ## 앱 현재 상태
+- 12/26 첫 화면 = 동물 고르기(영은): 앱 `/`와 일간 찾기 `/ilgan/`이 같은 조각을 쓴다(`firstHTML`·`pickFirst`·`ilganHero`, 한 줄 함수라 `build_ilgan.py`가 그대로 가져감. 줄을 나누지 않기). 동물 고르고 생일을 넣으면 앱은 `vIlgan`(#ilgan: 일간 먼저 → 아래에 편지 문 3개), 고른 동물은 학생증에도 쓰인다(`state.chars`). 콘텐츠 랜딩(`?go=love` 등)은 약속한 편지로 바로 간다. 이미 생일을 넣은 폰에서 첫 화면을 다시 보려면 `?go=first`. 편지는 나중에 800원으로 팔 계획, 결제는 아직 없음.
+- 12/26 타이틀은 부크크 명조 Bold(`--title`, 눈누 CDN), 편지 본문·한 줄 글은 Light(`--point`·`--myeongjo`) 그대로. CSS 굵기가 아니라 글꼴 이름으로 고른다. 줄 간격은 전체를 한 단계 좁힘(본문 1.41, 편지지 1.58).
 - 12/26 편지는 '바로 편지'가 기본: 봉투·문·메뉴·랜딩 어디서든 `go('letters', 편지 id)`로 오면 `go()`가 `quickWrite()`로 그 자리에서 써서 읽는 화면(`read`)으로 보낸다. 편지함엔 `quick:1`로 저장. AI는 고를 때만: 읽는 화면 아래 'AI 긴 편지 받기'(`deepLetter` → `deepCh`, `deepPage`), 질문(Ask)·대화(Talk). 재회·궁합도 `runReunion()`·`runMatch()`가 바로 편지 먼저, `(true)`를 주면 AI.
 - 바로 편지 읽는 화면(`quickHead`·`quickFoot`): 말투 칩, '지금 나는' 칩(연애운 = 솔로·썸·연애 중·이별 직후 `state.settings.love`, 직업운·신년 = 학생·취준·직장인·프리랜서 `state.settings.job`)을 누르면 `requick()`가 그 자리에서 다시 쓴다. 아래엔 편지 평가(`rateRow`, 이벤트 `letter_rated`), 다음 편지 추천 3개, AI 긴 편지.
 - AI 편지는 쓰는 대로 보인다(`liveLetter`). 길이는 `LEN_P`(`short` 질문 답장 900자, `mid` 긴 편지 2,000자)를 프롬프트 끝에 붙인다. 편지 서버가 없을 때 받는 법(`keyBox`)은 두 단계: 'Claude·ChatGPT에서 열기'(질문 복사 + 앱 열기, 질문 답장은 이름·생일 없는 `miniPrompt`를 주소에 담음) → '복사한 답장 붙여넣기'.
 - 랜딩: `?go=love|year|luck|squad|muse|reunion|month&src=<유입처>`. 화면 하나에 버튼 하나. love·year·month는 생일을 넣으면 바로 편지가 열린다.
-- 디자인 기준 = 기존 아티팩트(11/18판, 커밋 4a38170의 index.html). Hello 필기체 헤더, 필기체 섹션 제목, 얇은 #8d7a75 테두리 둥근 카드(18~20px, 진한 그림자 없음), .exe 창. `--point`(이름·일주·카드 제목·한자 자리)는 12/24부터 부크크 명조 Light(C안: 제목 자리 + 편지 본문 `--myeongjo`만 명조, 버튼·작은 글씨는 노토 산스). 굵게 쓰지 않는다. 부크크 명조는 재배포 불가라 저장소에 파일 없이 눈누 CDN(jsdelivr projectnoonnu/noonfonts_2302@1.0)에서 불러온다. 조선굴림체는 대체 글꼴로만 남음. 새 화면도 이 규칙으로.
+- 디자인 기준 = 기존 아티팩트(11/18판, 커밋 4a38170의 index.html). Hello 필기체 헤더, 필기체 섹션 제목, 얇은 #8d7a75 테두리 둥근 카드(18~20px, 진한 그림자 없음), .exe 창. `--point`(이름·일주·카드 제목·한자 자리)는 12/24부터 부크크 명조 Light(C안: 제목 자리 + 편지 본문 `--myeongjo`만 명조, 버튼·작은 글씨는 노토 산스). 타이틀만 12/26부터 Bold 파일을 쓴다(아래). 부크크 명조는 재배포 불가라 저장소에 파일 없이 눈누 CDN(jsdelivr projectnoonnu/noonfonts_2302@1.0)에서 불러온다. 조선굴림체는 대체 글꼴로만 남음. 새 화면도 이 규칙으로.
 - 12/24 키컬러 핑크·블랙·화이트: 바탕은 옅은 종이 질감(#F4F1EB, 분홍 도트 대신), 카드는 흰색, 선·글자 #161616, 포인트 #D6457E·#FFD6E8.
 - 12/24 편지지 느낌: 직접 만든 십자수 꽃 무늬 `art/st/`(편지지·선물 메시지 = `frame_pink.svg` border-image `72 40 round`, 섹션 제목 옆 `trail_gray.svg`, 장식 `div_*.svg`). 무늬는 `python3 scripts/stitch.py`로 다시 만든다. 참고 이미지 무늬를 잘라 쓰거나 따라 그리지 않기.
 - 필기체 `--display`는 "En Clair"(Anmark, 유료) 자리. 사기 전엔 무료 Petit Formal Script로 보임. En Clair 파일은 라이선스상 공개 저장소에 올리지 않는다.
