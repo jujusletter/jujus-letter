@@ -2,6 +2,22 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>
+/* 간소화 스위치 (12/26 영은): 지금은 '내 일간 확인하기' 한 화면만 연다. 앱(편지·추구미·궁합·메뉴)은 지우지 않고 숨김.
+   다시 다 열 때 = 아래 ON을 false로. 우리만 미리 볼 때 = 주소에 ?all=1 (끄기 ?all=0). 캡처용 ?cap=1은 예외.
+   이 조각은 build_ilgan.py가 일간 찾기 페이지에도 그대로 넣는다. */
+(function(){
+  var ON=true, q=location.search, all=false;
+  try{
+    if(/[?&]all=1/.test(q)) localStorage.setItem('jl-all','1'); if(/[?&]all=0/.test(q)) localStorage.removeItem('jl-all');
+    all=localStorage.getItem('jl-all')==='1'||(sessionStorage.getItem('jj-cap')&&!/[?&]cap=0/.test(q));
+  }catch(e){}
+  window.LITE=ON&&!all&&!/[?&](all|cap)=1/.test(q);
+  if(!window.LITE||/\/ilgan\//.test(location.pathname)) return;
+  try{ if(document.referrer) sessionStorage.setItem('jl-ref',document.referrer); }catch(e){}   /* 어디서 왔는지는 track.js가 이어서 읽는다 */
+  location.replace('ilgan/'+q);
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Juju's Letter">
@@ -761,6 +777,7 @@ h1,h2,h3,.ps-one,.dr-line,.dr-h,.land-h{text-wrap:balance}
 <script>
 (function(){
 'use strict';
+if(window.LITE) return;   /* 간소화 중: 일간 찾기로 넘어가는 중이라 앱은 켜지 않는다 */
 var E = window.SajuEngine, Q = window.JujuQuick;
 function koText(t){ return String(t).replace(/[\u4e00-\u9fff]+\(([^)]*)\)/g,'$1').replace(/[\u4e00-\u9fff]/g,''); }
 (function(){ var _t=E.toText; E.toText=function(c){ return koText(_t(c)); }; })();
