@@ -23,11 +23,10 @@ button.ch{cursor:pointer}
 #res{scroll-margin-top:12px}
 .nav-in{grid-template-columns:repeat(3,1fr)}
 .inp{font-size:16px}
+.inp.birth{font-size:20px}
 .paper table.manse{background:none;margin:10px 0 4px;font-family:var(--body)}
 .paper .manse th,.paper .manse td{border:none;background:none;text-align:center;padding:2px 0}
 .paper .manse th{font-weight:500;color:#8b7f7c}
-.photo.char.gan{background:#FFE3EE!important}
-.photo.char.gan img{width:78%!important;height:auto!important;object-fit:contain!important;margin-bottom:18px}
 .lace-frame{border:none;background:none;padding:0}
 '''
 out_head = head + extra + '</style>\n<script src="../track.js"></script>\n' \
@@ -47,10 +46,12 @@ parts = [
     grab('function esc('), grab('function pad('), grab('function toast('), grab('var DAYS='), grab('var MONTHS='),
     grab('function pearls('), grab('function lace('),
     grab('function ic(').replace('src="art/', 'src="\'+ART+\''),
-    grab('function barcode(', '}'), grab('function win(', '}'),
+    grab('function win(', '}'),
+    grab('var CHARS=').replace("'art/ch/'", "ART+'ch/'"), grab('var pickC='), grab('function charById('),
+    grab('function firstHTML('), grab('function pickFirst('), grab('function ilganHero('),
     grab_block('/* 줄바꿈 다듬기', 'var STORE_KEY'),
 ]
-assert "'+ART+'" in parts[7]
+assert "'+ART+'" in parts[7] and any("ART+'ch/'" in x for x in parts)
 
 data = rd('src/ilgan/data.js')
 view = rd('src/ilgan/view.js')
