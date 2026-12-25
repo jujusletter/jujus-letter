@@ -1170,7 +1170,7 @@
     return sec.apply(null, [cfg[2], cfg[3]].concat(hs.map(function (h) { return card(h.h, h.t, '', hitWhy(h)); })));
   }
   /* 질문을 누르면 보여주는 한 줄 맛보기({t: 문장, y: 근거}). 성별을 안 묻는 화면에서 쓰니까 성별로 갈리는 계산(연애의 별 등)은 쓰지 않는다.
-     topic: love, charm(도화살), reunion, money, fact, home(집에 오면 조용한 이유), year, luck, marry(배우자 자리), when(인연이 들어오는 해). 모르는 값이면 love. */
+     topic: love, charm(도화살), reunion, money, fact, home(집에 오면 조용한 이유), alone(혼자가 편한 이유), weapon(타고난 강점), year, luck, marry(배우자 자리), when(인연이 들어오는 해). 모르는 값이면 love. */
   function taste(f, topic) {
     var ij = IJ[f.day.ko], day = f.day.ko + '일주';
     if (topic === 'reunion') {
@@ -1193,11 +1193,20 @@
     if (topic === 'luck') return { t: '제일 먼저 채울 건 **' + EL_NAT[f.g.main] + '** 기운이야. ' + ELX[f.g.main].habit + ', 이거 하나부터 해 봐.', y: '나한테 필요한 기운 ' + f.g.main };
     if (topic === 'charm') {
       var has = ['도화살', '홍염살', '화개살'].filter(function (k) { return f.stars[k]; });
+      if (f.stars['도화살'] && f.stars['홍염살']) return { t: '**둘 다 있어.** ' + STAR['도화살'] + '에, ' + STAR['홍염살'] + '까지.', y: '도화살 + 홍염살 · 생년월일 기준' };
       if (has[0] === '도화살') return { t: '**도화살 있어.** ' + STAR['도화살'] + '이야. 100명 중 ' + STAR_PCT['도화살'] + '명쯤 가진 별.', y: '도화살 · 생년월일 기준' };
       if (has.length) return { t: '도화살은 없는데 **' + has[0] + '**이 있어. ' + STAR[has[0]] + '이야.', y: has[0] + ' · 생년월일 기준' };
       return { t: '도화살은 없어. 대신 **' + f.G.good + '**, 이게 네 매력이야.', y: '일간 ' + f.dg + ' · 생년월일 기준' };
     }
     if (topic === 'home') return { t: MZ[f.c.pillars[2].zhiTen] + ' 그렇게 밖에서 다 쓰고 오면 ' + f.G.stress + '.', y: '월지 ' + f.c.pillars[2].zhiTen + ' · 일간 ' + f.dg };
+    if (topic === 'alone') {
+      if (f.stars['화개살']) return { t: '**사주 때문 맞아.** 화개살이 있어서 사람 많은 날 다음엔 혼자 있어야 충전돼.', y: '화개살 · 생년월일 기준' };
+      return { t: '혼자가 편한 별(화개살)은 없어. 대신 이런 사람이야. ' + ZT[f.day.zhiTen][2], y: day + ' · 일지 ' + f.day.zhiTen };
+    }
+    if (topic === 'weapon') {
+      var gi = ['천을귀인', '문창귀인', '학당귀인', '금여록'].filter(function (k) { return f.stars[k] && STAR[k]; })[0];
+      return { t: '**' + f.G.good + '**, 이게 타고난 무기야.' + (gi ? ' ' + gi + '도 있어. ' + STAR[gi] + '이야.' : ''), y: '일간 ' + f.dg + (gi ? ' · ' + gi : '') };
+    }
     if (topic === 'when') {
       var w = E.seun(f.c, f.y + 1, f.y + 12).filter(function (x) { return pairIn(LH, x.gz[1], f.dzh); })[0];
       if (w) return { t: '배우자 자리에 인연이 들어오는 해는 **' + w.year + '년**이야. 만나던 사이면 결혼 얘기가 나오기 쉬워.', y: w.ko + '년이 배우자 자리(일지 ' + f.dz + ')와 합' };
