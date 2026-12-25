@@ -1,0 +1,30 @@
+/* 바로 편지(src/quick.js) 검사와 신살 희귀도 세기.
+   node scripts/quick_check.cjs          무작위 생일 300명 × 모든 편지 종류를 써 보고 오류·빈 글자를 찾는다
+   node scripts/quick_check.cjs stats    무작위 생일 40,000개로 신살 비율을 센다(몇 분 걸림). quick.js의 STAR_PCT·CHARM_PCT 숫자가 여기서 나왔다 */
+const fs = require('fs'), vm = require('vm'), path = require('path');
+const SRC = path.join(__dirname, '..', 'src');
+const ctx = { console, Intl, Date, Math, JSON }; ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx; vm.createContext(ctx);
+['lunar.min.js', 'engine.js', 'quick.js'].forEach(f => vm.runInContext(fs.readFileSync(path.join(SRC, f), 'utf8'), ctx));
+const E = ctx.SajuEngine, Q = ctx.JujuQuick;
+function rnd(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+function people(n, seed, noTime) { const r = rnd(seed), out = []; for (let i = 0; i < n; i++) out.push({ id: 'p' + i, name: '주주', gender: r() < 0.75 ? 'F' : 'M', calendar: 'solar', y: 1980 + Math.floor(r() * 31), m: 1 + Math.floor(r() * 12), d: 1 + Math.floor(r() * 28), h: noTime && r() < 0.15 ? null : Math.floor(r() * 24), mi: Math.floor(r() * 60), opts: { localCorrection: true, yajasi: false } }); return out; }
+
+if (process.argv[2] === 'stats') {
+  const cnt = {}, charm = [0, 0, 0, 0]; let n = 0;
+  for (const p of people(40000, 11, false)) { let c; try { c = E.compute(p); } catch (e) { continue; } n++; const names = new Set(c.stars.map(s => s.name)); names.forEach(x => cnt[x] = (cnt[x] || 0) + 1); charm[['도화살', '홍염살', '화개살'].filter(x => names.has(x)).length]++; }
+  console.log('사주', n, '개'); Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).forEach(k => console.log(k, (cnt[k] / n * 100).toFixed(1) + '%'));
+  console.log('매력살(도화·홍염·화개) 0/1/2/3개', charm.map(x => (x / n * 100).toFixed(1) + '%').join(' / '));
+} else {
+  const N = +process.argv[2] || 300, now = new Date(), P = people(N, 3, true), C = P.map(p => E.compute(p)); let bad = 0, cnt = 0; const len = {};
+  for (let i = 0; i < N; i++) for (const k of Q.kinds) {
+    const o = { now, tone: i % 2 ? 'fact' : 'soft', status: ['', 'solo', 'some', 'dating', 'after'][i % 5], job: ['', 'study', 'seek', 'work', 'free'][i % 5] };
+    if (k === 'match' || (k === 'reunion' && i % 2)) o.other = C[(i + 1) % N];
+    if (k === 'reunion') o.rel = { who: ['내가', '상대가', '서로', '흐지부지'][i % 4], status: ['완전 끊김', '가끔 연락', '차단', '친구처럼', '내가 기다리는 중'][i % 5], broke: i % 3 ? '2026.09.30' : '' };
+    let t; try { t = Q.letter(k, C[i], o); } catch (e) { bad++; console.log('오류', k, JSON.stringify(P[i]), e.message); continue; }
+    cnt++; len[k] = (len[k] || 0) + t.length;
+    const m = t.match(/undefined|NaN|\[object|null|\*\*\*\*|\.\.|  +|,\s*\.|\(\)|: \./);
+    if (m) { bad++; const ix = t.indexOf(m[0]); console.log('이상', k, JSON.stringify(m[0]), t.slice(Math.max(0, ix - 50), ix + 30).replace(/\n/g, '⏎')); }
+  }
+  console.log('편지', cnt, '통, 문제', bad, '건'); console.log('평균 글자 수', Object.keys(len).map(k => k + ' ' + Math.round(len[k] / N)).join(' · '));
+  process.exit(bad ? 1 : 0);
+}

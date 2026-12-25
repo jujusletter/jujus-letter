@@ -66,7 +66,7 @@ const wait = (p, ms = 500) => p.waitForTimeout(ms);
   await d.ctx.close();
 }
 
-// 4. 편지를 받고 끝까지 읽음 (편지 서버는 흉내)
+// 4. 생일을 넣자마자 바로 편지(AI 없음)를 받고 끝까지 읽음 → 평가 → AI 긴 편지 (편지 서버는 흉내)
 {
   const d = await device(), p = d.page;
   await p.route("**/letter", (r) => r.request().method() === "GET"
@@ -74,14 +74,20 @@ const wait = (p, ms = 500) => p.waitForTimeout(ms);
     : r.fulfill({ contentType: "text/event-stream", body: "data: " + JSON.stringify({ type: "content_block_delta", delta: { text: "## 비밀편지내용\n" + "긴 문단이에요.\n\n".repeat(80) } }) + "\n\n" }));
   await p.goto(BASE + "/b/ep02_dohwa/love"); await wait(p);
   await p.click("[data-land]"); await p.fill("#q_name", NAME); await p.fill("#q_birth", BIRTH); await p.click("#qform [type=submit]"); await wait(p);
-  await p.evaluate(() => { location.hash = "letters"; }); await wait(p);
-  await p.locator("[data-act=openLetter]").first().click(); await wait(p);
-  await p.locator("[data-act=letter]").first().click(); await wait(p, 1200);
-  assert.equal(d.sent.at(-1).name, "letter_received"); assert.equal(d.sent.at(-1).letter, "life");
-  await p.click("[data-act=openSeal]"); await wait(p, 6500);
+  assert.ok(await p.locator("article.paper").count(), "생일을 넣으면 연애운 바로 편지가 바로 열려야 함");
+  let t = d.sent.at(-1);
+  assert.equal([t.name, t.letter, t.mode].join(), "letter_received,life,quick");
+  await wait(p, 6500);
   assert.equal(d.sent.at(-1).name, "letter_received", "아직 안 내렸으면 다 읽음 아님");
   await p.evaluate(() => scrollTo(0, document.body.scrollHeight)); await wait(p, 1500);
   assert.equal(d.sent.at(-1).name, "letter_finished"); assert.equal(d.sent.at(-1).letter, "life");
+  await p.click("[data-act=rate][data-v='1']"); await wait(p);
+  t = d.sent.at(-1);
+  assert.equal([t.name, t.letter, t.good, t.mode].join(), "letter_rated,life,true,quick");
+  await p.click("[data-act=deepLetter]"); await wait(p);
+  await p.locator("[data-act=letter]").first().click(); await wait(p, 1200);
+  t = d.sent.at(-1);
+  assert.equal([t.name, t.letter, t.mode].join(), "letter_received,life,ai");
   await d.ctx.close();
 }
 
