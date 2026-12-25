@@ -28,7 +28,13 @@ export async function handleHook(request, env) {
     const seen = ids(body && body.seen), clicked = ids(body && body.clicked);
     if (!seen.length && !clicked.length) return json(400, { error: "bad_request" }, cors);
     const src = typeof body.src === "string" && SRC.test(body.src) ? body.src : "";
-    await call(env, "rpc/hook_hit", { p_day: kstDay(), p_seen: seen, p_clicked: clicked, p_src: src }, "return=minimal", key);
+    const hit = { p_day: kstDay(), p_seen: seen, p_clicked: clicked };
+    try { await call(env, "rpc/hook_hit", { ...hit, p_src: src }, "return=minimal", key); }
+    catch (e) {
+      // DB가 아직 예전 모양(이름표 칸 없음)이면 이름표 없이라도 센다.
+      if (!/ 404 /.test(e.message)) throw e;
+      await call(env, "rpc/hook_hit", hit, "return=minimal", key);
+    }
     return new Response(null, { status: 204, headers: cors });
   } catch (e) {
     console.log("hook error", e && e.message);
