@@ -11,7 +11,7 @@ function stars(n){ return '★'.repeat(n)+'☆'.repeat(3-n); }
 
 function hello(){
   var d=new Date();
-  return '<header class="hello"><div><h1>Hello,<span class="nm">내 일간 찾기.</span></h1>'+
+  return '<header class="hello"><div><h1>Hello,<span class="nm">내 일간 확인하기.</span></h1>'+
     '<div class="date">'+DAYS[d.getDay()]+', '+MONTHS[d.getMonth()]+' '+d.getDate()+' · 생일만 넣으면 무료로 바로 나와요</div></div>'+
     '<img class="hl-rab" src="'+ART+'deco_rabbit_run.webp" alt=""><img class="hl-spk" src="'+ART+'s/common_sparkle_white.webp" alt="" style="right:150px;top:20px;width:14px"><img class="hl-spk" src="'+ART+'s/common_sparkle_white.webp" alt="" style="right:52px;top:88px;width:9px">'+
     '<a class="iconbtn" href="'+APP_URL+'" data-ev="to_app" aria-label="주주스 레터 앱 열기">'+ic('head_other',26)+'</a></header>';
@@ -21,24 +21,31 @@ function findForm(){
   function sb(v,l){ return '<button type="button" data-cal="'+v+'" aria-pressed="'+(fd.cal===v)+'">'+l+'</button>'; }
   return '<form class="form" id="fform" novalidate>'+
    '<div><div class="first-l"><label class="l" for="f_birth">생년월일 8자리</label><span class="seg">'+sb('solar','양력')+sb('lunar','음력')+sb('leap','윤달')+'</span></div>'+
-   '<input class="inp birth" id="f_birth" inputmode="numeric" placeholder="19980124" maxlength="10" autocomplete="off" value="'+esc(fd.birth||'')+'"></div>'+
+   '<input class="inp birth" id="f_birth" inputmode="numeric" placeholder="19980124" maxlength="10" autocomplete="off" value="'+esc(fd.birth||'')+'"></div><div id="live" aria-live="polite"></div>'+
    '<label class="toggle"><span>밤 11시 30분 ~ 자정 사이에 태어났어요</span><input type="checkbox" id="f_late"'+(fd.late?' checked':'')+'></label>'+
-   '<button class="btn ink" type="submit">내 일간 보기 ♡</button>'+
+   '<button class="btn ink" type="submit">더 자세히 보기 ♡</button>'+
    '<p class="tiny muted" style="margin:0;text-align:center">태어난 시간은 몰라도 돼요. <a href="../privacy.html" style="color:inherit">개인정보 안내</a></p></form>';
 }
-function solve(){
+/* quiet = 입력 중에 미리 보여줄 때. 안내 문구를 띄우지 않는다 */
+function solve(quiet){
+  function toast2(m){ if(!quiet) toast(m); }
   var b=(fd.birth||'').replace(/\D/g,'');
-  if(b.length!==8){ toast('생년월일을 8자리로 적어주세요 (예: 19980124)'); return null; }
+  if(b.length!==8){ toast2('생년월일을 8자리로 적어주세요 (예: 19980124)'); return null; }
   var y=+b.slice(0,4), m=+b.slice(4,6), d=+b.slice(6,8);
-  if(!(y>=1900&&y<=2100&&m>=1&&m<=12&&d>=1&&d<=31)){ toast('날짜를 다시 확인해주세요'); return null; }
+  if(!(y>=1900&&y<=2100&&m>=1&&m<=12&&d>=1&&d<=31)){ toast2('날짜를 다시 확인해주세요'); return null; }
   var sy=y, sm=m, sd=d;
   if(fd.cal!=='solar'){
     try{ var s=Lunar.fromYmd(y, fd.cal==='leap'?-m:m, d).getSolar(); sy=s.getYear(); sm=s.getMonth(); sd=s.getDay(); }
-    catch(e){ toast(fd.cal==='leap'?'그해엔 그 윤달이 없어요':'음력에 없는 날짜예요'); return null; }
-  } else { var t=new Date(y,m-1,d); if(t.getMonth()!==m-1){ toast('없는 날짜예요'); return null; } }
+    catch(e){ toast2(fd.cal==='leap'?'그해엔 그 윤달이 없어요':'음력에 없는 날짜예요'); return null; }
+  } else { var t=new Date(y,m-1,d); if(t.getMonth()!==m-1){ toast2('없는 날짜예요'); return null; } }
   var i=idxOf(sy,sm,sd), prev=null;
   if(fd.late){ prev=i; i=(i+1)%60; }
   return {i:i, prev:prev, sol:[sy,sm,sd], input:[y,m,d], cal:fd.cal};
+}
+function live(){
+  keep(); var r=solve(true); if(!r){ ilganLive(null); return; }
+  var g=G[r.i%10], jd=JI[J[r.i%12]], gd=GAN[g];
+  ilganLive({hz:g, icon:ICON[g], name:gd.ko+', '+gd.thing, sub:gd.ko[0]+jd.ko+'일주 · '+jd.tags.join(' · '), one:'“'+esc(gd.hook)+'”'});
 }
 function result(r){
   var g=G[r.i%10], j=J[r.i%12], ilju=g+j, gd=GAN[g], jd=JI[j], kj=gd.ko[0]+jd.ko;
@@ -77,7 +84,7 @@ function howTo(){
 function render(){
   var body;
   if(tab==='list') body=hello()+ganList()+howTo();
-  else body=res?result(res):firstHTML('나랑 닮은 동물은?','고르고 생일을 넣으면 내 일간이 나와요', findForm())+howTo();
+  else body=res?result(res):firstHTML('내 일간 확인하기','생일 8자리만 넣으면 바로 나와요', findForm())+howTo();
   $app.innerHTML=body;
   /* 첫 화면에서는 아래 메뉴를 숨겨 고르기와 생일 칸만 보이게 */
   document.querySelector('.nav').style.display=(tab==='find'&&!res)?'none':'';
@@ -90,12 +97,13 @@ document.addEventListener('click',function(e){
   var fc=e.target.closest('[data-first]'); if(fc){ pickFirst(fc.dataset.first); return; }
   var t=e.target.closest('[data-cal],[data-act],[data-tab]'); if(!t) return;
   if(t.dataset.tab){ e.preventDefault(); tab=t.dataset.tab; render(); window.scrollTo(0,0); return; }
-  if(t.dataset.cal){ fd.cal=t.dataset.cal; t.parentNode.querySelectorAll('[data-cal]').forEach(function(x){ x.setAttribute('aria-pressed',String(x===t)); }); return; }
+  if(t.dataset.cal){ fd.cal=t.dataset.cal; t.parentNode.querySelectorAll('[data-cal]').forEach(function(x){ x.setAttribute('aria-pressed',String(x===t)); }); live(); return; }
   var a=t.dataset.act;
   if(a==='again'){ fd.birth=''; res=null; fd.late=false; render(); window.scrollTo(0,0); }
   if(a==='peek'){ var x=GAN[t.dataset.g]; document.getElementById('peek').innerHTML='<b>'+x.ko+' · '+x.thing+'</b><br>'+esc(x.hook); }
 });
 function keep(){ var i=document.getElementById('f_birth'), l=document.getElementById('f_late'); if(i) fd.birth=i.value; if(l) fd.late=l.checked; }
+document.addEventListener('input',function(e){ if(e.target.id==='f_birth'||e.target.id==='f_late') live(); });
 document.addEventListener('submit',function(e){ if(e.target.id!=='fform') return; e.preventDefault(); keep(); var r=solve(); if(!r) return; res=r; track('form_done'); jl('saju_created',{place:'ilgan',ilgan:GAN[G[r.i%10]].ko.charAt(0),is_first:!made++}); render(); window.scrollTo(0,0); });
 
 /* 공유 카드 1080x1920 (앱과 같은 새 디자인: 종이 질감 + 직접 만든 십자수 테두리 + 부크크 명조 Light, 굵게 안 씀) */
