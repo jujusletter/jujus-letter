@@ -41,7 +41,7 @@
 | `daily_letter_opened` | 오늘의 편지 뜯기 | ilgan, streak |
 | `mood_answered` | 뜯기 전 기분 질문 답함/건너뜀 (답 내용은 안 보냄) | slot(am/pm/night), skipped |
 | `card_viewed` / `share_clicked` | 카드 보기 / 친구한테 보내기 | card |
-| `letter_received` / `letter_failed` | 편지 도착 / 실패 | letter, ilgan, mode(quick = AI 없이 바로 쓴 편지, ai) / letter, reason |
+| `letter_received` / `letter_failed` | 편지 도착 / 실패 | letter, ilgan, mode(quick = AI 없이 바로 쓴 편지, ai, add = 바로 편지 아래 AI 덧붙임) / letter, reason |
 | `letter_rated` | 편지 아래 '맞아, 뜨끔했어 / 음, 아쉬워' 누름 | letter, good, mode |
 | `letter_finished` | 편지함에서 연 편지를 5초 이상, 맨 아래까지 | letter, ilgan |
 | `gift_created` | 편지 선물 링크 만듦 (이름·메시지는 안 보냄) | letter(year·love·reunion·month·luck·muse) |

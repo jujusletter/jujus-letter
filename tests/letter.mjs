@@ -142,7 +142,7 @@ try {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
       await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => route.abort());
       const p = await ctx.newPage(); p.on("pageerror", (e) => assert.fail("화면 오류: " + e.message));
-      await p.goto(BASE + "/?me=1&go=love"); await p.waitForTimeout(500);
+      await p.goto(BASE + "/?all=1&me=1&go=love");   // all=1: 간소화(LITE) 중에도 앱을 연다 await p.waitForTimeout(500);
       await p.click("[data-land]"); await p.fill("#q_name", "홍길동테스트"); await p.fill("#q_birth", "19980124"); await p.click("#qform [type=submit]"); await p.waitForTimeout(500);
       // 생일을 넣으면 AI 없는 바로 편지가 먼저 열린다. 'AI 긴 편지 받기'를 눌러야 편지 서버를 부른다.
       await p.click("[data-act=deepLetter]"); await p.waitForTimeout(500);
