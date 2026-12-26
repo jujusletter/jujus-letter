@@ -389,6 +389,8 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .qk-tag{display:flex;align-items:center;gap:8px;margin:0 2px 14px;font-size:13.5px;color:#595959}.qk-tag b{flex:none;font-weight:400;background:#161616;color:#fff;border-radius:var(--r);padding:2px 10px;font-size:13px}
 .live-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 2px 8px;color:#595959}
 .rate{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:14px 2px 0;font-size:14.5px}.rate .pill{background:#fff}
+.add-h{display:flex;align-items:center;gap:8px;margin:22px 2px 8px}.add-h .pixel{flex:none;background:#161616;color:#fff;border-radius:999px;padding:3px 10px}.add-h b{font-family:var(--title);font-weight:400;font-size:17px;letter-spacing:-.045em}
+.add-wait{margin-top:18px;padding:14px;border:1px solid #8d7a75;border-radius:var(--r);background:#fff}.add-wait b{display:block;font-family:var(--point);font-weight:300;font-size:16.5px}.add-wait>span{display:block;font-size:13.5px;color:#595959;margin:3px 0 10px}.add-bar{display:block;height:6px;border-radius:999px;background:#FFD6E8;overflow:hidden}.add-bar i{display:block;height:100%;background:#D6457E;transition:width 1s linear}.add-note{font-size:13.5px;color:#595959;margin:14px 2px 0}.add-wait .pill:not(.pk),.add-note .pill{background:#fff}
 .qk-deep{margin-top:10px;padding:14px;border:1px solid #8d7a75;border-radius:var(--r);background:#fff}.qk-deep b{display:block;font-family:var(--point);font-weight:300;font-size:16.5px}.qk-deep span{display:block;font-size:13.5px;color:#595959;margin:3px 0 10px}.tone .pixel{margin-right:4px;color:#595959}.tone .pill{background:#fff}.tone .pill.on{background:#FFD6E8;border-color:#D6457E;color:#AD2459;font-weight:700}
 .memo-card{background:#FFF6E3;border:1.5px dashed #d9b98a;border-radius:var(--r);padding:12px 14px 6px;margin:0 0 12px;text-align:left}.memo-card .pixel{color:#6E531F;margin-bottom:4px}
 .gift-cta{display:block;width:100%;text-align:left;margin:-6px 0 16px;padding:13px 14px;border:1.5px dashed #161616;border-radius:var(--r);background:#fff;font:inherit;color:inherit;cursor:pointer}.gift-cta b{display:block;font-family:var(--point);font-size:15.5px}.gift-cta span{font-size:13px;color:#595959}
@@ -2288,7 +2290,7 @@ function vRead(){
   return head+'<div class="sec-h" style="margin-top:8px"><h2>Letter</h2><span class="sel">'+esc(L.title)+'</span></div>'+(L.quick?quickHead(L):'')+
     (L.top?win('squad_map.exe',L.top):'')+'<article class="paper">'+body+'<div style="display:flex;justify-content:center;margin:26px 0 10px"><div class="lace"><div class="script">Love, Juju</div></div></div></article>'+
     '<p class="tiny muted" style="text-align:right">'+(L.at?new Date(L.at).toLocaleString('ko-KR')+' 도착':'')+'</p>'+
-    rateRow(L)+(L.quick?quickFoot(L):'')+
+    (L.quick?addSlot(L):'')+rateRow(L)+(L.quick?quickFoot(L):'')+
     '<div class="grid2" style="margin-top:14px"><button class="btn ghost" data-act="copyKey" data-key="'+esc(L.key)+'">텍스트 복사</button><button class="btn" data-go="'+(L.quick?'letters':(L.back||'letters'))+'">'+(L.quick?'다른 편지 보기':'다시 받으러 가기')+'</button></div>';
 }
 function mailbox(){
@@ -2458,6 +2460,8 @@ document.addEventListener('click', function(e){
   if(a==='giftNew'){ giftNew=true; landTo={gift:1}; render(); }
   if(a==='qset'){ state.settings=state.settings||{}; var qf=t.dataset.f; state.settings[qf]=state.settings[qf]===t.dataset.v?'':t.dataset.v; save(); if(route==='read'&&sub) requick(sub); render(); }
   if(a==='rate'){ state.rated=state.rated||{}; var gv=t.dataset.v==='1'; state.rated[t.dataset.key]=gv?1:0; save(); var RL=letterInfo(t.dataset.key); jl('letter_rated',{letter:kindOfKey(t.dataset.key),good:gv,mode:(RL&&RL.quick)?'quick':'ai'}); render(); }
+  if(a==='addRetry'){ delete addState[t.dataset.key]; runAdd(t.dataset.key); return; }
+  if(a==='addOn'||a==='addOff'){ state.settings=state.settings||{}; state.settings.add=a==='addOn'?'on':'off'; save(); render(); return; }
   if(a==='deepLetter'){ var dk=t.dataset.key.split('|');
     if(dk[0]==='r'){ if(dk[1]!==state.currentId&&state.profiles.some(function(x){return x.id===dk[1];})){ state.currentId=dk[1]; save(); }
       if(dk[2]==='luck'){ go('luck'); runLuck(true); }
@@ -2625,6 +2629,74 @@ function quickFoot(L){
   var tk=k[0]==='r'?(ASK_OF[id]||(/^s_new/.test(id)?'year':'')):'';
   return '<div class="sec-h" style="margin-top:24px"><h2>More</h2><span class="sel">이런 편지는 어때?</span></div>'+rec+
     '<div class="qk-deep"><b>더 깊게 읽고 싶으면</b><span>네 사주 전체를 놓고 AI가 더 길게 써 줘. 쓰는 대로 바로 읽을 수 있어.</span><button class="pill pk" data-act="deepLetter" data-key="'+esc(L.key)+'">AI 긴 편지 받기</button>'+(tk?' <button class="pill" data-go="ask" data-sub="'+tk+'">이 주제로 질문하기</button>':'')+'</div>';
+}
+/* ============ AI 덧붙임: 바로 편지는 그대로 바로 뜨고, 그 아래에 AI가 그 사람 사주로 더 깊은 풀이를 붙인다 (12/26 영은 선택 '좋은 모델') ============
+   편지 서버가 켜져 있을 때만 돈다(serverOK). 꺼져 있으면 아무것도 안 보인다. 서버 설정은 worker/letter.js의 add.
+   처음 한 번은 물어본다(state.settings.add = on|off). 켜 두면 그다음부터는 편지를 열 때 알아서 붙는다. 읽는 사람 모르게 AI로 보내지 않는다.
+   한 사람 편지(r|…)에만 붙인다: 궁합·무리·재회·추구미는 다른 사람 내용이 들어가서 뺐다.
+   이름과 생년월일은 보내지 않는다(성별, 만세력 계산 결과, 방금 쓴 편지만). 받은 글은 그 편지 기록의 add에 저장해서 다시 열 때 또 받지 않는다. */
+var addState={};
+function addRec(key){ var k=key.split('|'); return k[0]==='r' ? ((state.readings[k[1]]||{})[k[2]]||null) : null; }
+function addPrompt(p, L){
+  var c=chartOf(p), now=new Date(), y=now.getFullYear(), du=curDaeun(c), g=E.gaeun(c);
+  var letter=String(L.text||''); if(p.name) letter=letter.split(p.name).join('○○');
+  return TONE_P[toneOf()]+'\n\n너는 사주 편지를 쓰는 주주다. 친한 언니처럼 반말로 쓴다. 이모지와 한자는 쓰지 않는다. 전문 용어는 바로 쉬운 말로 푼다.\n\n'+
+    '[만세력 데이터] 앱이 절기 기준으로 계산한 값이다. 이것만 근거로 쓴다.\n성별: '+(p.gender==='M'?'남':'여')+'\n'+E.toText(c).replace(/^[\s\S]*?(?=\[원국\])/,'')+
+    '\n힘의 균형: 나를 돕는 기운 '+g.ratio+'% ('+(g.strong?'센 편':'약한 편')+') · 제일 필요한 오행 '+g.main+(g.excess?' · 넘치는 오행 '+g.excess:'')+
+    '\n세운: '+E.seun(c,y,y+2).map(function(x){ return x.year+'년 '+x.ko+'('+x.ganTen+'/'+x.zhiTen+', '+x.unseong+')'; }).join(', ')+
+    '\n[현재 시점] '+y+'년 '+(now.getMonth()+1)+'월'+(du?', 현재 대운 '+du.ko+'('+du.startYear+'~'+du.endYear+', '+du.ganTen+'/'+du.zhiTen+')':'')+
+    '\n\n[바로 편지] 제목: '+L.title+'\n규칙으로 이미 써서 이 사람이 방금 읽은 편지다. ○○는 이름 자리다. 아래 <편지>와 </편지> 사이가 그 편지다.\n<편지>\n'+letter+'\n</편지>\n\n'+
+    '[할 일] 위 편지 바로 아래에 붙는 \'더 깊은 풀이\'만 쓴다.\n'+
+    '* 편지에 이미 있는 말은 되풀이하지 않는다. 편지가 짚지 못한 것만 쓴다: 원국 글자끼리 엮이는 구조(합·충·형, 지장간, 공망, 힘의 균형)와, 지금 대운·올해와 내년 세운이 그 구조를 어떻게 건드리는지.\n'+
+    '* 편지 주제('+L.title+')에서 벗어나지 않는다.\n'+
+    '* 누구에게나 맞는 말은 쓰지 않는다. 문단마다 이 사람 사주의 어느 글자 때문인지가 드러나야 한다.\n'+
+    '* 장면으로 쓴다(언제, 누구 앞에서, 어떤 행동). 꼭 할 행동은 **굵게**.\n'+
+    '* 시기는 연도와 월까지만 말한다. 날짜 예언, 건강·투자·법률 단정은 하지 않는다. 시주가 \'시간 모름\'이면 시주 얘기는 하지 않는다.\n\n'+
+    '[형식] 인사말과 맺음말 없이 바로 시작한다. "### 결론 문장형 소제목" 3개. 소제목마다 2~3문장 문단 하나, 그 아래 "근거: "로 시작하는 한 줄. 맨 끝에 "!! "로 시작하는 한 줄 쪽지. 이름은 부르지 않고 \'너\'라고 한다.\n'+
+    '[분량] 전체 800~1,000자. 1,100자를 넘기지 않는다.';
+}
+function addHtml(key){
+  var rec=addRec(key), st=addState[key], head='<div class="add-h"><span class="pixel tiny">DEEPER</span><b>주주가 더 깊게 읽어 봤어</b></div>';
+  var paper=function(t){ return '<article class="paper">'+md(t).replace(/<details class="tg"( open)?/g,'<details class="tg" open')+'</article>'; };
+  if(rec&&rec.add) return head+paper(rec.add)+'<p class="add-note" style="text-align:right;margin-top:6px">네 사주 계산 결과를 보고 AI가 쓴 풀이야 · <button class="pill" data-act="addOff">그만 받기</button></p>';
+  if(!st) return '';
+  if(st.err) return st.err==='down' ? '' : '<p class="add-note">'+(st.err==='quota'?'오늘 깊은 풀이는 다 받았어'+(st.limit?' (하루 '+st.limit+'통)':'')+'. 내일 다시 열면 붙여 줄게.':st.err==='sold_out'?'오늘 준비한 편지지가 다 나갔어. 내일 다시 열면 깊은 풀이를 붙여 줄게.':'깊은 풀이를 못 받았어. <button class="pill" data-act="addRetry" data-key="'+esc(key)+'">다시 받기</button>')+'</p>';
+  if(st.text.length<20){ var sec=Math.floor((Date.now()-st.t0)/1000);
+    return '<div class="add-wait"><b>주주가 네 사주를 더 깊게 읽는 중<span class="loading-dots"></span></b><span>'+(sec<30?'위 편지 먼저 읽고 있어. 쓰는 대로 여기에 붙여 줄게.':'평소보다 오래 걸리고 있어. 위 편지 먼저 읽고 있어.')+' '+sec+'초</span><i class="add-bar"><i style="width:'+Math.min(100,Math.round((sec+1)/30*100))+'%"></i></i></div>'; }
+  return head+paper(st.text);
+}
+function addSlot(L){
+  var rec=addRec(L.key); if(!rec || typeof serverReady!=='function') return '';
+  if(!rec.add && !addState[L.key]){
+    if(serverOK===undefined){ serverReady().then(function(ok){ if(ok && route==='read' && sub===L.key) render(); }); return ''; }
+    if(serverOK!==true) return '';
+    var mode=(state.settings||{}).add;   /* 처음 한 번만 묻는다. 'on'이면 그다음부터는 편지를 열 때 알아서 붙는다 */
+    if(mode!=='on') return '<div id="addOut">'+(mode==='off'
+      ? '<p class="add-note">AI 깊은 풀이는 꺼 뒀어. <button class="pill" data-act="addOn">다시 켜기</button></p>'
+      : '<div class="add-wait"><b>주주가 AI로 더 깊게 읽어 줄까?</b><span>이 편지 아래에 네 사주에서만 나오는 풀이를 붙여 줘. 한 번 켜 두면 다음 편지부터는 알아서 붙어. 성별, 사주 계산 결과, 이 편지 내용이 AI(미국 Anthropic)로 전송되고 이름과 생일 숫자는 안 보내. <a href="privacy.html" style="color:#AD2459">개인정보 안내</a></span><button class="pill pk" data-act="addOn">응, 붙여 줘</button> <button class="pill" data-act="addOff">괜찮아</button></div>')+'</div>';
+    setTimeout(function(){ runAdd(L.key); },0);
+  }
+  return '<div id="addOut">'+addHtml(L.key)+'</div>';
+}
+async function runAdd(key){
+  if(addState[key] || typeof serverSample!=='function' || serverOK!==true) return;
+  var L=letterInfo(key), rec=addRec(key), p=L&&state.profiles.find(function(x){ return x.id===L.pid; });
+  if(!L||!rec||!rec.quick||rec.add||!p) return;
+  var st=addState[key]={text:'', t0:Date.now()}, raf=0, kind=kindOfKey(key);
+  var paint=function(){ raf=0; if(route!=='read'||sub!==key) return; var o=document.getElementById('addOut'); if(o) o.innerHTML=addHtml(key); };
+  var tick=setInterval(function(){ if(st.text.length<20) paint(); },1000); paint();
+  try{
+    var res=await serverSample(addPrompt(p,L), {modelTier:'add', kind:kind, onText:function(ev){ st.text=ev.text; if(!raf) raf=requestAnimationFrame(paint); }});
+    clearInterval(tick); if(raf){ cancelAnimationFrame(raf); raf=0; }
+    var now=addRec(key);
+    if(res.text.length<80 || !now){ st.err='other'; jl('letter_failed',{letter:kind,reason:'other'}); }
+    else{ now.add=res.text+(res.truncated?'\n\n> (분량 제한으로 여기서 끊겼어.)':''); now.addAt=Date.now(); save(); delete addState[key]; jl('letter_received',{letter:kind,ilgan:ilganOf(p),mode:'add'}); }
+  }catch(err){
+    clearInterval(tick); if(raf){ cancelAnimationFrame(raf); raf=0; }
+    var rc=(err&&err.code)||'other'; st.err=rc; st.limit=err&&err.limit;
+    jl('letter_failed',{letter:kind,reason:['quota','rate_limited','network'].indexOf(rc)>=0?rc:'other'});
+  }
+  paint();
 }
 function deepPage(p, ch){
   var key='r|'+p.id+'|'+ch.id;
