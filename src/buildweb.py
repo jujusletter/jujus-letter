@@ -36,7 +36,7 @@ async function serverSample(prompt, opts){
   opts=opts||{};
   var body={tier:opts.modelTier||'default'}, did=devId();
   if(did) body.did=did;
-  try{ if(lastOpts) body.kind=letterKind(lastOpts[0]); }catch(e){}
+  try{ if(opts.kind) body.kind=opts.kind; else if(lastOpts) body.kind=letterKind(lastOpts[0]); }catch(e){}
   if(typeof prompt==='string') body.prompt=prompt; else body.messages=prompt;
   var r;
   try{ r = await fetch(LETTER_API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}); }

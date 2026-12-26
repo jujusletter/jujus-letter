@@ -1,6 +1,6 @@
 // 주주스 레터 편지 서버 (Cloudflare Worker) → 주소: /letter
 // GET  /letter : 서버 켜져 있는지 확인 {ok, free}
-// POST /letter : {prompt | messages, tier, did?, kind?} → 편지를 SSE로 흘려보냄 (Anthropic 스트림과 같은 모양)
+// POST /letter : {prompt | messages, tier(quick|default|complex|add), did?, kind?} → 편지를 SSE로 흘려보냄 (Anthropic 스트림과 같은 모양)
 // 필요한 설정: 비밀 값 ANTHROPIC_API_KEY, SUPABASE_URL, SUPABASE_SECRET_KEY (방법은 DEPLOY.md)
 // 한도 숫자(FREE_PER_DAY, IP_PER_DAY, DAILY_CAP)와 ALLOWED_ORIGINS는 wrangler.jsonc의 vars.
 import Anthropic from "@anthropic-ai/sdk";
@@ -10,6 +10,9 @@ const TIERS = {
   quick:   { model: "claude-haiku-5-5",  max_tokens: 3000,  effort: "low" },
   default: { model: "claude-sonnet-5-5", max_tokens: 8000,  effort: "low" },
   complex: { model: "claude-sonnet-5-5", max_tokens: 16000, effort: "medium" },
+  // 바로 편지 아래에 붙는 '더 깊은 풀이'(앱 runAdd). 기다림을 30초 안에 두려고 1,000자쯤으로 짧게,
+  // 첫 글자가 바로 나오게 생각 단계 없이 쓴다(Sonnet 5.5는 disabled 대신 between_tools로 끈다).
+  add:     { model: "claude-sonnet-5-5", max_tokens: 2200,  effort: "low", thinking: "between_tools" },
 };
 const MAX_CHARS = 60000;   // 프롬프트 전체 글자 수 상한
 const MAX_TURNS = 13;      // 상담 대화 최대 메시지 수
@@ -100,6 +103,7 @@ async function write(request, env, ctx) {
     messages: msgs,
     stream: true,
   };
+  if (tier.thinking) params.thinking = { type: tier.thinking };
   // Sonnet 5.5는 안전 분류기가 거절할 때 서버 쪽에서 다른 모델로 넘겨주는 fallback을 켠다.
   if (tier.model === "claude-sonnet-5-5") {
     params.betas = ["server-side-fallback-2026-07-01"];

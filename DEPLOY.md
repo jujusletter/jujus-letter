@@ -13,7 +13,7 @@
 | Cloudflare 자동 배포(Workers Builds) | 한 달 3,000분 | 한 번에 1분 안팎 |
 | Supabase | 데이터베이스 500MB, 일주일 동안 요청이 뜸하면 멈춤 | 편지 한 통에 한 줄(약 150바이트). 6시간마다 Worker가 깨워서 멈추지 않음 |
 | GitHub | 공개 저장소 무료 | |
-| **Anthropic(AI 편지)** | **무료 없음.** 쓴 만큼 낸다 | 긴 편지 한 통 약 70~100원, 오늘 운세 한 통 1~2원 |
+| **Anthropic(AI 편지)** | **무료 없음.** 쓴 만큼 낸다 | 긴 편지 한 통 약 70~100원, 오늘 운세 한 통 1~2원, 바로 편지 아래 AI 덧붙임 한 통 수십 원(어림값. 출력은 2,200토큰으로 막아 둬서 출력 값만 30원쯤이 상한) |
 
 AI 편지 키를 넣지 않아도 사이트는 0원으로 돈다. 그때 편지는 생일을 넣자마자 나오는 바로 편지(AI 없음)와, 질문을 복사해 AI 앱에 붙여넣는 방식으로 받는다.
 키를 넣으면 앱 안에서 편지가 바로 써진다. 돈이 새지 않게 하는 장치는 아래 '한도' 참고.
@@ -62,6 +62,7 @@ Mixpanel 토큰은 Cloudflare → jujus-letter → Settings → Build → Build 
 - `GET /letter` → `{ok, free}`. 앱은 이걸 보고 서버가 있으면 바로 편지, 없으면 복사·붙여넣기 방식.
 - `POST /letter` `{prompt | messages, tier, did, kind}` → 편지를 SSE로 흘려보냄 (Anthropic 스트림 그대로)
   - `quick` 오늘 운세(Haiku 5.5) / `default` 상담(Sonnet 5.5) / `complex` 편지·궁합(Sonnet 5.5)
+  - `add` 바로 편지 아래 AI 덧붙임(Sonnet 5.5, 1,000자쯤, 생각 단계 없이 바로 씀). 12/26 영은이 고른 '좋은 모델' 방식. 앱에서 한 번 '응, 붙여 줘'를 누른 사람에게만, 한 사람 편지에만 붙는다. 하루 한도는 다른 편지와 같이 센다.
   - 오류: `429 quota`(내 하루 한도) / `429 sold_out`(사이트 전체 한도) / `503 busy`(잠시 뒤 다시) / `503 down`·`store`·`no_key`(서버 쉬는 중)
 - 한 글자도 못 받고 실패한 편지는 횟수를 돌려준다.
 - 접속 주소와 기기 번호는 날마다 달라지는 해시로만 저장한다. 횟수 줄은 이틀 뒤 지운다.
@@ -69,6 +70,7 @@ Mixpanel 토큰은 Cloudflare → jujus-letter → Settings → Build → Build 
 ## 숫자 보기
 Supabase → Table Editor → `letter_daily`: 날짜별 편지 수, 사람 수, 오류, 걸린 시간, 토큰, 어림 비용(달러).
 Cloudflare → jujus-letter → Logs: 편지 서버 오류 기록.
+AI 덧붙임이 30초 안에 끝나는지: Table Editor → `letter_log`에서 `tier`가 `add`인 줄의 `first_ms`(첫 글자까지)와 `total_ms`(끝까지). 12/26 기준 진짜 키로는 아직 못 쟀다. 30초를 넘으면 `worker/letter.js`의 `add`에서 `max_tokens`를, `src/app.html` `addPrompt`의 [분량]을 같이 줄인다.
 
 후킹 질문 순위: `주소/stats.html#<코드>` 또는 Table Editor → `hook_rank` (`TRACKING.md`). `/hook`은 `SUPABASE_URL`만 있으면 돈다(secret 키가 없을 땐 `wrangler.jsonc`의 공개용 키로 `hook_` 함수 두 개만 부른다).
 
@@ -79,6 +81,7 @@ cp .dev.vars.example .dev.vars   # 값 채우기
 npm run dev                       # http://localhost:8787
 ```
 편지 서버 점검(진짜 Postgres + 가짜 Anthropic): `tests/letter.mjs` 맨 위 설명 참고.
+AI 덧붙임 점검(데이터베이스 없이 가짜 AI·가짜 횟수 서버로): `npm run build && node tests/add.mjs`.
 
 ## 나중에 붙일 것
 - 내 도메인: Cloudflare → jujus-letter → Settings → Domains & Routes. 주소가 바뀌면 브라우저에 저장된 생일·편지는 따라오지 않으니 사람이 늘기 전에 정한다.
