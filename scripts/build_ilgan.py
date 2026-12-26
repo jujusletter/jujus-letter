@@ -22,8 +22,6 @@ a.iconbtn{color:inherit}
 button.ch{cursor:pointer}
 #res{scroll-margin-top:12px}
 .nav-in{grid-template-columns:repeat(3,1fr)}
-.inp{font-size:16px}
-.inp.birth{font-size:20px}
 .paper table.manse{background:none;margin:10px 0 4px;font-family:var(--body)}
 .paper .manse th,.paper .manse td{border:none;background:none;text-align:center;padding:2px 0}
 .paper .manse th{font-weight:500;color:#8b7f7c}
@@ -33,12 +31,12 @@ button.ch{cursor:pointer}
 .fold[open]>summary{margin-bottom:14px}
 button.row{width:100%;font:inherit;text-align:left;cursor:pointer}
 .row[aria-expanded=true]{margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0;background:#FFD6E8}
-.hk{margin-bottom:10px;padding:16px 16px 14px;border:1.2px solid #161616;border-top:0;border-radius:0 0 18px 18px;background:#fff;text-align:center;animation:lvIn .28s ease-out}
-.hk p{margin:0}.hk-t{font-family:var(--point);font-size:18px;line-height:1.42;letter-spacing:-.04em}
+.hk{margin-bottom:10px;padding:16px 16px 14px;border:1.2px solid #161616;border-top:0;border-radius:0 0 var(--r) var(--r);background:#fff;text-align:center;animation:lvIn .28s ease-out}
+.hk p{margin:0}.hk-t{font-family:var(--point);font-size:18px;line-height:1.42;letter-spacing:var(--ls)}
 .hk-t b{font-weight:inherit;background:linear-gradient(transparent 58%,#FFD6E8 58%)}
 .hk .hk-y{margin-top:7px;font-size:12px;color:#6f6f6f}
 .hk .hk-o{margin-top:14px;padding-top:13px;border-top:1px dashed #bdb3ae;font-size:13px;line-height:1.45}
-.hk-o b{display:inline-block;padding:3px 13px;border-radius:99px;background:#161616;color:#fff;font-weight:500}.hk-o span{display:block;margin-top:7px}
+.hk-o b{display:inline-block;padding:3px 13px;border-radius:var(--r);background:#161616;color:#fff;font-weight:500}.hk-o span{display:block;margin-top:7px}
 .hk-a{display:inline-block;margin-top:8px;font-size:12.5px;color:#161616}
 .lace-frame{border:none;background:none;padding:0}
 '''
@@ -62,6 +60,7 @@ parts = [
     grab('function win(', '}'),
     grab('var CHARS=').replace("'art/ch/'", "ART+'ch/'"), grab('var pickC='), grab('function charById('),
     grab('function firstHTML('), grab('function pickFirst('), grab('function ilganLive('), grab('function ilganHero('),
+    grab('function tight('),
     grab_block('/* 줄바꿈 다듬기', 'var STORE_KEY'),
 ]
 assert "'+ART+'" in parts[7] and any("ART+'ch/'" in x for x in parts)
