@@ -65,7 +65,7 @@ function result(r){
   var tags=jd.tags.map(function(t){ return '<div class="star-card good"><b>'+t+'</b> <span class="w">일지 '+j+'('+jd.ani+')</span><p>'+esc(TAG[t])+'</p></div>'; }).join('');
   var notes=(r.prev!=null?'<p class="note">밤 11시 반 이후 출생이라 다음 날 일주로 봤어요. 자정 기준으로 보는 만세력이면 <b>'+pv+'일주</b>예요.</p>':'')+
     (r.cal!=='solar'?'<p class="note">양력으로는 '+r.sol[0]+'년 '+r.sol[1]+'월 '+r.sol[2]+'일이에요.</p>':'');
-  return '<div id="res"><div class="first"><div class="first-top" style="margin-bottom:12px"><div class="logo"><span class="s">Juju\'s</span><span class="p">LET<br>TER</span></div></div></div>'+hero+hooks+
+  return '<div id="res"><div class="first"><div class="first-top res-top"><svg class="flap-h" viewBox="0 0 26 24" aria-hidden="true"><path d="M13 22C5 15.5 1.5 12 1.5 7.4 1.5 4 4 1.6 7 1.6c2.6 0 4.8 1.5 6 4 1.2-2.5 3.4-4 6-4 3 0 5.5 2.4 5.5 5.800C24.5 12 21 15.5 13 22z" fill="#fff" stroke="#161616" stroke-width=".9"/></svg><div class="logo"><span class="s">Juju\'s</span><span class="p">LET<br>TER</span></div></div></div>'+hero+hooks+
     (LITE?'<details class="fold"><summary>'+gd.ko+' 일간 더 읽기</summary>':'')+
     win('result.exe', pill+notes)+
     '<div class="sec-h"><h2>Traits</h2><span class="sel">'+gd.ko+'(' +g+') = '+gd.thing+'</span></div>'+traits+
@@ -94,7 +94,7 @@ function howTo(){
 function render(){
   var body;
   if(tab==='list') body=hello()+ganList()+howTo();
-  else body=res?result(res):firstHTML('내 일간 확인하기','생일 8자리만 넣으면 바로 나와요', findForm())+(LITE?'<details class="fold"><summary>일간이 뭐예요?</summary>'+howTo()+'</details>':howTo());
+  else body=res?result(res):firstHTML('내 일간 확인하기','생일 8자리만 넣으면 바로 나와요', findForm())+(LITE?'<details class="fold"><summary>일간이 뭐예요?</summary>'+howTo()+'</details><div class="first-end" aria-hidden="true"></div>':howTo());
   $app.innerHTML=body;
   /* 첫 화면에서는 아래 메뉴를 숨겨 고르기와 생일 칸만 보이게 */
   document.querySelector('.nav').style.display=LITE||(tab==='find'&&!res)?'none':'';
@@ -128,12 +128,12 @@ function drawCard(r){
   var g=G[r.i%10], j=J[r.i%12], gd=GAN[g], jd=JI[j], ilju=g+j, kj=gd.ko[0]+jd.ko;
   var M='BookkMyungjo,"Noto Serif KR",serif', F='"Pretendard Variable",sans-serif';
   var fonts=['300 60px BookkMyungjo','400 60px "Petit Formal Script"','400 30px "Pretendard Variable"','400 30px "Noto Serif KR"'];
-  Promise.all(fonts.map(function(f){ return document.fonts.load(f,/Noto/.test(f)?'甲':'가Ju1').catch(function(){}); })).then(function(){ return Promise.all([cImg(ART+'st/card_pink.svg'),cImg(ART+ICON[g]+'.webp'),cImg(ART+'deco_rabbit_run.webp')]); }).then(function(im){
+  Promise.all(fonts.map(function(f){ return document.fonts.load(f,/Noto/.test(f)?'甲':'가Ju1').catch(function(){}); })).then(function(){ return Promise.all([cImg(ART+'st/card_dots.svg'),cImg(ART+ICON[g]+'.webp'),cImg(ART+'deco_rabbit_run.webp')]); }).then(function(im){
       var cv=document.createElement('canvas'); cv.width=1080; cv.height=1920; var c=tight(cv.getContext('2d'));
-      c.fillStyle='#F4F1EB'; c.fillRect(0,0,1080,1920);
+      c.fillStyle='#FFE1EB'; c.fillRect(0,0,1080,1920);
       var sd=11; function rnd(){ sd=(sd*16807)%2147483647; return sd/2147483647; }
-      for(var k=0;k<14000;k++){ c.fillStyle='rgba(110,90,70,'+(0.03+rnd()*0.05).toFixed(3)+')'; c.fillRect(rnd()*1080,rnd()*1920,1.6,1.6); }
-      c.fillStyle='#FFFEFA'; c.fillRect(96,236,888,1448); if(im[0]) c.drawImage(im[0],76,200);
+      for(var k=0;k<14000;k++){ c.fillStyle='rgba(214,110,140,'+(0.03+rnd()*0.05).toFixed(3)+')'; c.fillRect(rnd()*1080,rnd()*1920,1.6,1.6); }
+      c.fillStyle='#FFFFFF'; c.fillRect(96,236,888,1448); if(im[0]) c.drawImage(im[0],76,200);
       function rr(x,y,w,h,rad){ c.beginPath(); if(c.roundRect) c.roundRect(x,y,w,h,rad); else c.rect(x,y,w,h); }
       c.textAlign='center'; c.fillStyle='#161616'; c.font='400 66px "En Clair","Petit Formal Script",Georgia,serif'; c.fillText("Juju's Letter",540,150);
       c.font='600 26px '+F; var pt='MY ILGAN · '+ilju, pw=c.measureText(pt).width+56; rr(540-pw/2,358,pw,50,4); c.fillStyle='#161616'; c.fill(); c.fillStyle='#fff'; c.fillText(pt,540,392);
@@ -148,7 +148,7 @@ function drawCard(r){
       c.fillStyle='#161616'; c.font='400 34px '+F; c.fillText('2027 정미년 체감  '+stars(gd.y27),540,ty+64);
       if(im[2]) c.drawImage(im[2],860,1736,120,120);
       c.fillStyle='#161616'; c.font='400 32px '+F; c.fillText('생일만 넣으면 나오는 내 일간',540,1790);
-      c.fillStyle='#8d7a75'; c.font='500 28px '+F; c.fillText('@JUJUSLETTER',540,1846);
+      c.fillStyle='#8A5568'; c.font='500 28px '+F; c.fillText('@JUJUSLETTER',540,1846);
       try{ var el=document.getElementById('card'); if(el) el.src=cv.toDataURL('image/jpeg',.92); }catch(e){}
   });
 }

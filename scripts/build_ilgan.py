@@ -24,20 +24,23 @@ button.ch{cursor:pointer}
 .nav-in{grid-template-columns:repeat(3,1fr)}
 .paper table.manse{background:none;margin:10px 0 4px;font-family:var(--body)}
 .paper .manse th,.paper .manse td{border:none;background:none;text-align:center;padding:2px 0}
-.paper .manse th{font-weight:500;color:#8b7f7c}
-.fold{border-top:1px dashed #bdb3ae;margin:18px 0 0;padding:14px 2px 0}
-.fold>summary{cursor:pointer;list-style:none;text-align:center;font-size:13.5px;color:#5d5552}
+.paper .manse th{font-weight:500;color:#7a5866}
+.fold{border-top:1px dashed #E3B4C4;margin:18px 0 0;padding:14px 2px 0}
+.fold>summary{cursor:pointer;list-style:none;text-align:center;font-size:13.5px;color:#595959}
 .fold>summary::-webkit-details-marker{display:none}.fold>summary:after{content:' ▾'}.fold[open]>summary:after{content:' ▴'}
 .fold[open]>summary{margin-bottom:14px}
 button.row{width:100%;font:inherit;text-align:left;cursor:pointer}
-.row[aria-expanded=true]{margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0;background:#FFD6E8}
-.hk{margin-bottom:10px;padding:16px 16px 14px;border:1.2px solid #161616;border-top:0;border-radius:0 0 var(--r) var(--r);background:#fff;text-align:center;animation:lvIn .28s ease-out}
-.hk p{margin:0}.hk-t{font-family:var(--point);font-size:18px;line-height:1.42;letter-spacing:var(--ls)}
-.hk-t b{font-weight:inherit;background:linear-gradient(transparent 58%,#FFD6E8 58%)}
-.hk .hk-y{margin-top:7px;font-size:12px;color:#6f6f6f}
-.hk .hk-o{margin-top:14px;padding-top:13px;border-top:1px dashed #bdb3ae;font-size:13px;line-height:1.45}
-.hk-o b{display:inline-block;padding:3px 13px;border-radius:var(--r);background:#161616;color:#fff;font-weight:500}.hk-o span{display:block;margin-top:7px}
-.hk-a{display:inline-block;margin-top:8px;font-size:12.5px;color:#161616}
+.row[aria-expanded=true]{margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
+.row[aria-expanded=true] .check{font-size:0}.row[aria-expanded=true] .check:after{content:'닫기';font-size:12px}
+.hk{margin-bottom:12px;padding:17px 16px 15px;border:1px solid #161616;border-top:0;border-radius:0 0 var(--r) var(--r);background:#fff;animation:lvIn .28s ease-out}
+.hk p{margin:0}
+.hk-s{font-size:16.5px;font-weight:700;line-height:1.62}.hk-s span{padding:3px 8px 4px;background:#FFE1EB;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.hk .hk-t{margin-top:9px;font-family:var(--point);font-size:17px;line-height:1.5}
+.hk-t b{font-weight:inherit;color:#AD2459;font-family:var(--title);font-synthesis-weight:none}
+.hk .hk-y{margin-top:8px;font-size:12.5px;color:#6b6066}
+.hk .hk-o{display:flex;align-items:center;gap:9px;margin-top:14px;padding-top:13px;border-top:1px solid #F3C9D7;font-size:13.5px;line-height:1.4}
+.hk-o b{flex:none;padding:3px 9px 4px;background:#161616;color:#FFE1EB;font-weight:600}
+.hk-a{display:inline-block;margin-top:9px;font-size:13px;color:#161616}
 .lace-frame{border:none;background:none;padding:0}
 '''
 out_head = head + extra + '</style>\n<script src="../track.js"></script>\n<script src="../hooks.js"></script>\n' \

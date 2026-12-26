@@ -70,8 +70,10 @@ function openTaste(btn){
   var box=btn.nextElementSibling, on=btn.getAttribute('aria-expanded')==='true';
   btn.setAttribute('aria-expanded',String(!on)); box.hidden=on; if(on||box.innerHTML) return;
   var r=tasteOf(find(btn.dataset.hook).t||'love');
-  box.innerHTML='<p class="hk-t">'+esc(r.t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')+'</p><p class="hk-y">'+esc(r.y)+'</p>'+
-    '<p class="hk-o"><b>'+OPEN_DAY+' 오픈</b><span>여기까지가 한 줄 맛보기예요. 나머지는 편지로 열려요.</span></p>'+
+  /* 첫 문장 = 요약 한 줄(분홍 띠), 나머지 = 설명 (글 짜임새는 CLAUDE.md '글 짜임새') */
+  var m=/^([\s\S]*?[^0-9\s][.!?…~](?:\*\*)?)\s+([\s\S]+)$/.exec(r.t), s1=m?m[1]:r.t, s2=m?m[2]:'';
+  box.innerHTML='<p class="hk-s"><span>'+esc(s1).replace(/\*\*/g,'')+'</span></p>'+(s2?'<p class="hk-t">'+esc(s2).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')+'</p>':'')+'<p class="hk-y">'+esc(r.y)+'</p>'+
+    '<p class="hk-o"><b>'+OPEN_DAY+' 오픈</b><span>나머지는 편지로 열려요</span></p>'+
     '<a class="hk-a" href="https://www.instagram.com/jujusletter/" target="_blank" rel="noopener">@jujusletter에서 오픈 소식 보기</a>';
 }
 document.addEventListener('click',function(e){ var h=e.target.closest&&e.target.closest('[data-hook]'); if(!h) return; clicked(h.dataset.hook); if(tasteOf) openTaste(h); },true);
