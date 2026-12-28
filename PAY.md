@@ -19,7 +19,7 @@
 
 ### 등록할 주소
 - 카카오 리다이렉트 URI: `https://jujus-letter.jujusletter.workers.dev/api/login/kakao/callback`. 카카오 로그인 사용 설정 ON, 동의항목은 닉네임만.
-- 네이버 서비스 URL: `https://jujus-letter.jujusletter.workers.dev`, Callback URL: `https://jujus-letter.jujusletter.workers.dev/api/login/naver/callback`. 제공 정보는 별명만. 검수 전에는 등록한 멤버만 로그인된다.
+- 네이버 서비스 URL: `https://jujus-letter.jujusletter.workers.dev`, Callback URL: `https://jujus-letter.jujusletter.workers.dev/api/login/naver/callback`. 제공 정보는 별명만. 검수 전에는 등록한 멤버만 로그인돼서, 그동안 손님에게는 버튼을 숨긴다(`wrangler.jsonc`의 `LOGIN_HIDE`). 확인은 `/my/?login=naver`. 통과하면 `LOGIN_HIDE`를 비우고 다시 배포한다.
 - 카카오페이 플랫폼(웹 도메인): `https://jujus-letter.jujusletter.workers.dev`
 - 도메인을 바꾸면 세 곳을 다 고친다.
 
