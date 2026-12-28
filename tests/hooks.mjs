@@ -147,6 +147,7 @@ if (process.env.CODE) {
   const { ctx, page: p } = await phone();
   await p.goto(BASE + "/stats.html#" + process.env.CODE); await p.waitForSelector(".box.top");
   assert.match(await p.textContent(".box.top"), /남편복.*31\.1%/s, "100명 안 된 질문은 1등이 아님");
+  assert.match(await p.textContent("#out .f"), /900온 사람630생일 넣은 사람610자세히 본 사람201/, "맨 위 합계 = 콘텐츠별 합");
   assert.match(await p.textContent("#out"), /th1226_nampyeon.*스레드 글.*80%.*온 사람 400 · 생일 넣음 320 · 자세히 봄 300 · 질문 누름 71.*남편복/s);
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + "/stats.png", fullPage: true });
   await ctx.close();
