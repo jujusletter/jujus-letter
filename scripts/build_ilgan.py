@@ -68,6 +68,7 @@ my_css = '''
 .flow{font-size:14.5px;line-height:1.72}.flow .tg-b>p{margin:0 0 15px}.flow .tg-b>p:not(.why){font-size:14.5px;line-height:1.72;text-align:left}.flow li{font-size:14.5px;line-height:1.6}
 .paper.flow details.tg summary{font-size:18.5px;padding:14px 0 10px}.paper.flow details.tg summary::after{display:none}.paper.flow .tg-i{width:30px}
 .paper.flow blockquote{font-size:14.5px;line-height:1.55}.flow .tg-b>.why{font-size:12px;line-height:1.5}.flow .tldr-l,.flow .tldr-sc{font-size:14px}.flow .memo{font-size:14.5px}
+.flow .jm{font-family:'Pretendard Variable',Pretendard,sans-serif;font-size:.94em;font-weight:500;letter-spacing:-.06em}.flow .kp{white-space:nowrap;font-weight:600;color:#AD2459;font-family:'Pretendard Variable',Pretendard,sans-serif;font-size:.94em}
 .flow .mrow-k{font-size:19px}.flow .mrow-t b{font-size:15.5px}.flow .mrow-l p{font-size:14px!important}.paper.flow table{font-size:13.5px}
 .flow .my-toc a{font-size:14px;padding:5px 0}.flow .my-toc b{font-size:16px}
 .my-pay{display:flex;justify-content:space-between;gap:12px;font-family:var(--title);font-size:21px}.my-pay b{font-weight:400}

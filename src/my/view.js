@@ -52,7 +52,7 @@ function orders(){
 function letterView(){
   var text=letterText(reading), n=0, heads=(text.match(/^## .+$/gm)||[]).map(function(l){ return l.slice(3); });
   var toc='<nav class="my-toc" aria-label="편지 차례"><b>이 편지에 들어 있는 것</b><ol>'+heads.map(function(t,i){ return '<li><a href="#s'+(i+1)+'"><span>'+(i+1)+'</span>'+esc(t)+'</a></li>'; }).join('')+'</ol></nav>';
-  return '<button type="button" class="btn ghost" data-act="back" style="margin-bottom:14px">← 내 보관함</button><article class="paper flow">'+toc+md(text).replace(/<details class="tg"( open)?/g,function(){ return '<details id="s'+(++n)+'" class="tg" open'; })+'<div class="sign">Juju</div></article><div id="deep">'+deepHtml(reading)+'</div>';
+  return '<button type="button" class="btn ghost" data-act="back" style="margin-bottom:14px">← 내 보관함</button><article class="paper flow">'+toc+md(text).replace(/&lt;&lt; ([^.<]+)/g,function(_,t){ return '<span class="kp">&lt;&lt; '+t+'</span>'; }).replace(/ㄹㅇ|ㅈㅉ/g,'<span class="jm">$&</span>').replace(/<details class="tg"( open)?/g,function(){ return '<details id="s'+(++n)+'" class="tg" open'; })+'<div class="sign">Juju</div></article><div id="deep">'+deepHtml(reading)+'</div>';
 }
 /* ── 산 편지 아래 AI 깊은 풀이: 눌러야 AI로 보낸다. 이름과 생일 숫자는 안 보낸다(질문은 quick.js deepPrompt). 받은 글은 결제 줄에 저장돼서 다시 열면 그대로 나온다 ── */
 var deeps={};

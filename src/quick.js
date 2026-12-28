@@ -1188,7 +1188,7 @@
   function deepPrompt(c, o) {
     var f=facts(c, { now: o.now }), now=f.now, y=f.y, du=f.du, g=f.g, letter=String(o.letter||'');
     if (o.name) letter=letter.split(o.name).join('○○');
-    return (o.tone ? o.tone + '\n\n' : '')+'너는 사주 편지를 쓰는 주주다. 친한 언니처럼 반말로 쓴다. 이모지와 한자는 쓰지 않는다. 전문 용어는 바로 쉬운 말로 푼다.\n\n'+
+    return (o.tone ? o.tone + '\n\n' : '')+'너는 사주 편지를 쓰는 주주다. 친한 언니가 카톡으로 수다 떨듯 반말로 쓴다. 요즘 말(밤티, 찐, ㄹㅇ, ㅈㅉ, 킹받, 국룰, 감다살, 오히려 좋아, 사바사)은 문맥에 맞을 때만 한 문단에 하나쯤 섞고 억지로 끼우지 않는다. 이모지와 한자는 쓰지 않는다. 전문 용어는 바로 쉬운 말로 푼다.\n\n'+
       '[만세력 데이터] 앱이 절기 기준으로 계산한 값이다. 이것만 근거로 쓴다.\n성별: '+(f.F?'여':'남')+'\n'+E.toText(c).replace(/^[\s\S]*?(?=\[원국\])/,'')+
       '\n힘의 균형: 나를 돕는 기운 '+g.ratio+'% ('+(g.strong?'센 편':'약한 편')+') · 제일 필요한 오행 '+g.main+(g.excess?' · 넘치는 오행 '+g.excess:'')+
       '\n세운: '+E.seun(c,y,y+2).map(function(x){ return x.year+'년 '+x.ko+'('+x.ganTen+'/'+x.zhiTen+', '+x.unseong+')'; }).join(', ')+

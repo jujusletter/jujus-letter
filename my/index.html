@@ -859,6 +859,7 @@ button.row{width:100%;font:inherit;text-align:left;cursor:pointer}
 .flow{font-size:14.5px;line-height:1.72}.flow .tg-b>p{margin:0 0 15px}.flow .tg-b>p:not(.why){font-size:14.5px;line-height:1.72;text-align:left}.flow li{font-size:14.5px;line-height:1.6}
 .paper.flow details.tg summary{font-size:18.5px;padding:14px 0 10px}.paper.flow details.tg summary::after{display:none}.paper.flow .tg-i{width:30px}
 .paper.flow blockquote{font-size:14.5px;line-height:1.55}.flow .tg-b>.why{font-size:12px;line-height:1.5}.flow .tldr-l,.flow .tldr-sc{font-size:14px}.flow .memo{font-size:14.5px}
+.flow .jm{font-family:'Pretendard Variable',Pretendard,sans-serif;font-size:.94em;font-weight:500;letter-spacing:-.06em}.flow .kp{white-space:nowrap;font-weight:600;color:#AD2459;font-family:'Pretendard Variable',Pretendard,sans-serif;font-size:.94em}
 .flow .mrow-k{font-size:19px}.flow .mrow-t b{font-size:15.5px}.flow .mrow-l p{font-size:14px!important}.paper.flow table{font-size:13.5px}
 .flow .my-toc a{font-size:14px;padding:5px 0}.flow .my-toc b{font-size:16px}
 .my-pay{display:flex;justify-content:space-between;gap:12px;font-family:var(--title);font-size:21px}.my-pay b{font-weight:400}
@@ -1053,7 +1054,7 @@ function orders(){
 function letterView(){
   var text=letterText(reading), n=0, heads=(text.match(/^## .+$/gm)||[]).map(function(l){ return l.slice(3); });
   var toc='<nav class="my-toc" aria-label="편지 차례"><b>이 편지에 들어 있는 것</b><ol>'+heads.map(function(t,i){ return '<li><a href="#s'+(i+1)+'"><span>'+(i+1)+'</span>'+esc(t)+'</a></li>'; }).join('')+'</ol></nav>';
-  return '<button type="button" class="btn ghost" data-act="back" style="margin-bottom:14px">← 내 보관함</button><article class="paper flow">'+toc+md(text).replace(/<details class="tg"( open)?/g,function(){ return '<details id="s'+(++n)+'" class="tg" open'; })+'<div class="sign">Juju</div></article><div id="deep">'+deepHtml(reading)+'</div>';
+  return '<button type="button" class="btn ghost" data-act="back" style="margin-bottom:14px">← 내 보관함</button><article class="paper flow">'+toc+md(text).replace(/&lt;&lt; ([^.<]+)/g,function(_,t){ return '<span class="kp">&lt;&lt; '+t+'</span>'; }).replace(/ㄹㅇ|ㅈㅉ/g,'<span class="jm">$&</span>').replace(/<details class="tg"( open)?/g,function(){ return '<details id="s'+(++n)+'" class="tg" open'; })+'<div class="sign">Juju</div></article><div id="deep">'+deepHtml(reading)+'</div>';
 }
 /* ── 산 편지 아래 AI 깊은 풀이: 눌러야 AI로 보낸다. 이름과 생일 숫자는 안 보낸다(질문은 quick.js deepPrompt). 받은 글은 결제 줄에 저장돼서 다시 열면 그대로 나온다 ── */
 var deeps={};
