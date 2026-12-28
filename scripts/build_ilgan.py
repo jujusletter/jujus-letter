@@ -65,6 +65,11 @@ my_css = '''
 .my-ord .note{margin:9px 0 0}
 .my-toc{margin:0 0 22px;padding:14px 0;border-top:1.5px solid #161616;border-bottom:1.5px solid #161616}.my-toc b{display:block;margin-bottom:6px;font-family:var(--title);font-weight:400;font-size:18px}.my-toc ol{margin:0;padding:0;list-style:none}
 .my-toc a{display:flex;gap:10px;padding:6px 0;font-size:15px;line-height:1.4;color:inherit;text-decoration:none}.my-toc a span{flex:none;width:22px;color:#595959}.paper .tg{scroll-margin-top:12px}
+.flow{font-size:14.5px;line-height:1.72}.flow .tg-b>p{margin:0 0 15px}.flow .tg-b>p:not(.why){font-size:14.5px;line-height:1.72;text-align:left}.flow li{font-size:14.5px;line-height:1.6}
+.paper.flow details.tg summary{font-size:18.5px;padding:14px 0 10px}.paper.flow details.tg summary::after{display:none}.paper.flow .tg-i{width:30px}
+.paper.flow blockquote{font-size:14.5px;line-height:1.55}.flow .tg-b>.why{font-size:12px;line-height:1.5}.flow .tldr-l,.flow .tldr-sc{font-size:14px}.flow .memo{font-size:14.5px}
+.flow .mrow-k{font-size:19px}.flow .mrow-t b{font-size:15.5px}.flow .mrow-l p{font-size:14px!important}.paper.flow table{font-size:13.5px}
+.flow .my-toc a{font-size:14px;padding:5px 0}.flow .my-toc b{font-size:16px}
 .my-pay{display:flex;justify-content:space-between;gap:12px;font-family:var(--title);font-size:21px}.my-pay b{font-weight:400}
 .my-f{display:grid;gap:18px;margin:0;padding:0;background:none;border:0}.my-f .btn.ink{margin:0}
 .my-x{display:block;width:100%;margin-top:10px;padding:10px;border:0;background:none;font:inherit;font-size:14px;color:#595959;cursor:pointer}
@@ -163,6 +168,6 @@ var ART='../art/', $app=document.getElementById('app');
 '''
 os.makedirs(os.path.join(ROOT, 'my'), exist_ok=True)
 # 파는 긴 편지(7,000자 안팎)의 글 틀. core가 먼저, 나머지는 순서 상관없음
-open(os.path.join(ROOT, 'my/letter.js'), 'w', encoding='utf-8').write('\n'.join(rd('src/long/%s.js' % n) for n in ('core', 'love', 'marry', 'money', 'year', 'self')))
+open(os.path.join(ROOT, 'my/letter.js'), 'w', encoding='utf-8').write('\n'.join(rd('src/long/%s.js' % n) for n in ('core', 'love', 'marry', 'money', 'year', 'self', 'weave')))
 open(os.path.join(ROOT, 'my/index.html'), 'w', encoding='utf-8').write(my)
 print('my/index.html', len(my))
