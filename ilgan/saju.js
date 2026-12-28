@@ -451,7 +451,7 @@
     정: { img: '촛불', snipe: '상대가 흘린 말 기억했다가 챙겨주고 티는 안 내는 사람', love: '천천히 데워지는데 한 번 마음을 주면 오래 가.', scene: '상대가 지나가듯 한 말을 기억했다가 챙겨주는 쪽은 늘 너야.', type: '말투가 다정하고 연락이 꾸준한 사람', trap: '말 안 하고 서운함을 쌓다가 한꺼번에 터져', stop: '서운함을 쌓아두는 버릇', fix: '"나 이거 서운했어"를 작을 때 말하기', work: '디테일을 다듬고 한 사람씩 깊게 챙기는 일', money: '나한텐 아끼고 좋아하는 사람한텐 후해', stress: '생각이 많아져서 새벽에 깨', fact: '챙겨준 만큼 돌려받고 싶은 마음이 있어', good: '작은 걸 알아채는 섬세함' },
     무: { img: '큰 산', snipe: '좋아한다는 말 대신 데리러 가는 사람', love: '표현은 느린데 한 번 정하면 잘 안 흔들려.', scene: '좋아한다는 말 대신 데리러 가고 밥 사주는 걸로 표현해.', type: '밝게 먼저 다가와서 굳은 표정을 풀어주는 사람', trap: '속을 안 보여줘서 상대가 "나 좋아하긴 해?" 하게 돼', stop: '속마음을 숨기는 버릇', fix: '하루에 한 번은 마음을 말로 하기', work: '중심을 잡고 오래 버티는 운영·관리 일', money: '잘 안 쓰는데 한 번 쓸 때 통이 커', stress: '소화가 안 되고 몸이 무거워져', fact: '바뀌는 게 귀찮아서 참는 걸 듬직함이라고 착각해', good: '쉽게 안 흔들리는 중심' },
     기: { img: '정원 흙', snipe: '남의 일정까지 챙기다가 내 밥때 놓치는 사람', love: '챙겨주는 걸로 사랑을 표현하는 살림꾼 연애를 해.', scene: '상대 일정, 밥, 컨디션까지 네가 먼저 챙기고 있어.', type: '고맙다는 말을 잘하고 약속을 지키는 사람', trap: '다 해주고 나서 혼자 지쳐. 상대는 편해지기만 하고', stop: '다 해주고 혼자 지치는 버릇', fix: '해주기 전에 "나도 이거 받고 싶어" 먼저 말하기', work: '꼼꼼하게 길러내고 관리하는 일', money: '가계부형인데 내 사람 일엔 지갑이 열려', stress: '걱정이 꼬리를 물고 속이 더부룩해', fact: '거절 못 하는 걸 배려라고 부르고 있어', good: '사람을 길러내는 꼼꼼함' },
-    경: { img: '원석', snipe: '애매한 썸 2주 넘으면 "우리 뭐야?" 먼저 묻는 사람', love: '좋으면 좋다, 아니면 아니다가 분명해.', scene: '애매한 썸이 길어지면 "우리 뭐야?" 먼저 묻는 쪽이 너야.', type: '말이 통하고 약속에 칼같은 사람', trap: '맞는 말을 너무 맞게 해서 상대가 상처받아', stop: '맞는 말로 찌르는 버릇', fix: '팩트 전에 "네 마음은 알겠어" 한 줄 붙이기', work: '빠르게 판단하고 정리하는 일', money: '필요하면 바로 지르고 후회는 안 해', stress: '피부나 호흡기로 먼저 티가 나', fact: '차가운 게 아니라 다칠까 봐 먼저 선을 긋는 거야', good: '망설이지 않는 결단력' },
+    경: { img: '원석', snipe: '애매한 썸 2주 넘으면 "우리 뭐야?" 먼저 묻는 사람', love: '좋으면 좋다, 싫으면 싫다가 분명해.', scene: '애매한 썸이 길어지면 "우리 뭐야?" 먼저 묻는 쪽이 너야.', type: '말이 통하고 약속에 칼같은 사람', trap: '맞는 말을 너무 맞게 해서 상대가 상처받아', stop: '맞는 말로 찌르는 버릇', fix: '팩트 전에 "네 마음은 알겠어" 한 줄 붙이기', work: '빠르게 판단하고 정리하는 일', money: '필요하면 바로 지르고 후회는 안 해', stress: '피부나 호흡기로 먼저 티가 나', fact: '차가운 게 아니라 다칠까 봐 먼저 선을 긋는 거야', good: '망설이지 않는 결단력' },
     신: { img: '보석', snipe: '이모티콘 하나에 의미 세 개 읽어내는 사람', love: '기준이 높아서 아무나 안 만나고, 만나면 섬세하게 맞춰.', scene: '상대 말투 하나, 이모티콘 하나에서 의미를 읽고 있어.', type: '센스 있고 깔끔하게 표현하는 사람', trap: '작은 말에 상처받고 티 안 내다가 조용히 마음을 닫아', stop: '티 안 내고 마음을 닫는 버릇', fix: '추측하지 말고 "그 말 무슨 뜻이었어?" 물어보기', work: '감각과 정확함이 필요한 일', money: '싼 거 여러 개보다 좋은 거 하나를 사', stress: '피부가 뒤집히고 예민해져', fact: '남 평가가 무서워서 완벽한 척하는 거야', good: '뭘 해도 결과물이 예쁜 감각' },
     임: { img: '바다', snipe: '연락 잘하다가 갑자기 혼자 있고 싶어지는 사람', love: '금방 친해지고 마음도 넓은데, 묶이는 느낌이 들면 숨이 막혀.', scene: '연락 잘하다가 갑자기 혼자 있고 싶어지는 날이 있어.', type: '내 자유를 믿어주고 대화가 넓은 사람', trap: '진지한 얘기를 피해서 상대가 불안해져', stop: '진지한 얘기를 피하는 버릇', fix: '사라지기 전에 "나 오늘은 혼자 있을게" 말하기', work: '판을 크게 보고 흐름을 타는 일', money: '들어오면 흘러 나가. 통장을 쪼개야 모여', stress: '밤낮이 바뀌고 몸이 차가워져', fact: '쿨한 게 아니라 책임지는 게 부담스러운 거야', good: '큰 그림을 보는 눈' },
     계: { img: '비', snipe: '혼자 상상으로 결론까지 내놓고 말은 안 하는 사람', love: '조용히 스며들고, 상대 기분을 먼저 알아채.', scene: '상대가 말 안 해도 표정만 보고 "무슨 일 있어?" 하는 사람이야.', type: '말하지 않아도 알아주고 안정감 있는 사람', trap: '혼자 상상으로 결론까지 내고 상대한텐 말을 안 해', stop: '혼자 결론 내는 버릇', fix: '머릿속 시나리오 말고 실제로 물어보기', work: '관찰하고 분석해서 조용히 완성하는 일', money: '불안해서 모으는 편인데 가끔 감정 소비가 나와', stress: '체력이 훅 꺼지고 걱정이 늘어', fact: '배려가 아니라 부딪히기 싫어서 피하는 거야', good: '말 안 해도 알아채는 직감' }
@@ -1206,8 +1206,8 @@
     c11: [['work', 'people', 'money'], 3, '먼저 뜨끔 셋', ''],
     fact: [['self', 'love', 'people', 'work', 'money'], 4, '뜨끔 포인트 넷', '돌려 말 안 할게. 몇 개 맞는지 세어 봐']
   };
-  function hitSec(f, kind) {
-    var cfg = HIT_FOR[kind]; if (!cfg) return '';
+  function hitSec(f, kind, cfg) {
+    cfg = cfg || HIT_FOR[kind]; if (!cfg) return '';
     var hs = pickHits(f, cfg[0], cfg[1], cfg[4]); if (hs.length < 2) return '';
     return sec.apply(null, [cfg[2], cfg[3]].concat(hs.map(function (h) { return card(h.h, h.t, '', hitWhy(h)); })));
   }
@@ -1642,5 +1642,10 @@
     if (id === 's_new' + (y + 1)) return 'new'; if (id === 's_new' + y) return 'left';
     return ({ s_month: 'month', s_fact: 'fact', s_money: 'money', s_reunion: 'reunion' })[id] || null;
   }
-  root.JujuQuick = { deepPrompt: deepPrompt, letter: letter, answer: answer, taste: function (c, topic) { return taste(facts(c), topic); }, hits: function (c, kinds) { var f = facts(c), o = { all: hitList(f) }; (kinds || []).forEach(function (k) { o[k] = HIT_FOR[k] ? pickHits(f, HIT_FOR[k][0], HIT_FOR[k][1], HIT_FOR[k][4]) : []; }); return o; }, kindOf: kindOf, kinds: Object.keys(KINDS), charm: function (c) { return charm(facts(c)); }, goodDays: function (c, n, love, now) { return goodDays(facts(c, { now: now }), n, love); } };
+  /* 산 편지(src/long/)가 같은 표와 계산을 쓰게 꺼내 둔 것 */
+  var kit = { E: E, G: G, GRP: GRP, T: T, UNS: UNS, DZ: DZ, STAR: STAR, STAR_PCT: STAR_PCT, ELX: ELX, EL_NAT: EL_NAT, ROLE: ROLE, STATUS: STATUS, LH: LH, CH: CH,
+    facts: facts, card: card, sec: sec, why: why, sc: sc, flow: flow, loveFlow: loveFlow, loveMonths: loveMonths, next12: next12, ym: ym, isSp: isSp, spName: spName, spYears: spYears, yearsBy: yearsBy, yl: yl, monthMix: monthMix,
+    pairIn: pairIn, grp: grp, jong: jong, jo: jo, tone: tone, hello: hello, unsTxt: unsTxt, partners: partners, zhiElOf: zhiElOf, ganElOf: ganElOf, elsLine: elsLine, daeunRow: daeunRow,
+    hitBlock: function (f, kind, n, title, facets) { var cfg = HIT_FOR[kind] || [facets, n, title, '']; return hitSec(f, kind, [facets || cfg[0], n, title, cfg[3], cfg[4]]); } };
+  root.JujuQuick = { kit: kit, deepPrompt: deepPrompt, letter: letter, answer: answer, taste: function (c, topic) { return taste(facts(c), topic); }, hits: function (c, kinds) { var f = facts(c), o = { all: hitList(f) }; (kinds || []).forEach(function (k) { o[k] = HIT_FOR[k] ? pickHits(f, HIT_FOR[k][0], HIT_FOR[k][1], HIT_FOR[k][4]) : []; }); return o; }, kindOf: kindOf, kinds: Object.keys(KINDS), charm: function (c) { return charm(facts(c)); }, goodDays: function (c, n, love, now) { return goodDays(facts(c, { now: now }), n, love); } };
 })(typeof window !== 'undefined' ? window : this);

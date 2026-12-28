@@ -63,6 +63,8 @@ my_css = '''
 .my-ord{border:1.5px solid #161616;border-radius:var(--r);background:#fff;padding:14px;margin-bottom:10px}.my-ord.now{background:#FFE1EB}
 .my-ord-t{display:flex;align-items:center;gap:12px;margin-bottom:12px}.my-ord-t .t{flex:1;min-width:0}.my-ord-t .t b{display:block;font-family:var(--title);font-weight:400;font-size:18px}.my-ord-t .t span{font-size:13px;color:#595959}
 .my-ord .note{margin:9px 0 0}
+.my-toc{margin:0 0 22px;padding:14px 0;border-top:1.5px solid #161616;border-bottom:1.5px solid #161616}.my-toc b{display:block;margin-bottom:6px;font-family:var(--title);font-weight:400;font-size:18px}.my-toc ol{margin:0;padding:0;list-style:none}
+.my-toc a{display:flex;gap:10px;padding:6px 0;font-size:15px;line-height:1.4;color:inherit;text-decoration:none}.my-toc a span{flex:none;width:22px;color:#595959}.paper .tg{scroll-margin-top:12px}
 .my-pay{display:flex;justify-content:space-between;gap:12px;font-family:var(--title);font-size:21px}.my-pay b{font-weight:400}
 .my-f{display:grid;gap:18px;margin:0;padding:0;background:none;border:0}.my-f .btn.ink{margin:0}
 .my-x{display:block;width:100%;margin-top:10px;padding:10px;border:0;background:none;font:inherit;font-size:14px;color:#595959;cursor:pointer}
@@ -148,6 +150,7 @@ my = my_head + extra + my_css + '</style>\n<script src="../track.js"></script>\n
 <div class="toast" id="toast" role="status"></div>
 <script src="../ilgan/lunar.min.js"></script>
 <script src="../ilgan/saju.js"></script>
+<script src="letter.js"></script>
 <script>
 (function(){
 'use strict';
@@ -159,5 +162,7 @@ var ART='../art/', $app=document.getElementById('app');
 </html>
 '''
 os.makedirs(os.path.join(ROOT, 'my'), exist_ok=True)
+# 파는 긴 편지(7,000자 안팎)의 글 틀. core가 먼저, 나머지는 순서 상관없음
+open(os.path.join(ROOT, 'my/letter.js'), 'w', encoding='utf-8').write('\n'.join(rd('src/long/%s.js' % n) for n in ('core', 'love', 'marry', 'money', 'year', 'self')))
 open(os.path.join(ROOT, 'my/index.html'), 'w', encoding='utf-8').write(my)
 print('my/index.html', len(my))

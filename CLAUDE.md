@@ -23,6 +23,9 @@
   - 문장은 전부 이 파일의 표(`G` 일간, `GRP` 십성 묶음, `T` 운의 십성, `STAGE` 인생 구간 등)에서 나온다. 고친 뒤엔 `node scripts/quick_check.cjs`.
   - 뜨끔 포인트(12/26): 편지 맨 위 '한눈에 보기' 바로 아래에 그 사람 사주에서만 걸리는 장면 문장을 붙인다(`hitSec`, 편지별 설정 `HIT_FOR`). 재료는 일주 60개 표 `IJ`(성격·연애 한 줄씩), 일지 십성 `ZT`(일·돈·사람), 월지 십성 `MZ`(밖에서의 얼굴), 시간 십성 `HG`(속마음), 그리고 `hitList`의 규칙(십성 조합·신살·원국 합충·오행 쏠림). `pickHits`가 일주·월지·시간 문장은 한 편지에 하나씩만 쓰고 나머지는 드문 규칙부터 채운다. 누구에게나 맞는 말은 넣지 않고, 규칙마다 근거를 같이 보여 준다.
   - 숫자는 전부 세어 본 값: 신살 희귀도(`STAR_PCT`, `CHARM_PCT`)는 `node scripts/quick_check.cjs stats`, 뜨끔 규칙 비율(`HIT_PCT`, "100명 중 N명쯤")은 `node scripts/quick_check.cjs hits`. 규칙을 고치거나 더하면 다시 세어서 표를 바꾼다. 지어낸 숫자를 넣지 않는다.
+- `src/long/` : 800원에 파는 긴 편지(12/28 영은 "7000자 정도", 첫 버전 앱의 항목 구조를 되살림). `JujuQuick.long(kind, chart, opts)`, kind 5종(`c5` 연애, `c6` 결혼, `money`, `new` 신년, `c1` 내 사주). 바로 편지를 뼈대로 항목을 더 붙이고 AI는 안 쓴다. `core.js`가 먼저, `build_ilgan.py`가 `my/letter.js`로 합쳐 `/my/`에서만 쓴다(무료 화면엔 안 실림).
+  - 고친 뒤 `node scripts/long_check.cjs 200`(오류·같은 문장 반복·글자 수), 읽어 보려면 `node scripts/long_check.cjs show c5 F`. 상품 설명(`worker/items.js`)이 "6,000자 넘게"라고 하니 최소 글자 수가 6,000 밑으로 내려가면 안 된다.
+  - 달·해가 되풀이되는 표는 문장을 여러 벌 두고 `turn()`으로 돌려 쓴다.
 - `src/lunar.min.js` : 만세력 라이브러리.
 - `src/buildweb.py` : 네 파일(app·engine·quick·lunar)을 합쳐 `src/web/index.html` 생성. 맨 위 `LETTER_API='/letter'`(서버 없으면 앱이 복사·붙여넣기 방식으로 자동 전환), `LETTER_API_ALT`(예전 GitHub Pages 주소에서 대신 부를 Cloudflare 편지 서버 주소).
 - `worker/` : Cloudflare Worker. `index.js`(/letter만 맡고 나머지는 화면 파일), `letter.js`(편지 서버: 모델·SYSTEM·한도 확인, Anthropic 스트림을 그대로 넘김. 글자마다 다시 싸면 무료 플랜 CPU 10ms를 넘는다), `store.js`(Supabase에 하루 횟수·편지 기록).

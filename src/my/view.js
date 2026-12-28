@@ -50,12 +50,13 @@ function orders(){
         (o.refundable?'<p class="note">열고 나면 단순 변심으로는 환불되지 않아요. 아직 안 열었으면 <button type="button" class="my-a" data-refund="'+o.id+'">환불하기</button></p>':''))+'</div>'; }).join('')+'</div>';
 }
 function letterView(){
-  var text=letterText(reading);
-  return '<button type="button" class="btn ghost" data-act="back" style="margin-bottom:14px">← 내 보관함</button><article class="paper">'+md(text).replace(/<details class="tg"( open)?/g,'<details class="tg" open')+'<div class="sign">Juju</div></article><div id="deep">'+deepHtml(reading)+'</div>';
+  var text=letterText(reading), n=0, heads=(text.match(/^## .+$/gm)||[]).map(function(l){ return l.slice(3); });
+  var toc='<nav class="my-toc" aria-label="편지 차례"><b>이 편지에 들어 있는 것</b><ol>'+heads.map(function(t,i){ return '<li><a href="#s'+(i+1)+'"><span>'+(i+1)+'</span>'+esc(t)+'</a></li>'; }).join('')+'</ol></nav>';
+  return '<button type="button" class="btn ghost" data-act="back" style="margin-bottom:14px">← 내 보관함</button><article class="paper">'+toc+md(text).replace(/<details class="tg"( open)?/g,function(){ return '<details id="s'+(++n)+'" class="tg" open'; })+'<div class="sign">Juju</div></article><div id="deep">'+deepHtml(reading)+'</div>';
 }
 /* ── 산 편지 아래 AI 깊은 풀이: 눌러야 AI로 보낸다. 이름과 생일 숫자는 안 보낸다(질문은 quick.js deepPrompt). 받은 글은 결제 줄에 저장돼서 다시 열면 그대로 나온다 ── */
 var deeps={};
-function letterText(o){ return JujuQuick.letter(o.kind, chart(o.person), {now:new Date(o.now||o.paid_at)}); }
+function letterText(o){ return JujuQuick.long(o.kind, chart(o.person), {now:new Date(o.now||o.paid_at)}); }
 var DEEP_ERR={wait:'앞에서 쓰던 풀이가 아직 안 끝났어. 1분 뒤에 다시 눌러 줘.', used:'세 번 다 끊겼어. 미안해. 맨 아래 연락처로 알려 주면 바로 봐 줄게.', down:'지금은 깊은 풀이를 못 쓰고 있어. 산 편지는 그대로 있으니까 나중에 다시 열어 봐 줘.'};
 function deepHtml(o){
   var st=deeps[o.id]||{}, head='<div class="add-h"><b>주주가 더 깊게 읽어 봤어</b></div>', paper=function(t){ return '<article class="paper">'+md(t).replace(/<details class="tg"( open)?/g,'<details class="tg" open')+'</article>'; };
@@ -70,7 +71,7 @@ async function deepRun(o){
   var st=deeps[o.id]={on:true, text:''}, raf=0, fail=function(k){ deeps[o.id]={err:k}; }; deepPaint(o);
   try{
     var x=conf.items.find(function(i){ return i.id===o.item; })||{};
-    var r=await fetch('/api/pay/deep',{method:'POST',credentials:'same-origin',headers:{'content-type':'text/plain'},body:JSON.stringify({o:o.id, prompt:JujuQuick.deepPrompt(chart(o.person),{title:x.name||o.item_name, letter:letterText(o), name:o.person.name, now:new Date(o.now||o.paid_at)})})});
+    var r=await fetch('/api/pay/deep',{method:'POST',credentials:'same-origin',headers:{'content-type':'text/plain'},body:JSON.stringify({o:o.id, prompt:JujuQuick.deepPrompt(chart(o.person),{title:x.name||o.item_name, letter:letterText(o).replace(/^(\||근거:).*\n?/gm,''), name:o.person.name, now:new Date(o.now||o.paid_at)})})});
     if(/json/.test(r.headers.get('content-type')||'')){ var j=await r.json(); j.status_=r.status; if(j.text){ o.deep=j.text; delete deeps[o.id]; } else { fail(j.error); if(lost(j)) return; } }
     else {
       var rd=r.body.getReader(), dec=new TextDecoder(), buf='', stop='';
