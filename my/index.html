@@ -1164,7 +1164,7 @@ window.addEventListener('pageshow',function(e){ if(e.persisted){ busy=false; clo
 /* 일간 찾기에서 '저장해 두기'를 누르고 온 사람: 로그인하면 바로 저장 */
 var save=M.taken();
 $app.innerHTML=hello('불러오는 중이에요');
-M.config.then(function(c){ conf=c; return reload(); }).then(function(){
+M.config.then(function(c){ conf=c; var h=qs.get('login'); if(h&&(c.hidden||[]).indexOf(h)>=0) c.login=c.login.concat(h); return reload(); }).then(function(){
   var err=qs.get('e'); if(err) say(err);
   if(me.member&&save) return savePerson(save).then(function(id){ if(id){ save=null; toast('저장했어요'); } });
   if(location.hash==='#shop'){ var s=document.getElementById('shop'); if(s) s.scrollIntoView(); }

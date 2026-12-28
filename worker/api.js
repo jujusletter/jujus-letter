@@ -51,6 +51,8 @@ const payMode = (env) => {
   return m === "test" || (m === "live" && env.KAKAOPAY_CID) ? m : "off";
 };
 const providers = (env) => (hasStore(env) ? Object.keys(LOGIN).filter((k) => env[LOGIN[k].id] && env[LOGIN[k].secret]) : []);
+// 손님에게는 버튼을 안 보이는 로그인 (네이버 검수 전). 우리는 /my/?login=naver 로 본다
+const hidden = (env) => String(env.LOGIN_HIDE || "").split(",").map((x) => x.trim());
 function biz(env) {
   try {
     const b = JSON.parse(env.BIZ_INFO || "{}"), out = {};
@@ -206,7 +208,7 @@ export async function handleApi(request, env, ctx) {
   const url = new URL(request.url), path = url.pathname.slice(5).replace(/\/$/, ""), get = request.method === "GET";
   try {
     if (get) {
-      if (path === "config") return json(200, { login: providers(env), pay: payMode(env), biz: biz(env), items: ITEMS, deep: hasStore(env) && hasAI(env) }, NO);
+      if (path === "config") return json(200, { login: providers(env).filter((k) => !hidden(env).includes(k)), hidden: providers(env).filter((k) => hidden(env).includes(k)), pay: payMode(env), biz: biz(env), items: ITEMS, deep: hasStore(env) && hasAI(env) }, NO);
       let m;
       if ((m = path.match(/^login\/(kakao|naver)$/))) return loginStart(url, env, m[1]);
       if ((m = path.match(/^login\/(kakao|naver)\/callback$/))) return await loginEnd(request, url, env, m[1]);

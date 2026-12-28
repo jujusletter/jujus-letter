@@ -65,7 +65,7 @@ try {
   await sql("delete from public.member; delete from public.pay_order");
   for (let i = 0; ; i++) { try { if ((await api("config")).ok) break; } catch {} if (i > 120) throw new Error("wrangler dev가 안 켜짐"); await W(500); }
   // ── 서버만 ──
-  const conf = await (await api("config")).json(); assert.deepEqual(conf.login, ["kakao", "naver"]); assert.equal(conf.pay, "test"); assert.ok(conf.items.length >= 3);
+  const conf = await (await api("config")).json(); assert.deepEqual(conf.login, ["kakao"]); assert.deepEqual(conf.hidden, ["naver"]); assert.equal(conf.pay, "test"); assert.ok(conf.items.length >= 3);
   assert.ok(!JSON.stringify(conf).includes("sec\"") && !JSON.stringify(conf).includes("devkey"), "키가 새지 않는다");
   assert.deepEqual(await (await api("me")).json(), { member: null });
   assert.equal((await api("login/kakao")).headers.get("location"), "/my/?e=agree", "동의 없이는 시작 안 함");
@@ -130,7 +130,7 @@ try {
   // 결제 취소하고 돌아오기
   t = await buy("self"); pays[t].leave = 1; assert.equal(await back(t), "/my/?e=paystop");
   // 남의 편지·정보는 못 연다 (네이버로 로그인한 다른 사람)
-  const [c2, p2] = await open(); await p2.goto(`${BASE}/my/`); await p2.check("#ok"); await p2.click("[data-login=naver]"); await p2.waitForSelector("[data-act=logout]"); assert.equal(seen.token.get("state") !== null, true);
+  const [c2, p2] = await open(); await p2.goto(`${BASE}/my/`); await p2.waitForSelector("[data-login=kakao]"); assert.equal(await p2.locator("[data-login=naver]").count(), 0, "검수 전 네이버 버튼은 숨김"); await p2.goto(`${BASE}/my/?login=naver`); await p2.check("#ok"); await p2.click("[data-login=naver]"); await p2.waitForSelector("[data-act=logout]"); assert.equal(seen.token.get("state") !== null, true);
   const other = `__Host-jl_s=${(await c2.cookies()).find((c) => c.name === "__Host-jl_s").value}`;
   assert.equal((await post("pay/open", { o: id }, other))[0], 409); assert.equal((await post("pay/deep", { o: id, prompt: "x" }, other))[0], 409); assert.equal((await post("pay/deep/save", { o: id, text: "가".repeat(100) }, other))[0], 409); await post("person/delete", { id: person }, other); assert.equal((await me()).people.length, 1);
   assert.equal((await post("person", { id: person, name: "도둑", birth: "19900101", cal: "solar" }, other))[0], 409);
