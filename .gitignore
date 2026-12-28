@@ -4,3 +4,6 @@ node_modules/
 src/web/
 dist/
 __pycache__/
+toss/dist/
+*.ait
+toss/dist-shots/
