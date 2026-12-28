@@ -13,10 +13,22 @@ const MOCK = 8797, PORT = 8798, BASE = `http://localhost:${PORT}`, M = `http://l
 const run = promisify(execFile), lit = (v) => (v === null ? "null" : `'${String(typeof v === "object" ? JSON.stringify(v) : v).replace(/'/g, "''")}'`);
 const sql = async (q) => (await run("psql", [PGURL, "-Atq", "-v", "ON_ERROR_STOP=1", "-c", `set role service_role; ${q}`])).stdout.trim();
 let user = { kakao: { id: 111, nick: "영" }, naver: { id: "nv-1", nick: "네이버영" } }, seen = {}, approve = "ok", cancel = "ok", pays = {}, n = 0, approves = 0;
+const ai = { mode: "ok", calls: 0 }, logs = [], DEEP = "### 일지 자수가 월지와 부딪혀서 말이 먼저 나가\n\n" + "회의에서 참던 말이 **2027년 봄**에 먼저 튀어나와. 하루 뒤에 보내. ".repeat(6) + "\n근거: 일지 자 · 월지 사\n!! 하루만 묵혀.";
 const mock = http.createServer(async (req, res) => {
   const chunks = []; for await (const c of req) chunks.push(c);
   const raw = Buffer.concat(chunks).toString(), u = new URL(req.url, M), out = (s, b, h = {}) => { res.writeHead(s, { "content-type": "application/json", ...h }); res.end(b === undefined ? "" : JSON.stringify(b)); };
   try {
+    if (u.pathname === "/rest/v1/letter_log") { logs.push(JSON.parse(raw)); return out(201); }
+    if (u.pathname === "/v1/messages") {                      // 가짜 AI
+      ai.calls++; ai.body = JSON.parse(raw);
+      if (ai.mode === "broke") return out(400, { type: "error", error: { type: "invalid_request_error", message: "low credit" } });
+      res.writeHead(200, { "content-type": "text/event-stream" }); const ev = (o) => res.write(`event: ${o.type}\ndata: ${JSON.stringify(o)}\n\n`);
+      ev({ type: "message_start", message: { id: "m", model: ai.body.model, role: "assistant", content: [], usage: { input_tokens: 4000, output_tokens: 1 } } });
+      const t = ai.mode === "cut" ? DEEP.slice(0, 120) : DEEP;
+      for (let i = 0; i < t.length; i += 20) { ev({ type: "content_block_delta", index: 0, delta: { type: "text_delta", text: t.slice(i, i + 20) } }); await new Promise((r) => setTimeout(r, 10)); }
+      if (ai.mode !== "cut") { ev({ type: "message_delta", delta: { stop_reason: "end_turn" }, usage: { output_tokens: 900 } }); ev({ type: "message_stop" }); }
+      return res.end();
+    }
     if (u.pathname.startsWith("/rest/v1/rpc/")) {             // Supabase 흉내: 함수를 진짜 Postgres에서 부른다
       assert.equal(req.headers.apikey, "sb_secret_test");
       const args = Object.entries(JSON.parse(raw)).map(([k, v]) => `${k} => ${lit(v)}`).join(", ");
@@ -44,7 +56,7 @@ const mock = http.createServer(async (req, res) => {
     out(404, {});
   } catch (e) { console.error("mock", u.pathname, e.message); out(500, { message: e.message }); }
 }).listen(MOCK);
-const vars = { PARTNER_BASE: M, SUPABASE_URL: M, SUPABASE_SECRET_KEY: "sb_secret_test", KAKAO_REST_KEY: "kid", KAKAO_CLIENT_SECRET: "sec", NAVER_CLIENT_ID: "nid", NAVER_CLIENT_SECRET: "sec", KAKAOPAY_SECRET_KEY: "devkey", PAY_MODE: "test", BIZ_INFO: JSON.stringify({ name: "주주스레터", owner: "홍길동", no: "000-00-00000", addr: "서울시 어딘가 1", tel: "000-0000-0000", mail: "a@example.com" }) };
+const vars = { ANTHROPIC_API_KEY: "sk-ant-test", ANTHROPIC_BASE_URL: M, PARTNER_BASE: M, SUPABASE_URL: M, SUPABASE_SECRET_KEY: "sb_secret_test", KAKAO_REST_KEY: "kid", KAKAO_CLIENT_SECRET: "sec", NAVER_CLIENT_ID: "nid", NAVER_CLIENT_SECRET: "sec", KAKAOPAY_SECRET_KEY: "devkey", PAY_MODE: "test", BIZ_INFO: JSON.stringify({ name: "주주스레터", owner: "홍길동", no: "000-00-00000", addr: "서울시 어딘가 1", tel: "000-0000-0000", mail: "a@example.com" }) };
 const dev = spawn("npx", ["wrangler", "dev", "--port", String(PORT), "--ip", "127.0.0.1", ...Object.entries(vars).flatMap(([k, v]) => ["--var", `${k}:${v}`])], { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, CI: "1" }, detached: true });
 let log = ""; dev.stdout.on("data", (d) => (log += d)); dev.stderr.on("data", (d) => (log += d));
 const W = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -90,6 +102,15 @@ try {
   await p.click("[data-buy=love]"); await p.check("#payok"); await p.click("[data-act=pay]"); await W(800); assert.equal(n, 1);
   // 편지 열기 → 환불 버튼 사라짐
   await p.click(`[data-open='${id}']`); await p.waitForSelector("article.paper"); assert.ok((await p.innerText("article.paper")).length > 1200); await shot(p, "7_letter");
+  // AI 깊은 풀이: 누르기 전엔 안 보냄 → 키가 막히면 횟수를 돌려줌 → 끊기면 1분 쉬고 → 받으면 저장, 다시 열면 그대로
+  const again = () => sql("update public.pay_order set deep_at = now() - interval '2 minutes'"), tries = () => sql(`select deep_tries from public.pay_order where id = '${id}'`);
+  assert.equal(ai.calls, 0); ai.mode = "broke"; await p.click("[data-act=deep]"); await p.waitForFunction(() => /못\s쓰고\s있어/.test(document.querySelector("#deep")?.textContent)); await W(300); assert.equal(await tries(), "0");
+  ai.mode = "cut"; await p.click("[data-act=deep]"); await p.waitForFunction(() => /못\s받았어/.test(document.querySelector("#deep")?.textContent)); assert.equal(await tries(), "1");
+  let calls = ai.calls; await p.click("[data-act=deep]"); await p.waitForFunction(() => /안\s끝났어/.test(document.querySelector("#deep")?.textContent)); assert.equal(ai.calls, calls, "쓰는 중에는 또 안 부름");
+  await again(); ai.mode = "ok"; await p.click("[data-act=deep]"); await p.waitForFunction(() => /AI가\s쓴\s풀이야/.test(document.querySelector("#deep")?.textContent)); await W(500); await shot(p, "7b_deep");
+  assert.equal(ai.body.model, "claude-sonnet-5-5"); const sent = JSON.stringify(ai.body); assert.ok(!/하린|20001103|2000[.년-]|11월 3일|22:10/.test(sent), "AI에 이름·생일 숫자를 안 보냄"); assert.match(sent, /연애운 편지/); assert.match(sent, /원국/);
+  assert.equal(await sql(`select deep like '###%' from public.pay_order where id = '${id}'`), "t"); assert.ok(logs.every((l) => l.tier === "deep" && l.who === null)); assert.equal(logs.at(-1).status, "ok");
+  calls = ai.calls; await p.click("[data-act=back]"); await p.click(`[data-open='${id}']`); await p.waitForFunction(() => /AI가\s쓴\s풀이야/.test(document.querySelector("#deep")?.textContent)); assert.equal(await p.locator("[data-act=deep]").count(), 0);
   await p.click("[data-act=back]"); await p.waitForSelector("[data-open]"); assert.equal(await p.locator("[data-refund]").count(), 0);
   const cookie = `__Host-jl_s=${ck.value}`, post = async (path, body, c = cookie) => { const r = await api(path, { method: "POST", headers: { origin: BASE, cookie: c }, body: JSON.stringify(body) }); return [r.status, await r.json()]; };
   const me = async () => (await api("me", { headers: { cookie } })).json(), person = (await me()).people[0].id;
@@ -97,8 +118,9 @@ try {
   const buy = async (item) => { const [s, r] = await post("pay/ready", { item, person, agree: true }); assert.equal(s, 200, JSON.stringify(r)); return new URL(r.url).searchParams.get("tid"); };
   const back = async (tid) => { const r = await fetch(`${M}/pay?tid=${tid}`, { redirect: "manual" }); return (await fetch(r.headers.get("location"), { redirect: "manual" })).headers.get("location"); };
   const order = async (tid) => (await me()).orders.find((o) => o.id === pays[tid].partner_order_id);
+  assert.deepEqual((await post("pay/deep", { o: id, prompt: "x" }))[1], { text: DEEP.trim() }); assert.equal(ai.calls, calls, "저장된 풀이는 다시 안 씀");
   // 열기 전 환불: 결제사가 거절하면 그대로, 되면 환불됨
-  let t = await buy("year"); await back(t); cancel = "refuse"; assert.equal((await post("pay/refund", { o: pays[t].partner_order_id }))[0], 502); assert.equal((await order(t)).status, "paid");
+  let t = await buy("year"); await back(t); assert.equal((await post("pay/deep", { o: pays[t].partner_order_id, prompt: "x" }))[0], 409, "안 연 편지는 못 받음"); cancel = "refuse"; assert.equal((await post("pay/refund", { o: pays[t].partner_order_id }))[0], 502); assert.equal((await order(t)).status, "paid");
   cancel = "ok"; assert.equal((await post("pay/refund", { o: pays[t].partner_order_id }))[0], 200); assert.equal((await order(t)).status, "canceled"); assert.equal((await post("pay/open", { o: pays[t].partner_order_id }))[0], 409);
   // 결제 거절
   approve = "refuse"; t = await buy("marry"); assert.equal(await back(t), "/my/?e=payfail"); assert.equal(await order(t), undefined);
@@ -110,7 +132,7 @@ try {
   // 남의 편지·정보는 못 연다 (네이버로 로그인한 다른 사람)
   const [c2, p2] = await open(); await p2.goto(`${BASE}/my/`); await p2.check("#ok"); await p2.click("[data-login=naver]"); await p2.waitForSelector("[data-act=logout]"); assert.equal(seen.token.get("state") !== null, true);
   const other = `__Host-jl_s=${(await c2.cookies()).find((c) => c.name === "__Host-jl_s").value}`;
-  assert.equal((await post("pay/open", { o: id }, other))[0], 409); await post("person/delete", { id: person }, other); assert.equal((await me()).people.length, 1);
+  assert.equal((await post("pay/open", { o: id }, other))[0], 409); assert.equal((await post("pay/deep", { o: id, prompt: "x" }, other))[0], 409); assert.equal((await post("pay/deep/save", { o: id, text: "가".repeat(100) }, other))[0], 409); await post("person/delete", { id: person }, other); assert.equal((await me()).people.length, 1);
   assert.equal((await post("person", { id: person, name: "도둑", birth: "19900101", cal: "solar" }, other))[0], 409);
   assert.equal((await post("pay/ready", { item: "love", person, agree: true }, other))[0], 409);
   for (const b of [{ birth: "20010231", cal: "solar" }, { birth: "abc", cal: "solar" }, { birth: "20010101", cal: "x" }]) assert.equal((await post("person", b, other))[0], 400);
@@ -124,7 +146,7 @@ try {
   // 탈퇴: 정보는 지우고 결제 기록만 남긴다
   await p.click("[data-act=leave]"); await p.click("[data-act=leave]"); await p.waitForSelector("[data-login]");
   assert.equal(await sql("select count(*) from member where provider = 'kakao'"), "0"); assert.equal(await sql("select count(*) from member_person where info ->> 'name' = '하린'"), "0");
-  assert.equal(await sql("select count(*) || '/' || count(person) || '/' || count(member_id) from pay_order"), "3/0/0");
+  assert.equal(await sql("select count(*) || '/' || count(person) || '/' || count(member_id) || '/' || count(deep) from pay_order"), "3/0/0/0");
   await sql("select public.member_cleanup()");
   assert.deepEqual(errs, []); await browser.close(); console.log("로그인·내 정보·결제 점검 통과");
 } catch (e) { console.error(log.slice(-2500)); console.error(e); process.exitCode = 1; }

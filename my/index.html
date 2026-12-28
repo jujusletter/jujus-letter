@@ -1043,8 +1043,39 @@ function orders(){
         (o.refundable?'<p class="note">열고 나면 단순 변심으로는 환불되지 않아요. 아직 안 열었으면 <button type="button" class="my-a" data-refund="'+o.id+'">환불하기</button></p>':''))+'</div>'; }).join('')+'</div>';
 }
 function letterView(){
-  var o=reading, c=chart(o.person), text=JujuQuick.letter(o.kind, c, {now:new Date(o.now||o.paid_at)});
-  return '<button type="button" class="btn ghost" data-act="back" style="margin-bottom:14px">← 내 보관함</button><article class="paper">'+md(text).replace(/<details class="tg"( open)?/g,'<details class="tg" open')+'<div class="sign">Juju</div></article>';
+  var text=letterText(reading);
+  return '<button type="button" class="btn ghost" data-act="back" style="margin-bottom:14px">← 내 보관함</button><article class="paper">'+md(text).replace(/<details class="tg"( open)?/g,'<details class="tg" open')+'<div class="sign">Juju</div></article><div id="deep">'+deepHtml(reading)+'</div>';
+}
+/* ── 산 편지 아래 AI 깊은 풀이: 눌러야 AI로 보낸다. 이름과 생일 숫자는 안 보낸다(질문은 quick.js deepPrompt). 받은 글은 결제 줄에 저장돼서 다시 열면 그대로 나온다 ── */
+var deeps={};
+function letterText(o){ return JujuQuick.letter(o.kind, chart(o.person), {now:new Date(o.now||o.paid_at)}); }
+var DEEP_ERR={wait:'앞에서 쓰던 풀이가 아직 안 끝났어. 1분 뒤에 다시 눌러 줘.', used:'세 번 다 끊겼어. 미안해. 맨 아래 연락처로 알려 주면 바로 봐 줄게.', down:'지금은 깊은 풀이를 못 쓰고 있어. 산 편지는 그대로 있으니까 나중에 다시 열어 봐 줘.'};
+function deepHtml(o){
+  var st=deeps[o.id]||{}, head='<div class="add-h"><b>주주가 더 깊게 읽어 봤어</b></div>', paper=function(t){ return '<article class="paper">'+md(t).replace(/<details class="tg"( open)?/g,'<details class="tg" open')+'</article>'; };
+  if(o.deep) return head+paper(o.deep)+'<p class="note" style="text-align:right">네 사주 계산 결과를 보고 AI가 쓴 풀이야</p>';
+  if(st.on) return st.text.length<20?'<div class="add-wait"><b>주주가 네 사주를 더 깊게 읽는 중<span class="loading-dots"></span></b><span>위 편지 먼저 읽고 있어. 쓰는 대로 여기에 붙여 줄게.</span></div>':head+paper(st.text);
+  if(!conf.deep) return '';
+  return '<div class="add-wait"><b>AI 깊은 풀이도 들어 있어</b><span>'+(st.err?(DEEP_ERR[st.err]||'깊은 풀이를 못 받았어. 1분 뒤에 다시 눌러 줘.'):'이 편지에 없는 얘기를 네 사주에서 1,000자쯤 더 써 줘. 돈은 더 안 들어.')+' 누르면 성별, 사주 계산 결과, 이 편지 내용이 AI(미국 Anthropic)로 전송돼. 이름과 생일 숫자는 안 보내. <a href="../privacy.html#deep" target="_blank">개인정보 안내</a></span><button type="button" class="btn ink" data-act="deep" style="margin-top:12px">깊은 풀이 받기</button></div>';
+}
+function deepPaint(o){ if(reading&&reading.id===o.id){ if(o.deep) reading.deep=o.deep; var e=document.getElementById('deep'); if(e){ e.innerHTML=deepHtml(reading); glueIn(e); } } }
+async function deepRun(o){
+  if(deeps[o.id]&&deeps[o.id].on) return;
+  var st=deeps[o.id]={on:true, text:''}, raf=0, fail=function(k){ deeps[o.id]={err:k}; }; deepPaint(o);
+  try{
+    var x=conf.items.find(function(i){ return i.id===o.item; })||{};
+    var r=await fetch('/api/pay/deep',{method:'POST',credentials:'same-origin',headers:{'content-type':'text/plain'},body:JSON.stringify({o:o.id, prompt:JujuQuick.deepPrompt(chart(o.person),{title:x.name||o.item_name, letter:letterText(o), name:o.person.name, now:new Date(o.now||o.paid_at)})})});
+    if(/json/.test(r.headers.get('content-type')||'')){ var j=await r.json(); j.status_=r.status; if(j.text){ o.deep=j.text; delete deeps[o.id]; } else { fail(j.error); if(lost(j)) return; } }
+    else {
+      var rd=r.body.getReader(), dec=new TextDecoder(), buf='', stop='';
+      for(;;){ var c=await rd.read(); if(c.done) break; buf+=dec.decode(c.value,{stream:true}); var ls=buf.split('\n'); buf=ls.pop();
+        ls.forEach(function(l){ if(l.indexOf('data:')) return; var e; try{ e=JSON.parse(l.slice(5)); }catch(z){ return; }
+          if(e.type==='content_block_delta'&&e.delta&&e.delta.text) st.text+=e.delta.text; else if(e.type==='message_delta'&&e.delta&&e.delta.stop_reason) stop=e.delta.stop_reason; });
+        if(!raf) raf=requestAnimationFrame(function(){ raf=0; if(st.on) deepPaint(o); }); }
+      if((stop!=='end_turn'&&stop!=='max_tokens')||st.text.trim().length<80) fail('cut');
+      else { o.deep=st.text.trim(); delete deeps[o.id]; st.on=false; var body={o:o.id,text:o.deep}, s=await M.ask('pay/deep/save',body); if(s.error) s=await M.ask('pay/deep/save',body); if(s.error) toast('풀이를 저장하지 못했어요. 화면을 닫기 전에 읽어 주세요'); }
+    }
+  }catch(e){ fail('cut'); }
+  st.on=false; deepPaint(o);
 }
 function render(){
   if(!conf) return;
@@ -1070,7 +1101,7 @@ function drawSheet(){
       '<p class="tiny muted" style="margin:0;text-align:center">다른 사람 생일은 그 사람한테 물어보고 저장해 주세요.</p></form>';
   } else {
     var x=itemOf(d.item); title='pay.exe';
-    body='<div class="my-pay"><b>'+esc(x.name)+'</b><b>'+won(x.price)+'</b></div><p>'+esc(x.desc)+'</p><p class="l" style="margin-top:14px">누구 편지예요?</p><div class="me-pick">'+me.people.map(function(p){ return '<button type="button" data-who="'+p.id+'" aria-pressed="'+(p.id===d.person)+'">'+esc(p.name)+'</button>'; }).join('')+'<button type="button" data-act="who">+ 더하기</button></div>'+
+    body='<div class="my-pay"><b>'+esc(x.name)+'</b><b>'+won(x.price)+'</b></div><p>'+esc(x.desc)+(conf.deep?'. 편지를 연 다음 AI가 쓰는 깊은 풀이도 한 통 받을 수 있어요.':'')+'</p><p class="l" style="margin-top:14px">누구 편지예요?</p><div class="me-pick">'+me.people.map(function(p){ return '<button type="button" data-who="'+p.id+'" aria-pressed="'+(p.id===d.person)+'">'+esc(p.name)+'</button>'; }).join('')+'<button type="button" data-act="who">+ 더하기</button></div>'+
       '<label class="my-ok"><input type="checkbox" id="payok"'+(d.agree?' checked':'')+'><span>편지를 여는 순간 제공이 시작돼서, 연 뒤에는 단순 변심으로 환불되지 않아요. 확인했고 동의해요. <a href="../terms.html#refund" target="_blank">환불 규정</a></span></label>'+
       '<button type="button" class="btn ink" data-act="pay">'+(conf.pay==='test'?'테스트로 ':'카카오페이로 ')+won(x.price)+' 결제하기</button>';
   }
@@ -1107,6 +1138,7 @@ document.addEventListener('click',function(e){
   if(D.refund){ if(t.dataset.sure){ once(function(){ return M.ask('pay/refund',{o:D.refund}).then(function(r){ if(lost(r)) return; if(r.error) say(r.error); else toast('환불했어요'); return reload(); }); }); } else { t.dataset.sure=1; t.textContent='정말 환불할까요? 한 번 더 누르기'; } return; }
   var a=D.act;
   if(a==='close') closeSheet();
+  if(a==='deep'&&reading) deepRun(reading);
   if(a==='back'){ reading=null; reload(); window.scrollTo(0,0); }
   if(a==='who') openSheet('edit',{cal:'solar',back:sheet.d.item});
   if(a==='drop'){ if(!D.sure){ t.dataset.sure=1; t.textContent='정말 지울까요? 한 번 더 누르기'; return; } once(function(){ return M.ask('person/delete',{id:sheet.d.id}).then(function(r){ if(lost(r)) return; closeSheet(); if(r.error) say(r.error); return reload(); }); }); }

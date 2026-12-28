@@ -862,6 +862,8 @@
 
   function marriage(f) {
     var ys = spYears(f, 3), sp = spCountTxt(f), late = f.stars['고란살'] || f.spN === 0 || f.spN >= 3, out = [];
+    // 무료 맛보기(taste 'when')는 성별을 몰라서 일지 합만 본다. 그 해가 위 세 해에 없으면 따로 적어서 두 글이 어긋나지 않게 한다
+    var seat = E.seun(f.c, f.y, f.y + 12).filter(function (s) { return pairIn(LH, s.gz[1], f.dzh) && !ys.some(function (x) { return x.s.year === s.year; }); });
     var spType = f.F ? (f.tens['정관'] && !f.tens['편관'] ? '반듯하고 안정적인 사람' : f.tens['편관'] && !f.tens['정관'] ? '카리스마 있고 추진력 센 사람' : f.spMix ? '안정감과 설렘을 둘 다 가진 사람' : '배우자 별이 들어오는 해에 만나는 사람') : (f.tens['정재'] && !f.tens['편재'] ? '살림과 현실을 같이 챙기는 사람' : f.tens['편재'] && !f.tens['정재'] ? '활발하고 센스 있는 사람' : f.spMix ? '편안함과 재미를 둘 다 가진 사람' : '배우자 별이 들어오는 해에 만나는 사람');
     out.push('@@ 결혼은 **' + (late ? '늦을수록' : '때 맞춰 가면') + '** 유리한 구조');
     out.push('@@ 배우자 느낌: **' + spType + '**');
@@ -873,6 +875,7 @@
       card(late ? '서두르지 마' : '시기를 놓치지 마', late ? '보통은 빨리 가면 안정되는데, 너는 **내 일과 생활이 선 다음**에 가야 편해.' : '연애가 길어지면 흐지부지되기 쉬운 구조야. **들어오는 해에 결정**하는 게 좋아.', '', why(f.stars['고란살'] ? '고란살 · 독립심' : spName(f) + ' ' + f.spN + '개'))));
     out.push(sec('언제쯤', '정해진 날짜가 아니라 문이 열리는 해',
       card('진지해지는 해', ys.length ? '**' + yl(ys) + '**. 이때 만나는 사람은 가볍게 안 끝나.' : '앞으로 12년 안에 뚜렷한 해가 적어. 대운이 바뀔 때를 봐.', ys.length ? '사주가 말할 수 있는 건 인연과 시기와 분위기까지야. 결정은 네가 해.' : '', why('세운의 ' + spName(f) + ' · 일지 합')),
+      seat.length ? card('배우자 자리가 움직이는 해', '**' + yl(seat) + '**. 배우자 자리에 인연이 들어오는 해야. 만나던 사이면 결혼 얘기가 나오기 쉬워.', '', why('세운 지지가 배우자 자리(일지 ' + f.dz + ')와 합')) : '',
       card('결혼 후 조율할 것', f.G.trap + '. 같이 살면 이게 제일 자주 나와.', '**' + f.G.fix + '**를 둘의 규칙으로 정해 둬.', why('일간 ' + f.dg + f.el))));
     out.push('!! ' + tone(f, '좋은 사람을 찾기 전에 내가 편한 생활부터 만들어. 그게 배우자 복을 부르는 순서야.', '결혼이 인생을 구해주진 않아. 구해진 인생 둘이 만나는 거야.'));
     return out.join('\n');
@@ -1598,6 +1601,26 @@
     if (topic === 'marry') return { t: DZ[f.dz], y: '배우자 자리 · 일지 ' + f.dz };
     return { t: '**' + f.G.type + '**한테 약해. ' + ij[1], y: '일간 ' + f.dg + ' · ' + day };
   }
+  /* 바로 편지 아래에 붙는 AI '더 깊은 풀이'의 질문. 앱(addPrompt)과 산 편지(/my/)가 같이 쓴다. 이름과 생년월일 숫자는 넣지 않는다.
+     o: {title, letter(방금 쓴 편지), name(편지에서 지울 이름), now, tone(말투 지시, 없어도 됨)} */
+  function deepPrompt(c, o) {
+    var f=facts(c, { now: o.now }), now=f.now, y=f.y, du=f.du, g=f.g, letter=String(o.letter||'');
+    if (o.name) letter=letter.split(o.name).join('○○');
+    return (o.tone ? o.tone + '\n\n' : '')+'너는 사주 편지를 쓰는 주주다. 친한 언니처럼 반말로 쓴다. 이모지와 한자는 쓰지 않는다. 전문 용어는 바로 쉬운 말로 푼다.\n\n'+
+      '[만세력 데이터] 앱이 절기 기준으로 계산한 값이다. 이것만 근거로 쓴다.\n성별: '+(f.F?'여':'남')+'\n'+E.toText(c).replace(/^[\s\S]*?(?=\[원국\])/,'')+
+      '\n힘의 균형: 나를 돕는 기운 '+g.ratio+'% ('+(g.strong?'센 편':'약한 편')+') · 제일 필요한 오행 '+g.main+(g.excess?' · 넘치는 오행 '+g.excess:'')+
+      '\n세운: '+E.seun(c,y,y+2).map(function(x){ return x.year+'년 '+x.ko+'('+x.ganTen+'/'+x.zhiTen+', '+x.unseong+')'; }).join(', ')+
+      '\n[현재 시점] '+y+'년 '+(now.getMonth()+1)+'월'+(du?', 현재 대운 '+du.ko+'('+du.startYear+'~'+du.endYear+', '+du.ganTen+'/'+du.zhiTen+')':'')+
+      '\n\n[바로 편지] 제목: '+o.title+'\n규칙으로 이미 써서 이 사람이 방금 읽은 편지다. ○○는 이름 자리다. 아래 <편지>와 </편지> 사이가 그 편지다.\n<편지>\n'+letter+'\n</편지>\n\n'+
+      '[할 일] 위 편지 바로 아래에 붙는 \'더 깊은 풀이\'만 쓴다.\n'+
+      '* 편지에 이미 있는 말은 되풀이하지 않는다. 편지가 짚지 못한 것만 쓴다: 원국 글자끼리 엮이는 구조(합·충·형, 지장간, 공망, 힘의 균형)와, 지금 대운·올해와 내년 세운이 그 구조를 어떻게 건드리는지.\n'+
+      '* 편지 주제('+o.title+')에서 벗어나지 않는다.\n'+
+      '* 누구에게나 맞는 말은 쓰지 않는다. 문단마다 이 사람 사주의 어느 글자 때문인지가 드러나야 한다.\n'+
+      '* 장면으로 쓴다(언제, 누구 앞에서, 어떤 행동). 꼭 할 행동은 **굵게**.\n'+
+      '* 시기는 연도와 월까지만 말한다. 날짜 예언, 건강·투자·법률 단정은 하지 않는다. 시주가 \'시간 모름\'이면 시주 얘기는 하지 않는다.\n\n'+
+      '[형식] 인사말과 맺음말 없이 바로 시작한다. "### 결론 문장형 소제목" 3개. 소제목마다 2~3문장 문단 하나, 그 아래 "근거: "로 시작하는 한 줄. 맨 끝에 "!! "로 시작하는 한 줄 쪽지. 이름은 부르지 않고 \'너\'라고 한다.\n'+
+      '[분량] 전체 800~1,000자. 1,100자를 넘기지 않는다.';
+  }
   var KINDS = {
     c1: function (f) { return wonguk(f); }, c2: lifeStages, c3: function (f) { return money(f, false); }, c4: career, c5: love, c6: marriage, c7: health, c8: people,
     c9: function (f) { return life(f); }, c10: seunLetter, c11: advice,
@@ -1619,5 +1642,5 @@
     if (id === 's_new' + (y + 1)) return 'new'; if (id === 's_new' + y) return 'left';
     return ({ s_month: 'month', s_fact: 'fact', s_money: 'money', s_reunion: 'reunion' })[id] || null;
   }
-  root.JujuQuick = { letter: letter, answer: answer, taste: function (c, topic) { return taste(facts(c), topic); }, hits: function (c, kinds) { var f = facts(c), o = { all: hitList(f) }; (kinds || []).forEach(function (k) { o[k] = HIT_FOR[k] ? pickHits(f, HIT_FOR[k][0], HIT_FOR[k][1], HIT_FOR[k][4]) : []; }); return o; }, kindOf: kindOf, kinds: Object.keys(KINDS), charm: function (c) { return charm(facts(c)); }, goodDays: function (c, n, love, now) { return goodDays(facts(c, { now: now }), n, love); } };
+  root.JujuQuick = { deepPrompt: deepPrompt, letter: letter, answer: answer, taste: function (c, topic) { return taste(facts(c), topic); }, hits: function (c, kinds) { var f = facts(c), o = { all: hitList(f) }; (kinds || []).forEach(function (k) { o[k] = HIT_FOR[k] ? pickHits(f, HIT_FOR[k][0], HIT_FOR[k][1], HIT_FOR[k][4]) : []; }); return o; }, kindOf: kindOf, kinds: Object.keys(KINDS), charm: function (c) { return charm(facts(c)); }, goodDays: function (c, n, love, now) { return goodDays(facts(c, { now: now }), n, love); } };
 })(typeof window !== 'undefined' ? window : this);

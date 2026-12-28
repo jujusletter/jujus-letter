@@ -2689,22 +2689,7 @@ function quickFoot(L){
 var addState={};
 function addRec(key){ var k=key.split('|'); return k[0]==='r' ? ((state.readings[k[1]]||{})[k[2]]||null) : null; }
 function addPrompt(p, L){
-  var c=chartOf(p), now=new Date(), y=now.getFullYear(), du=curDaeun(c), g=E.gaeun(c);
-  var letter=String(L.text||''); if(p.name) letter=letter.split(p.name).join('○○');
-  return TONE_P[toneOf()]+'\n\n너는 사주 편지를 쓰는 주주다. 친한 언니처럼 반말로 쓴다. 이모지와 한자는 쓰지 않는다. 전문 용어는 바로 쉬운 말로 푼다.\n\n'+
-    '[만세력 데이터] 앱이 절기 기준으로 계산한 값이다. 이것만 근거로 쓴다.\n성별: '+(p.gender==='M'?'남':'여')+'\n'+E.toText(c).replace(/^[\s\S]*?(?=\[원국\])/,'')+
-    '\n힘의 균형: 나를 돕는 기운 '+g.ratio+'% ('+(g.strong?'센 편':'약한 편')+') · 제일 필요한 오행 '+g.main+(g.excess?' · 넘치는 오행 '+g.excess:'')+
-    '\n세운: '+E.seun(c,y,y+2).map(function(x){ return x.year+'년 '+x.ko+'('+x.ganTen+'/'+x.zhiTen+', '+x.unseong+')'; }).join(', ')+
-    '\n[현재 시점] '+y+'년 '+(now.getMonth()+1)+'월'+(du?', 현재 대운 '+du.ko+'('+du.startYear+'~'+du.endYear+', '+du.ganTen+'/'+du.zhiTen+')':'')+
-    '\n\n[바로 편지] 제목: '+L.title+'\n규칙으로 이미 써서 이 사람이 방금 읽은 편지다. ○○는 이름 자리다. 아래 <편지>와 </편지> 사이가 그 편지다.\n<편지>\n'+letter+'\n</편지>\n\n'+
-    '[할 일] 위 편지 바로 아래에 붙는 \'더 깊은 풀이\'만 쓴다.\n'+
-    '* 편지에 이미 있는 말은 되풀이하지 않는다. 편지가 짚지 못한 것만 쓴다: 원국 글자끼리 엮이는 구조(합·충·형, 지장간, 공망, 힘의 균형)와, 지금 대운·올해와 내년 세운이 그 구조를 어떻게 건드리는지.\n'+
-    '* 편지 주제('+L.title+')에서 벗어나지 않는다.\n'+
-    '* 누구에게나 맞는 말은 쓰지 않는다. 문단마다 이 사람 사주의 어느 글자 때문인지가 드러나야 한다.\n'+
-    '* 장면으로 쓴다(언제, 누구 앞에서, 어떤 행동). 꼭 할 행동은 **굵게**.\n'+
-    '* 시기는 연도와 월까지만 말한다. 날짜 예언, 건강·투자·법률 단정은 하지 않는다. 시주가 \'시간 모름\'이면 시주 얘기는 하지 않는다.\n\n'+
-    '[형식] 인사말과 맺음말 없이 바로 시작한다. "### 결론 문장형 소제목" 3개. 소제목마다 2~3문장 문단 하나, 그 아래 "근거: "로 시작하는 한 줄. 맨 끝에 "!! "로 시작하는 한 줄 쪽지. 이름은 부르지 않고 \'너\'라고 한다.\n'+
-    '[분량] 전체 800~1,000자. 1,100자를 넘기지 않는다.';
+  return JujuQuick.deepPrompt(chartOf(p), {title:L.title, letter:L.text, name:p.name, tone:TONE_P[toneOf()]});
 }
 function addHtml(key){
   var rec=addRec(key), st=addState[key], head='<div class="add-h"><span class="pixel tiny">DEEPER</span><b>주주가 더 깊게 읽어 봤어</b></div>';
