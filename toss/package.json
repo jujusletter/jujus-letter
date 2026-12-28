@@ -1,0 +1,16 @@
+{
+  "name": "jujus-letter-toss",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "web": "node build.mjs",
+    "build": "node build.mjs && ait build",
+    "test": "node build.mjs && node test.mjs"
+  },
+  "dependencies": {
+    "@apps-in-toss/web-framework": "3.13.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}
