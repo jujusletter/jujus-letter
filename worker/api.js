@@ -2,9 +2,9 @@
 // 비밀 값이 없으면 그 기능만 꺼진다: 카카오(KAKAO_REST_KEY, KAKAO_CLIENT_SECRET), 네이버(NAVER_CLIENT_ID, NAVER_CLIENT_SECRET),
 // 카카오페이(KAKAOPAY_SECRET_KEY, live일 때 KAKAOPAY_CID), 사업자 정보(BIZ_INFO), 저장(SUPABASE_URL, SUPABASE_SECRET_KEY).
 // 결제 상태는 vars PAY_MODE: off(가격만 보임) | test(tester만, 돈 안 나감) | live
-import { json } from "./letter.js";
+import { hasAI, json, stream } from "./letter.js";
 import { ITEMS, itemOf } from "./items.js";
-import { call, hasStore } from "./store.js";
+import { call, hasStore, kstDay } from "./store.js";
 
 const DAYS = 30;                       // 로그인 유지
 const S = "__Host-jl_s", O = "__Host-jl_o";
@@ -193,11 +193,22 @@ async function payRefund(env, body, tok) {
   }
 }
 
+// 산 편지 아래 'AI 깊은 풀이'. 연 편지마다 한 통(끊기면 세 번까지). 무료 횟수(하루 한도)와는 따로 센다.
+// 글은 그대로 흘려보내고(무료 플랜 CPU 10ms), 다 받은 화면이 pay/deep/save로 돌려보내 저장한다.
+async function payDeep(env, ctx, body, tok) {
+  if (!hasAI(env)) return json(503, { error: "down" }, NO);
+  if (!UUID.test(body.o || "") || typeof body.prompt !== "string" || !body.prompt) return json(400, { error: "bad_request" }, NO);
+  const d = await rpc(env, "deep_take", { p_token: tok, p_id: body.o });
+  if (d.text) return json(200, { text: d.text }, NO);
+  if (d.error) return json(409, d, NO);
+  return stream(env, ctx, NO, [{ role: "user", content: body.prompt }], "add", { day: kstDay(), who: null, tier: "deep", kind: (itemOf(d.item) || {}).kind || null }, () => run(env, "deep_undo", { p_id: body.o }));
+}
+
 export async function handleApi(request, env, ctx) {
   const url = new URL(request.url), path = url.pathname.slice(5).replace(/\/$/, ""), get = request.method === "GET";
   try {
     if (get) {
-      if (path === "config") return json(200, { login: providers(env).filter((k) => !hidden(env).includes(k)), hidden: providers(env).filter((k) => hidden(env).includes(k)), pay: payMode(env), biz: biz(env), items: ITEMS }, NO);
+      if (path === "config") return json(200, { login: providers(env).filter((k) => !hidden(env).includes(k)), hidden: providers(env).filter((k) => hidden(env).includes(k)), pay: payMode(env), biz: biz(env), items: ITEMS, deep: hasStore(env) && hasAI(env) }, NO);
       let m;
       if ((m = path.match(/^login\/(kakao|naver)$/))) return loginStart(url, env, m[1]);
       if ((m = path.match(/^login\/(kakao|naver)\/callback$/))) return await loginEnd(request, url, env, m[1]);
@@ -218,7 +229,7 @@ export async function handleApi(request, env, ctx) {
     if (request.headers.get("origin") !== url.origin) return json(403, { error: "origin" }, NO);
     if (!hasStore(env)) return json(503, { error: "off" }, NO);
     const text = await request.text();
-    if (text.length > 2000) return json(413, { error: "bad_request" }, NO);
+    if (text.length > (path === "pay/deep" || path === "pay/deep/save" ? 16000 : 2000)) return json(413, { error: "bad_request" }, NO);
     let body; try { body = JSON.parse(text || "{}"); } catch { body = null; }
     if (!body || typeof body !== "object") return json(400, { error: "bad_request" }, NO);
     const tok = await token(request);
@@ -241,6 +252,13 @@ export async function handleApi(request, env, ctx) {
     }
     if (path === "pay/ready") return await payReady(request, url, env, body, tok);
     if (path === "pay/refund") return await payRefund(env, body, tok);
+    if (path === "pay/deep") return await payDeep(env, ctx, body, tok);
+    if (path === "pay/deep/save") {
+      const t = typeof body.text === "string" ? body.text.trim() : "";
+      if (!UUID.test(body.o || "") || t.length < 80 || t.length > 6000) return json(400, { error: "bad_request" }, NO);
+      const ok = await rpc(env, "deep_save", { p_token: tok, p_id: body.o, p_text: t });
+      return json(ok ? 200 : 409, ok ? { ok: true } : { error: "gone" }, NO);
+    }
     if (path === "pay/open") {
       const r = UUID.test(body.o || "") ? await rpc(env, "order_open", { p_token: tok, p_id: body.o }) : { error: "gone" };
       return json(r.error ? 409 : 200, r.error ? r : { ...r, kind: (itemOf(r.item) || {}).kind, now: (itemOf(r.item) || {}).now }, NO);

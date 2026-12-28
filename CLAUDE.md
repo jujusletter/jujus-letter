@@ -17,14 +17,21 @@
   - `letter(kind, chart, opts)` → 앱 편지 형식 글. kind: `c1`~`c11`, `new`, `left`, `month`, `fact`, `money`, `reunion`, `match`, 그리고 12/26부터 `today`(아침 편지, opts `mood`), `luck`(개운 처방전, opts `gaeun`·`excessTip` = 앱의 `GAEUN`·`EXCESS_TIP`), `squad`(무리 편지, opts `members:[{name,c}]`), `muse`(추구미·위클리, opts `other`·`otherName`·`moods`·`want`·`weekly`. 이미지·분위기만 쓰고 그 사람의 삶은 건드리지 않는다)
   - `answer(key, chart, opts)` → Ask 화면 기본 질문 17개의 답장. key는 주제+번호(`love0`…`people1`, 앱 `TOPICS[k].qs` 순서). 질문 문구를 바꾸거나 더하면 `ANS`도 같이 고친다. 직접 쓴 질문은 틀이 없어서 AI로 간다.
   - `kindOf(앱 편지 id)` → kind. opts: `{now, tone, status, job, other, rel}`
+  - `deepPrompt(chart, {title,letter,name,now,tone})` → AI 깊은 풀이 질문. 앱 `addPrompt`와 `/my/` 산 편지가 같이 쓴다. 이름·생년월일 숫자는 넣지 않는다.
+  - 결혼운 편지의 "배우자 자리가 움직이는 해"는 무료 맛보기 `taste(…, when)`가 말한 해가 편지에도 나오게 하는 칸이다. 한쪽 계산을 고치면 다른 쪽도 본다.
   - 신년·남은 올해 편지의 월별 표는 `monthMix`가 쓴다: 월간 십성 × 월지 십성 × 내 사주와의 합·충·귀인·연애의 별 × 하는 일(`DO_JOB`). 월간 십성 하나만 보면 한 해에 같은 줄이 두 번 나온다. 표 머리글 `| 월 | 월주 | 키워드 | 할 일 | 참을 일 |`은 앱 `md()`가 달마다 카드로 그리는 기준이라 바꾸지 않는다.
   - 문장은 전부 이 파일의 표(`G` 일간, `GRP` 십성 묶음, `T` 운의 십성, `STAGE` 인생 구간 등)에서 나온다. 고친 뒤엔 `node scripts/quick_check.cjs`.
   - 뜨끔 포인트(12/26): 편지 맨 위 '한눈에 보기' 바로 아래에 그 사람 사주에서만 걸리는 장면 문장을 붙인다(`hitSec`, 편지별 설정 `HIT_FOR`). 재료는 일주 60개 표 `IJ`(성격·연애 한 줄씩), 일지 십성 `ZT`(일·돈·사람), 월지 십성 `MZ`(밖에서의 얼굴), 시간 십성 `HG`(속마음), 그리고 `hitList`의 규칙(십성 조합·신살·원국 합충·오행 쏠림). `pickHits`가 일주·월지·시간 문장은 한 편지에 하나씩만 쓰고 나머지는 드문 규칙부터 채운다. 누구에게나 맞는 말은 넣지 않고, 규칙마다 근거를 같이 보여 준다.
   - 숫자는 전부 세어 본 값: 신살 희귀도(`STAR_PCT`, `CHARM_PCT`)는 `node scripts/quick_check.cjs stats`, 뜨끔 규칙 비율(`HIT_PCT`, "100명 중 N명쯤")은 `node scripts/quick_check.cjs hits`. 규칙을 고치거나 더하면 다시 세어서 표를 바꾼다. 지어낸 숫자를 넣지 않는다.
+- `src/long/` : 800원에 파는 긴 편지(12/28 영은 "7000자 정도", 첫 버전 앱의 항목 구조를 되살림). `JujuQuick.long(kind, chart, opts)`, kind 5종(`c5` 연애, `c6` 결혼, `money`, `new` 신년, `c1` 내 사주). 바로 편지를 뼈대로 항목을 더 붙이고 AI는 안 쓴다. `core.js`가 먼저, `build_ilgan.py`가 `my/letter.js`로 합쳐 `/my/`에서만 쓴다(무료 화면엔 안 실림).
+  - `weave.js`(12/28 밤 영은 "한 문단마다 400자씩", "읽는재미가 있게", "글이 많다 싶게")가 맨 끝에서 카드들을 이어지는 글로 엮는다. 장 순서와 잇는 말은 `PLAN`, 제일 강한 기운별 저격은 `TOP`, 일간별 장면은 `DAY`. 새 카드를 만들면 `PLAN`에도 넣는다(빠지면 long_check가 '안 쓴 카드'로 알려 줌). 말투는 새로 짓지 않고 앱 AI 편지에 영은이 넣어 둔 규칙(`src/app.html` `PRINCIPLES`의 [말투]·[저격], 11/17)을 그대로 따른다(12/29 영은 "밤티, 등등 내가 학습시킨 내용", "사주어플 자체에"): 밤티·영크크/늙크크·ㄹㅇ·ㅈㅉ·찐·감다살·킹받·국룰 등은 한 문단에 둘 안팎, `<< 여기 킬포` 리액션은 한 통에 셋까지, 장마다 "OO 사주 특:" 저격 한 줄(`SNIPE`)로 연다. 엮기 전 카드는 opts `cards:true`.
+  - 화면은 `/my/`의 `.flow`(본문 14.5px, 줄 간격 1.72, 문장마다 줄 바꾸지 않음). 다른 편지의 16.5px 기준과 다르다.
+  - 고친 뒤 `node scripts/long_check.cjs 200`(오류·같은 문장 반복·글자 수·문단 길이 240~580자), 읽어 보려면 `node scripts/long_check.cjs show c5 F`. 상품 설명(`worker/items.js`)이 "6,000자 넘게"라고 하니 최소 글자 수가 6,000 밑으로 내려가면 안 된다.
+  - 달·해가 되풀이되는 표는 문장을 여러 벌 두고 `turn()`으로 돌려 쓴다.
 - `src/lunar.min.js` : 만세력 라이브러리.
 - `src/buildweb.py` : 네 파일(app·engine·quick·lunar)을 합쳐 `src/web/index.html` 생성. 맨 위 `LETTER_API='/letter'`(서버 없으면 앱이 복사·붙여넣기 방식으로 자동 전환), `LETTER_API_ALT`(예전 GitHub Pages 주소에서 대신 부를 Cloudflare 편지 서버 주소).
 - `worker/` : Cloudflare Worker. `index.js`(/letter만 맡고 나머지는 화면 파일), `letter.js`(편지 서버: 모델·SYSTEM·한도 확인, Anthropic 스트림을 그대로 넘김. 글자마다 다시 싸면 무료 플랜 CPU 10ms를 넘는다), `store.js`(Supabase에 하루 횟수·편지 기록).
-- 로그인·내 정보 저장·결제(12/28): 켜는 법과 규칙은 `PAY.md`. 서버 `worker/api.js`(`/api/*`), 상품·가격 `worker/items.js`, 화면 `/my/`(`src/my/view.js`, `build_ilgan.py`가 같이 만든다), 같이 쓰는 조각 `account.js`, 약관 `terms.html`, 표 `supabase/migrations/20261228060000_members_pay.sql`. 일간 확인은 계속 로그인 없이. 고친 뒤 `tests/pay.mjs`.
+- 로그인·내 정보 저장·결제(12/28): 켜는 법과 규칙은 `PAY.md`. 서버 `worker/api.js`(`/api/*`), 상품·가격 `worker/items.js`, 화면 `/my/`(`src/my/view.js`, `build_ilgan.py`가 같이 만든다), 같이 쓰는 조각 `account.js`, 약관 `terms.html`, 표 `supabase/migrations/20261228060000_members_pay.sql`, 산 편지 아래 AI 깊은 풀이 `20261228120000_deep_letter.sql`. 일간 확인은 계속 로그인 없이. 고친 뒤 `tests/pay.mjs`.
 - 카카오톡 봇(12/29): 켜는 법은 `BOT.md`. 글·점수 `src/bot/core.js`(일주 번호 0~59만 씀, 봇·`/bot/`·앱인토스가 같이 씀), 서버 `worker/bot.js`(`/bot/hook`, `/bot/join`), 소개·몰래 등록 화면 `bot/index.html`. 비밀 값이 없으면 꺼져 있다. 고친 뒤 `node tests/bot.mjs`.
 - 앱인토스(12/29): `toss/`는 사이트와 따로 묶는 작은 앱(`toss/README.md`). 배포(`npm run build`)에 안 들어간다. 우리 사이트로 나가는 링크·카카오 로그인·카카오페이를 넣지 않는다.
 - `wrangler.jsonc` : Worker 설정(화면 = `dist/`, 한도 숫자 `vars`, 6시간마다 정리). 비밀 값(`ANTHROPIC_API_KEY`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`)은 Cloudflare 대시보드에만.

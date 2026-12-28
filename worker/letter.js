@@ -35,6 +35,8 @@ export function corsHeaders(request, env) {
     : null;
 }
 
+export const hasAI = (env) => !!env.ANTHROPIC_API_KEY;
+
 export function json(status, body, cors) {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...cors } });
 }
@@ -75,7 +77,6 @@ async function write(request, env, ctx) {
   const msgs = cleanMessages(body);
   if (!msgs) return json(400, { error: "bad_request" }, cors);
   const tierName = TIERS[body.tier] ? body.tier : "default";
-  const tier = TIERS[tierName];
 
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   // 짧은 시간에 몰아치는 요청 막기 (하루 한도와 별개).
@@ -94,6 +95,12 @@ async function write(request, env, ctx) {
   }
   if (!q.ok) return json(429, { error: q.why === "all" ? "sold_out" : "quota", limit: q.limit }, cors);
 
+  return stream(env, ctx, cors, msgs, tierName, { day: who.day, who: who.dev, tier: tierName, kind: clean(body.kind, /^[a-z0-9_]{1,24}$/) }, () => refundLetter(env, who));
+}
+
+// AI를 부르고 답을 그대로 흘려보낸다. row = letter_log에 남길 줄, undo = 한 글자도 못 받았을 때 횟수 돌려주기. 산 편지(api.js payDeep)도 같이 쓴다.
+export async function stream(env, ctx, cors, msgs, tierName, row, undo) {
+  const tier = TIERS[tierName];
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL || undefined, maxRetries: 1 });
   const params = {
     model: tier.model,
@@ -111,7 +118,7 @@ async function write(request, env, ctx) {
   }
 
   const t0 = Date.now();
-  const log = { day: who.day, who: who.dev, tier: tierName, model: tier.model, kind: clean(body.kind, /^[a-z0-9_]{1,24}$/), status: "error" };
+  const log = { ...row, model: tier.model, status: "error" };
   const settle = (jobs) => Promise.allSettled(jobs).then((done) => {
     for (const d of done) if (d.status === "rejected") console.log("store error", d.reason && d.reason.message);
   });
@@ -126,7 +133,7 @@ async function write(request, env, ctx) {
     console.log("letter error", status, e && e.message);
     log.total_ms = Date.now() - t0;
     // 한 글자도 못 받았으니 횟수를 돌려준다.
-    ctx.waitUntil(settle([logLetter(env, log), refundLetter(env, who)]));
+    ctx.waitUntil(settle([logLetter(env, log), undo()]));
     // 몰려서 생긴 일(429, 529)은 잠시 뒤 다시. 그 밖(키 오류, 충전금 소진 등)은 앱이 복사·붙여넣기 방식으로 넘어가게 알린다.
     return status === 429 || status === 529 ? json(503, { error: "busy" }, cors) : json(503, { error: "down" }, cors);
   }
