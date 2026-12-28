@@ -17,6 +17,8 @@
   - `letter(kind, chart, opts)` → 앱 편지 형식 글. kind: `c1`~`c11`, `new`, `left`, `month`, `fact`, `money`, `reunion`, `match`, 그리고 12/26부터 `today`(아침 편지, opts `mood`), `luck`(개운 처방전, opts `gaeun`·`excessTip` = 앱의 `GAEUN`·`EXCESS_TIP`), `squad`(무리 편지, opts `members:[{name,c}]`), `muse`(추구미·위클리, opts `other`·`otherName`·`moods`·`want`·`weekly`. 이미지·분위기만 쓰고 그 사람의 삶은 건드리지 않는다)
   - `answer(key, chart, opts)` → Ask 화면 기본 질문 17개의 답장. key는 주제+번호(`love0`…`people1`, 앱 `TOPICS[k].qs` 순서). 질문 문구를 바꾸거나 더하면 `ANS`도 같이 고친다. 직접 쓴 질문은 틀이 없어서 AI로 간다.
   - `kindOf(앱 편지 id)` → kind. opts: `{now, tone, status, job, other, rel}`
+  - `deepPrompt(chart, {title,letter,name,now,tone})` → AI 깊은 풀이 질문. 앱 `addPrompt`와 `/my/` 산 편지가 같이 쓴다. 이름·생년월일 숫자는 넣지 않는다.
+  - 결혼운 편지의 "배우자 자리가 움직이는 해"는 무료 맛보기 `taste(…, when)`가 말한 해가 편지에도 나오게 하는 칸이다. 한쪽 계산을 고치면 다른 쪽도 본다.
   - 신년·남은 올해 편지의 월별 표는 `monthMix`가 쓴다: 월간 십성 × 월지 십성 × 내 사주와의 합·충·귀인·연애의 별 × 하는 일(`DO_JOB`). 월간 십성 하나만 보면 한 해에 같은 줄이 두 번 나온다. 표 머리글 `| 월 | 월주 | 키워드 | 할 일 | 참을 일 |`은 앱 `md()`가 달마다 카드로 그리는 기준이라 바꾸지 않는다.
   - 문장은 전부 이 파일의 표(`G` 일간, `GRP` 십성 묶음, `T` 운의 십성, `STAGE` 인생 구간 등)에서 나온다. 고친 뒤엔 `node scripts/quick_check.cjs`.
   - 뜨끔 포인트(12/26): 편지 맨 위 '한눈에 보기' 바로 아래에 그 사람 사주에서만 걸리는 장면 문장을 붙인다(`hitSec`, 편지별 설정 `HIT_FOR`). 재료는 일주 60개 표 `IJ`(성격·연애 한 줄씩), 일지 십성 `ZT`(일·돈·사람), 월지 십성 `MZ`(밖에서의 얼굴), 시간 십성 `HG`(속마음), 그리고 `hitList`의 규칙(십성 조합·신살·원국 합충·오행 쏠림). `pickHits`가 일주·월지·시간 문장은 한 편지에 하나씩만 쓰고 나머지는 드문 규칙부터 채운다. 누구에게나 맞는 말은 넣지 않고, 규칙마다 근거를 같이 보여 준다.
@@ -24,7 +26,7 @@
 - `src/lunar.min.js` : 만세력 라이브러리.
 - `src/buildweb.py` : 네 파일(app·engine·quick·lunar)을 합쳐 `src/web/index.html` 생성. 맨 위 `LETTER_API='/letter'`(서버 없으면 앱이 복사·붙여넣기 방식으로 자동 전환), `LETTER_API_ALT`(예전 GitHub Pages 주소에서 대신 부를 Cloudflare 편지 서버 주소).
 - `worker/` : Cloudflare Worker. `index.js`(/letter만 맡고 나머지는 화면 파일), `letter.js`(편지 서버: 모델·SYSTEM·한도 확인, Anthropic 스트림을 그대로 넘김. 글자마다 다시 싸면 무료 플랜 CPU 10ms를 넘는다), `store.js`(Supabase에 하루 횟수·편지 기록).
-- 로그인·내 정보 저장·결제(12/28): 켜는 법과 규칙은 `PAY.md`. 서버 `worker/api.js`(`/api/*`), 상품·가격 `worker/items.js`, 화면 `/my/`(`src/my/view.js`, `build_ilgan.py`가 같이 만든다), 같이 쓰는 조각 `account.js`, 약관 `terms.html`, 표 `supabase/migrations/20261228060000_members_pay.sql`. 일간 확인은 계속 로그인 없이. 고친 뒤 `tests/pay.mjs`.
+- 로그인·내 정보 저장·결제(12/28): 켜는 법과 규칙은 `PAY.md`. 서버 `worker/api.js`(`/api/*`), 상품·가격 `worker/items.js`, 화면 `/my/`(`src/my/view.js`, `build_ilgan.py`가 같이 만든다), 같이 쓰는 조각 `account.js`, 약관 `terms.html`, 표 `supabase/migrations/20261228060000_members_pay.sql`, 산 편지 아래 AI 깊은 풀이 `20261228120000_deep_letter.sql`. 일간 확인은 계속 로그인 없이. 고친 뒤 `tests/pay.mjs`.
 - `wrangler.jsonc` : Worker 설정(화면 = `dist/`, 한도 숫자 `vars`, 6시간마다 정리). 비밀 값(`ANTHROPIC_API_KEY`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`)은 Cloudflare 대시보드에만.
 - `supabase/migrations/` : Supabase 표·함수(`letter_quota`, `letter_log`, `take_letter`, 요약 `letter_daily`). 편지 서버 기록에는 이름·생일·질문·편지 내용을 저장하지 않는다(로그인해서 직접 저장한 정보는 `PAY.md`).
 - `tests/letter.mjs` : 편지 서버 점검(wrangler dev + Postgres·PostgREST + 가짜 Anthropic + 앱 화면). `tests/add.mjs` : AI 덧붙임 점검(wrangler dev + 가짜 AI + 가짜 횟수 서버 + 앱 화면, 데이터베이스 필요 없음). `tests/tracking.mjs` : 측정 점검. `tests/hooks.mjs` : 후킹 질문 점검.

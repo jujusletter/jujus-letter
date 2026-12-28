@@ -11,6 +11,7 @@
 | 카카오 로그인 | `KAKAO_REST_KEY`, `KAKAO_CLIENT_SECRET` | developers.kakao.com → 앱 → 플랫폼 키 → REST API 키 |
 | 네이버 로그인 | `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET` | developers.naver.com → Application |
 | 사이트 아래 사업자 정보 | `BIZ_INFO` = `{"name":"상호","owner":"대표자","no":"사업자등록번호","addr":"주소","tel":"전화","mail":"이메일"}` | 사업자등록증 그대로 |
+| 산 편지의 AI 깊은 풀이 | `ANTHROPIC_API_KEY` + 표 `supabase/migrations/20261228120000_deep_letter.sql` | console.anthropic.com (충전 필요, 돈이 드는 건 이것뿐) |
 | 결제 테스트 | `KAKAOPAY_SECRET_KEY` = **Secret key(dev)** + `PAY_MODE` = `test` | developers.kakaopay.com → 애플리케이션 |
 | 진짜 결제 | `KAKAOPAY_SECRET_KEY` = **Secret key**, `KAKAOPAY_CID` = 심사 뒤 받은 가맹점 코드 + `PAY_MODE` = `live` | 가맹 심사 통과 메일 |
 
@@ -31,14 +32,15 @@
 - 저장: 한 사람당 10명. `member_person.info`.
 - 결제: `/api/pay/ready` → 카카오페이 → `/api/pay/done`(승인) → `/my/`의 산 편지. 금액은 서버의 `worker/items.js`만 본다.
 - 승인·환불 답을 못 받으면 실패로 적지 않고 `approving`·`refunding`으로 둔 뒤, 1분이 지나면 카카오페이 주문 조회로 맞춘다(내 보관함을 열 때 + 6시간마다).
+- 깊은 풀이(12/28 영은 선택 "지금 편지 + AI 깊은 풀이"): 산 편지 아래 단추를 누르면 `/api/pay/deep`이 글을 흘려보내고, 다 받으면 `/api/pay/deep/save`로 저장해 다시 열어도 그대로 보인다. 이름과 생년월일은 보내지 않는다. 실패하면 받은 횟수를 되돌린다. 키가 없으면 단추도, 결제 창 안내도 안 보인다.
 - 환불: 열기 전 7일은 손님이 직접. 연 뒤에 환불해 줄 일이 생기면 카카오페이 파트너센터에서 취소하고, Supabase `pay_order`의 `status`를 `canceled`로 바꾼다.
 - 탈퇴: 저장한 정보는 바로 지우고, 결제 기록은 누구 것인지와 생일만 지운 채 5년 둔다(전자상거래법).
 
 ## 알아 둘 것
-- 지금 산 뒤에 열리는 편지는 `src/quick.js`의 바로 편지다. 1월 10일 깊은 편지 내용이 정해지면 `worker/items.js`의 `kind`와 `src/my/view.js`의 `letterView`를 바꾼다.
+- 지금 산 뒤에 열리는 편지는 `src/quick.js`의 바로 편지 + AI 깊은 풀이다. 편지 내용을 바꿀 땐 `worker/items.js`의 `kind`와 `src/my/view.js`의 `letterView`를 바꾼다.
 - 글이 브라우저에서 계산되므로, 코드를 읽을 줄 아는 사람은 사지 않고도 글을 만들 수 있다. 막으려면 글을 서버에서 써야 한다.
 - 예전 GitHub Pages 주소에서는 로그인이 안 된다(서버가 없음). 아래 링크가 새 주소로 보낸다.
 - 카카오페이 로고 버튼은 가맹 심사 통과 메일의 디자인 가이드를 받은 뒤 바꾼다.
 
 ## 점검
-`npm run build && PGURL=… node tests/pay.mjs` (준비는 파일 맨 위). 진짜 Postgres와 가짜 카카오·네이버·카카오페이로 전체 흐름을 돌린다. 진짜 키로는 아직 못 해 봤다.
+`npm run build && PGURL=… node tests/pay.mjs` (준비는 파일 맨 위). 진짜 Postgres와 가짜 카카오·네이버·카카오페이로 전체 흐름을 돌린다. 진짜 키로는 아직 못 해 봤다(깊은 풀이의 글 질, 걸리는 시간, 한 통 값도 아직 못 쟀다).
