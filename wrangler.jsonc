@@ -1,5 +1,5 @@
 // Cloudflare Workers 설정. main에 푸시하면 Cloudflare(Workers Builds)가 `npm run build` 후 `npx wrangler deploy`를 돌린다.
-// 비밀 값(ANTHROPIC_API_KEY, SUPABASE_URL, SUPABASE_SECRET_KEY)은 여기 적지 않고 Cloudflare 대시보드에만 넣는다. 순서는 DEPLOY.md.
+// 비밀 값(ANTHROPIC_API_KEY, SUPABASE_URL, SUPABASE_SECRET_KEY, 로그인·결제 키는 PAY.md)은 여기 적지 않고 Cloudflare 대시보드에만 넣는다. 순서는 DEPLOY.md.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "jujus-letter",
@@ -8,7 +8,7 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/letter", "/hook"],
+    "run_worker_first": ["/letter", "/hook", "/api/*"],
     "not_found_handling": "404-page"
   },
   "vars": {
@@ -20,6 +20,8 @@
     "DAILY_CAP": "100",
     // 이 Worker의 /letter를 불러도 되는 다른 사이트 (쉼표로 구분). 예전 GitHub Pages 주소.
     "ALLOWED_ORIGINS": "https://jujusletter.github.io",
+    // 결제: off = 가격만 보임, test = tester로 표시한 사람만 가짜 결제, live = 진짜 결제 (켜는 법은 PAY.md)
+    "PAY_MODE": "off",
     // 후킹 질문 세기(/hook)가 쓰는 Supabase 공개용 키. 브라우저에 보여도 되는 키라 여기 적는다(secret 키 아님).
     // 이 키로는 hook_hit(1 더하기)과 hook_stats(코드가 맞을 때 합계)만 부를 수 있다.
     "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_xpC8-_uvjm2envDHKVOU2A_k7yL9OoP"
