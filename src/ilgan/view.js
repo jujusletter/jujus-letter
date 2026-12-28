@@ -46,6 +46,7 @@ function solve(quiet){
 }
 function live(){
   keep(); var r=solve(true); if(!r){ ilganLive(null); return; }
+  if(window.JujuHooks) JujuHooks.step('birth'); /* 생일을 넣어 일간이 보인 순간. '더 자세히 보기'까지 누르면 step_ilgan */
   var g=G[r.i%10], jd=JI[J[r.i%12]], gd=GAN[g];
   ilganLive({hz:g, icon:ICON[g], name:gd.ko+', '+gd.thing, sub:gd.ko[0]+jd.ko+'일주 · '+jd.tags.join(' · '), one:'“'+esc(gd.hook)+'”'});
 }

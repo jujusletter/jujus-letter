@@ -89,7 +89,7 @@ window.JujuHooks={
       return '<'+tag+' class="row" data-hook="'+x.id+'" '+at+'><span class="ic">'+o.ic(x.ic,40)+'</span><span class="t"><b>'+x.q+'</b><span>'+x.a+'</span></span><span class="check">GO</span></'+tag+'>'+(tasteOf?'<div class="hk" hidden></div>':'');
     }).join('');
   },
-  /* 클릭률 앞 단계: 사이트에 온 사람(step_land), 생일을 넣어 일간을 확인한 사람(step_ilgan). 브라우저마다 하루 한 번 */
+  /* 클릭률 앞 단계: 사이트에 온 사람(step_land), 생일을 넣어 일간이 보인 사람(step_birth, 12/28부터 일간 찾기에서만), '더 자세히 보기'까지 누른 사람(step_ilgan). 브라우저마다 하루 한 번 */
   step:function(name){ if(!quiet()&&once('p:'+name)) send({seen:['step_'+name]}); }
 };
 })();

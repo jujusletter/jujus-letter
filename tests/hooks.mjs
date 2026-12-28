@@ -87,6 +87,20 @@ const toIlgan = async (p, birth) => { await p.goto(BASE + "/ilgan/"); await p.fi
   assert.equal(await p.inputValue("#q_birth"), "19951003");
   await ctx.close();
 }
+// 2-1. 생일만 넣고 일간을 본 사람(step_birth)과 '더 자세히 보기'까지 누른 사람(step_ilgan)은 따로 세어짐
+{
+  const { ctx, page: p } = await phone(true);
+  sql("truncate public.hook_daily, public.hook_src_daily");
+  await p.goto(BASE + "/ilgan/"); await p.fill("#f_birth", "1998012"); await wait(p, 300);
+  assert.equal(row("step_birth"), "", "생일을 덜 넣으면 세지 않음");
+  await p.fill("#f_birth", "19980124"); await wait(p, 300);
+  assert.equal(row("step_birth"), "1/0"); assert.equal(row("step_ilgan"), "", "아직 자세히 보지 않음");
+  await p.fill("#f_birth", "19951003"); await wait(p, 300);
+  assert.equal(row("step_birth"), "1/0", "생일을 바꿔도 하루 한 번");
+  await p.click("#fform [type=submit]"); await wait(p, 300);
+  assert.equal(row("step_ilgan"), "1/0"); assert.equal(row("step_birth"), "1/0");
+  await ctx.close();
+}
 // 3. 모든 질문이 약속한 화면으로 가고, 앱 첫 화면의 질문도 세어짐. 측정을 끄면 안 나감
 {
   const { ctx, page: p } = await phone();
@@ -129,11 +143,11 @@ for (const b of bodies.filter((b) => !b.includes("p_code"))) assert.deepEqual(Ob
 if (process.env.CODE) {
   sql("truncate public.hook_daily, public.hook_src_daily");
   const S='instagram.story.ep03_soltal', T='threads.post.th1226_nampyeon';
-  sql(`insert into public.hook_src_daily (day,item,src,seen,clicked) values (current_date,'ex_only_me','${S}',240,62),(current_date,'avoid_man','${S}',231,38),(current_date,'husband_luck','${T}',228,71),(current_date,'turn_2027','',40,30),(current_date,'step_land','${S}',500,0),(current_date,'step_land','${T}',400,0),(current_date,'step_ilgan','${S}',310,0),(current_date,'step_ilgan','${T}',300,0)`);
+  sql(`insert into public.hook_src_daily (day,item,src,seen,clicked) values (current_date,'ex_only_me','${S}',240,62),(current_date,'avoid_man','${S}',231,38),(current_date,'husband_luck','${T}',228,71),(current_date,'turn_2027','',40,30),(current_date,'step_land','${S}',500,0),(current_date,'step_land','${T}',400,0),(current_date,'step_birth','${T}',320,0),(current_date,'step_ilgan','${S}',310,0),(current_date,'step_ilgan','${T}',300,0)`);
   const { ctx, page: p } = await phone();
   await p.goto(BASE + "/stats.html#" + process.env.CODE); await p.waitForSelector(".box.top");
   assert.match(await p.textContent(".box.top"), /남편복.*31\.1%/s, "100명 안 된 질문은 1등이 아님");
-  assert.match(await p.textContent("#out"), /th1226_nampyeon.*스레드 글.*75%.*온 사람 400 · 일간 확인 300 · 질문 누름 71.*남편복/s);
+  assert.match(await p.textContent("#out"), /th1226_nampyeon.*스레드 글.*80%.*온 사람 400 · 생일 넣음 320 · 자세히 봄 300 · 질문 누름 71.*남편복/s);
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + "/stats.png", fullPage: true });
   await ctx.close();
 }

@@ -18,20 +18,21 @@ var MIN=100, rows=null, d='', out=document.getElementById('out'), sub=document.g
 /* 코드는 주소의 # 뒤에 있어서 서버 기록에 남지 않는다. 한 번 열면 이 브라우저가 기억한다 */
 var code=location.hash.slice(1); try{ if(code) localStorage.setItem('jl-stats',code); else code=localStorage.getItem('jl-stats')||''; }catch(e){}
 function pct(a,b){ return b?(Math.round(a/b*1000)/10)+'%':'-'; }
+/* 생일 넣은 사람(step_birth)은 12/28부터 센다. 그 전 숫자는 '더 자세히 보기'까지 누른 사람(step_ilgan)으로 대신 보여 준다 */
 function draw(){
   var g={}, by={}; rows.forEach(function(r){ var s=r['seen'+d], c=r['clicked'+d], x=g[r.item]=g[r.item]||{s:0,c:0}; x.s+=s; x.c+=c;
-    var k=r.src||'', y=by[k]=by[k]||{land:0,ilgan:0,c:0,q:{}}; if(r.item==='step_land') y.land+=s; else if(r.item==='step_ilgan') y.ilgan+=s; else if(JujuHooks.find(r.item)){ y.c+=c; if(c) y.q[r.item]=(y.q[r.item]||0)+c; } });
+    var k=r.src||'', y=by[k]=by[k]||{land:0,birth:0,ilgan:0,c:0,q:{}}; if(r.item==='step_land') y.land+=s; else if(r.item==='step_birth') y.birth+=s; else if(r.item==='step_ilgan') y.ilgan+=s; else if(JujuHooks.find(r.item)){ y.c+=c; if(c) y.q[r.item]=(y.q[r.item]||0)+c; } });
   var v=function(k){ return g[k]||{s:0,c:0}; };
   var L=JujuHooks.list.map(function(x){ var r=v(x.id); return {q:x.q,s:r.s,c:r.c,r:r.s?r.c/r.s:0}; })
     .sort(function(a,b){ return (b.s>=MIN)-(a.s>=MIN)||b.r-a.r||b.s-a.s; });
   var ok=L.filter(function(x){ return x.s>=MIN; }), max=Math.max.apply(null,L.map(function(x){ return x.r; }))||1, clicks=L.reduce(function(n,x){ return n+x.c; },0);
   sub.textContent=ok.length===L.length?'질문마다 '+MIN+'명 넘게 봤어요. 차이가 1~2%p면 비슷한 걸로 보세요.':'회색은 아직 본 사람이 '+MIN+'명이 안 돼서 순위로 보기 일러요.';
-  var C=Object.keys(by).map(function(k){ var y=by[k], top=Object.keys(y.q).sort(function(a,b){ return y.q[b]-y.q[a]; })[0]; return {k:k,land:y.land,ilgan:y.ilgan,c:y.c,top:top?JujuHooks.find(top).q+' ('+y.q[top]+')':'-'}; })
-    .filter(function(x){ return x.land||x.ilgan||x.c; }).sort(function(a,b){ return b.land-a.land||b.c-a.c; });
-  out.innerHTML='<div class="box f"><div><b>'+v('step_land').s+'</b><span>사이트에 온 사람</span></div><div><b>'+v('step_ilgan').s+'</b><span>일간 확인한 사람</span></div><div><b>'+clicks+'</b><span>질문 누른 횟수</span></div></div>'+
+  var C=Object.keys(by).map(function(k){ var y=by[k], top=Object.keys(y.q).sort(function(a,b){ return y.q[b]-y.q[a]; })[0]; return {k:k,land:y.land,birth:Math.max(y.birth,y.ilgan),ilgan:y.ilgan,c:y.c,top:top?JujuHooks.find(top).q+' ('+y.q[top]+')':'-'}; })
+    .filter(function(x){ return x.land||x.birth||x.c; }).sort(function(a,b){ return b.land-a.land||b.c-a.c; });
+  out.innerHTML='<div class="box f"><div><b>'+v('step_land').s+'</b><span>사이트에 온 사람</span></div><div><b>'+Math.max(v('step_birth').s,v('step_ilgan').s)+'</b><span>생일 넣은 사람</span></div><div><b>'+v('step_ilgan').s+'</b><span>자세히 본 사람</span></div><div><b>'+clicks+'</b><span>질문 누른 횟수</span></div></div>'+
    L.map(function(x,i){ var few=x.s<MIN; return '<div class="box'+(few?' few':i===0?' top':'')+'"><div class="q"><b>'+(few?'':(i+1)+'. ')+x.q+'</b><strong>'+pct(x.c,x.s)+'</strong></div><div class="bar"><i style="width:'+Math.round(x.r/max*100)+'%"></i></div><div class="n">본 사람 '+x.s+' · 누른 사람 '+x.c+'</div></div>'; }).join('')+
    '<h2>어느 콘텐츠에서 왔나</h2><p class="s">콘텐츠마다 다른 링크를 걸어야 나뉘어요. 예: 스토리는 주소/s/ep03_soltal</p>'+
-   (C.length?C.map(function(x){ return '<div class="box"><div class="q"><b>'+name(x.k)+'</b><strong>'+pct(x.ilgan,x.land)+'</strong></div><div class="n" style="text-align:right;margin-top:-4px">일간까지 본 비율</div><div class="n">온 사람 '+x.land+' · 일간 확인 '+x.ilgan+' · 질문 누름 '+x.c+'</div><div class="n">제일 많이 누른 질문: '+esc(x.top)+'</div></div>'; }).join(''):'<div class="box n">아직 방문이 없어요.</div>');
+   (C.length?C.map(function(x){ return '<div class="box"><div class="q"><b>'+name(x.k)+'</b><strong>'+pct(x.birth,x.land)+'</strong></div><div class="n" style="text-align:right;margin-top:-4px">생일 넣은 비율</div><div class="n">온 사람 '+x.land+' · 생일 넣음 '+x.birth+' · 자세히 봄 '+x.ilgan+' · 질문 누름 '+x.c+'</div><div class="n">제일 많이 누른 질문: '+esc(x.top)+'</div></div>'; }).join(''):'<div class="box n">아직 방문이 없어요.</div>');
 }
 var WHERE={'instagram.story':'인스타 스토리','instagram.bio':'인스타 프로필 링크','instagram.dm':'인스타 DM','instagram.ad':'인스타 광고','instagram_main.story':'본계정 스토리','threads.post':'스레드 글','youtube.bio':'유튜브 프로필','friend.share':'친구가 보낸 카드'};
 function esc(t){ return String(t).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
