@@ -1,6 +1,7 @@
 # 일간 찾기 페이지(ilgan/index.html) 만들기. 저장소 맨 위에서: python3 scripts/build_ilgan.py
 # 앱(src/app.html)의 CSS와 화면 조각(esc, ic, win, barcode, 줄바꿈 다듬기 등)을 그대로 가져와서
 # src/ilgan/data.js(일간·일지 문구) + src/ilgan/view.js(화면)와 합친다. 앱 디자인을 바꾸면 이것도 다시 돌린다.
+# 같은 조각으로 내 보관함(my/index.html, src/my/view.js)도 만든다.
 # 그림·테두리는 앱 것(../art/)을 같이 쓴다. GitHub Pages 하위 주소에서도 돌게 모든 주소는 상대 경로.
 import re, os
 
@@ -43,7 +44,31 @@ button.row{width:100%;font:inherit;text-align:left;cursor:pointer}
 .hk-a{display:inline-block;margin-top:9px;font-size:13px;color:#161616}
 .lace-frame{border:none;background:none;padding:0}
 '''
-out_head = head + extra + '</style>\n<script src="../track.js"></script>\n<script src="../hooks.js"></script>\n' \
+# 로그인·저장·사업자 정보 (/ilgan/과 /my/ 같이)
+extra += '''
+.biz{max-width:440px;margin:0 auto;padding:0 20px 34px;font-size:12px;line-height:1.7;color:#595959;text-align:center}
+.biz p{margin:0 0 4px}.biz a{color:inherit;margin:0 7px;text-underline-offset:3px}
+#mePick:empty{display:none}.me-pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.me-pick button{font:inherit;font-size:14px;padding:6px 13px;border:1px solid #161616;border-radius:var(--r);background:#fff;color:#161616;cursor:pointer}
+.me-pick button[aria-pressed=true]{background:#161616;color:#fff}
+'''
+my_css = '''
+.app{padding-bottom:30px}.note a,.my-ok a,.win a{color:inherit;text-underline-offset:3px}.btn{cursor:pointer}
+.my-ok{display:flex;gap:9px;align-items:flex-start;margin:16px 0 14px;font-size:14px;line-height:1.5}.my-ok input{flex:none;width:19px;height:19px;margin:1px 0 0;accent-color:#161616}
+.my-log{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:9px;border:0;border-radius:var(--r);font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.my-log svg{width:18px;height:18px}.my-log.k{background:#FEE500;color:rgba(0,0,0,.85)}.my-log.n{background:#03C75A;color:#fff}
+.my-won{flex:none;font-weight:600;font-size:15px}
+.my-a{font:inherit;letter-spacing:inherit;padding:4px 0;border:0;background:none;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.my-end{margin:26px 0 20px;text-align:center;font-size:13px;color:#595959}
+.my-ord{border:1.5px solid #161616;border-radius:var(--r);background:#fff;padding:14px;margin-bottom:10px}.my-ord.now{background:#FFE1EB}
+.my-ord-t{display:flex;align-items:center;gap:12px;margin-bottom:12px}.my-ord-t .t{flex:1;min-width:0}.my-ord-t .t b{display:block;font-family:var(--title);font-weight:400;font-size:18px}.my-ord-t .t span{font-size:13px;color:#595959}
+.my-ord .note{margin:9px 0 0}
+.my-pay{display:flex;justify-content:space-between;gap:12px;font-family:var(--title);font-size:21px}.my-pay b{font-weight:400}
+.my-f{display:grid;gap:18px;margin:0;padding:0;background:none;border:0}.my-f .btn.ink{margin:0}
+.my-x{display:block;width:100%;margin-top:10px;padding:10px;border:0;background:none;font:inherit;font-size:14px;color:#595959;cursor:pointer}
+.l{font-size:14px}
+'''
+out_head = head + extra + '</style>\n<script src="../track.js"></script>\n<script src="../hooks.js"></script>\n<script src="../account.js"></script>\n' \
     '<script data-goatcounter="https://jujusletter.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>\n</head>\n'
 
 # 앱 스크립트에서 화면 조각 가져오기
@@ -84,6 +109,7 @@ var $app=document.getElementById('app');
 """
 body = '''<body>
 <div class="app" id="app"></div>
+<footer class="biz" id="biz"></footer>
 <nav class="nav" aria-label="메뉴"><div class="nav-in" id="nav"></div></nav>
 <div class="toast" id="toast" role="status"></div>
 <script src="lunar.min.js"></script>
@@ -105,3 +131,33 @@ out = out_head + body
 open(os.path.join(ROOT, 'ilgan/saju.js'), 'w', encoding='utf-8').write(rd('src/engine.js') + '\n' + rd('src/quick.js'))
 open(os.path.join(ROOT, 'ilgan/index.html'), 'w', encoding='utf-8').write(out)
 print('ilgan/index.html', len(out))
+
+# ── 내 보관함 /my/ ──
+my_head = re.sub(r'<title>[^<]*</title>', '<title>내 보관함 · 주주스 레터</title><meta name="robots" content="noindex">', head)
+my_head = re.sub(r'(<meta property="og:title" content=")[^"]*', r'\1내 보관함 · 주주스 레터', my_head)
+# 간소화 스위치(앱 숨김)는 이 페이지와 상관없다: 여기서 일간 찾기로 튕기지 않게 뺀다
+i = my_head.index('<script>\n/* 간소화 스위치'); j = my_head.index('</script>', i) + 9
+my_head = my_head[:i] + my_head[j:]
+my_parts = parts[:2] + [grab('function toast('), grab('function ic(').replace('src="art/', 'src="\'+ART+\''), grab('function win(', '}'),
+    grab_block('/* 줄바꿈 다듬기', 'var STORE_KEY'), grab('function joinBroken(', '}'), grab('function md(', '}'),
+    grab('var OBJ=', '})();'), grab('var TOPIC_IC='), grab('function topicIc('), grab('function mdTable(', '}')]
+my = my_head + extra + my_css + '</style>\n<script src="../track.js"></script>\n<script src="../account.js"></script>\n</head>\n' + '''<body>
+<div class="app" id="app"></div>
+<footer class="biz" id="biz"></footer>
+<div id="sheet"></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="../ilgan/lunar.min.js"></script>
+<script src="../ilgan/saju.js"></script>
+<script>
+(function(){
+'use strict';
+var ART='../art/', $app=document.getElementById('app');
+''' + '\n'.join(my_parts) + '\n' + rd('src/my/view.js') + '''
+})();
+</script>
+</body>
+</html>
+'''
+os.makedirs(os.path.join(ROOT, 'my'), exist_ok=True)
+open(os.path.join(ROOT, 'my/index.html'), 'w', encoding='utf-8').write(my)
+print('my/index.html', len(my))

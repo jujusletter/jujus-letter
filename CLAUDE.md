@@ -24,8 +24,9 @@
 - `src/lunar.min.js` : 만세력 라이브러리.
 - `src/buildweb.py` : 네 파일(app·engine·quick·lunar)을 합쳐 `src/web/index.html` 생성. 맨 위 `LETTER_API='/letter'`(서버 없으면 앱이 복사·붙여넣기 방식으로 자동 전환), `LETTER_API_ALT`(예전 GitHub Pages 주소에서 대신 부를 Cloudflare 편지 서버 주소).
 - `worker/` : Cloudflare Worker. `index.js`(/letter만 맡고 나머지는 화면 파일), `letter.js`(편지 서버: 모델·SYSTEM·한도 확인, Anthropic 스트림을 그대로 넘김. 글자마다 다시 싸면 무료 플랜 CPU 10ms를 넘는다), `store.js`(Supabase에 하루 횟수·편지 기록).
+- 로그인·내 정보 저장·결제(12/28): 켜는 법과 규칙은 `PAY.md`. 서버 `worker/api.js`(`/api/*`), 상품·가격 `worker/items.js`, 화면 `/my/`(`src/my/view.js`, `build_ilgan.py`가 같이 만든다), 같이 쓰는 조각 `account.js`, 약관 `terms.html`, 표 `supabase/migrations/20261228060000_members_pay.sql`. 일간 확인은 계속 로그인 없이. 고친 뒤 `tests/pay.mjs`.
 - `wrangler.jsonc` : Worker 설정(화면 = `dist/`, 한도 숫자 `vars`, 6시간마다 정리). 비밀 값(`ANTHROPIC_API_KEY`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`)은 Cloudflare 대시보드에만.
-- `supabase/migrations/` : Supabase 표·함수(`letter_quota`, `letter_log`, `take_letter`, 요약 `letter_daily`). 이름·생일·질문·편지 내용은 저장하지 않는다.
+- `supabase/migrations/` : Supabase 표·함수(`letter_quota`, `letter_log`, `take_letter`, 요약 `letter_daily`). 편지 서버 기록에는 이름·생일·질문·편지 내용을 저장하지 않는다(로그인해서 직접 저장한 정보는 `PAY.md`).
 - `tests/letter.mjs` : 편지 서버 점검(wrangler dev + Postgres·PostgREST + 가짜 Anthropic + 앱 화면). `tests/add.mjs` : AI 덧붙임 점검(wrangler dev + 가짜 AI + 가짜 횟수 서버 + 앱 화면, 데이터베이스 필요 없음). `tests/tracking.mjs` : 측정 점검. `tests/hooks.mjs` : 후킹 질문 점검.
 - `package.json` : `npm run build`(`scripts/build.mjs`)가 배포 파일을 `dist/`로 모음(Cloudflare 빌드 명령). `npm run dev`는 로컬 Worker.
 - `ilgan/` : 무료 일간 찾기 페이지(`/ilgan/`), 앱과 같은 화면 디자인. 12/25부터 저장소 안에서 만든다: `python3 scripts/build_ilgan.py` (앱 CSS·화면 조각 + `src/ilgan/data.js` 문구 + `src/ilgan/view.js` 화면 → `ilgan/index.html`). 앱 디자인을 바꾸면 이것도 다시 돌린다. 그림은 `../art/`를 같이 쓰고, 주소는 GitHub Pages 하위 주소에서도 돌게 상대 경로(`../?go=today`).
