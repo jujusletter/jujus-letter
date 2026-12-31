@@ -2694,7 +2694,7 @@ function quickFoot(L){
 var addState={};
 function addRec(key){ var k=key.split('|'); return k[0]==='r' ? ((state.readings[k[1]]||{})[k[2]]||null) : null; }
 function addPrompt(p, L){
-  return JujuQuick.deepPrompt(chartOf(p), {title:L.title, letter:L.text, name:p.name, tone:TONE_P[toneOf()]});
+  return JujuQuick.deepPrompt(chartOf(p), {kind:quickKind(L.key.split('|')[2]), title:L.title, letter:L.text, name:p.name, tone:TONE_P[toneOf()]});
 }
 function addHtml(key){
   var rec=addRec(key), st=addState[key], head='<div class="add-h"><span class="pixel tiny">DEEPER</span><b>주주가 더 깊게 읽어 봤어</b></div>';

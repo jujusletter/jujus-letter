@@ -3,7 +3,7 @@
    node scripts/long_check.cjs show c5       가상 인물 주주(1999.5.12 10시)의 편지를 그대로 찍는다 */
 const fs = require('fs'), vm = require('vm'), path = require('path'), SRC = path.join(__dirname, '..', 'src');
 const ctx = { console, Intl, Date, Math, JSON }; ctx.window = ctx; vm.createContext(ctx);
-const LONG = ['core', 'love', 'marry', 'money', 'year', 'self', 'hit', 'weave'].map(f => 'long/' + f + '.js').filter(f => fs.existsSync(path.join(SRC, f)));
+const LONG = ['core', 'love', 'marry', 'money', 'year', 'self', 'hit', 'whole', 'weave'].map(f => 'long/' + f + '.js').filter(f => fs.existsSync(path.join(SRC, f)));
 ['lunar.min.js', 'engine.js', 'quick.js'].concat(LONG).forEach(f => vm.runInContext(fs.readFileSync(path.join(SRC, f), 'utf8'), ctx, { filename: f }));
 const E = ctx.SajuEngine, Q = ctx.JujuQuick, KINDS = ['c5', 'c6', 'new', 'money', 'c1'].filter(k => Q.longKinds[k]), now = new Date('2026-12-31T12:00:00+09:00');
 /* 읽는 글자 수: 표시 기호와 '근거' 줄 이름은 빼고 센다 */
