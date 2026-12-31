@@ -63,15 +63,15 @@ function deepHtml(o){
   if(o.deep) return head+paper(o.deep)+'<p class="note" style="text-align:right">네 사주 계산 결과를 보고 AI가 쓴 풀이야</p>';
   if(st.on) return st.text.length<20?'<div class="add-wait"><b>주주가 네 사주를 더 깊게 읽는 중<span class="loading-dots"></span></b><span>위 편지 먼저 읽고 있어. 쓰는 대로 여기에 붙여 줄게.</span></div>':head+paper(st.text);
   if(!conf.deep) return '';
-  return '<div class="add-wait"><b>AI 깊은 풀이도 들어 있어</b><span>'+(st.err?(DEEP_ERR[st.err]||'깊은 풀이를 못 받았어. 1분 뒤에 다시 눌러 줘.'):'이 편지에 없는 얘기를 네 사주에서 1,000자쯤 더 써 줘. 돈은 더 안 들어.')+' 누르면 성별, 사주 계산 결과, 이 편지 내용이 AI(미국 Anthropic)로 전송돼. 이름과 생일 숫자는 안 보내. <a href="../privacy.html#deep" target="_blank">개인정보 안내</a></span><button type="button" class="btn ink" data-act="deep" style="margin-top:12px">깊은 풀이 받기</button></div>';
+  return '<div class="add-wait"><b>AI 깊은 풀이도 들어 있어</b><span>'+(st.err?(DEEP_ERR[st.err]||'깊은 풀이를 못 받았어. 1분 뒤에 다시 눌러 줘.'):'이 편지에 없는 얘기를 네 사주에서 1,000자쯤 더 써 줘. 돈은 더 안 들어.')+' 누르면 성별, 사주 계산 결과, 이 편지 내용이 AI(미국 Anthropic)로 전송돼. 이름과 생일 숫자는 안 보내. <a href="../privacy.html#deep" target="_blank">개인정보 안내</a></span><label class="l" for="worry" style="margin-top:14px">지금 제일 답답한 거 하나 <span class="muted">(안 써도 돼)</span></label><input class="inp" id="worry" maxlength="100" autocomplete="off" placeholder="예: 연락이 왜 뜸해졌는지 모르겠어" value="'+esc(st.worry||'')+'"><p class="note">쓰면 풀이가 이것부터 답해 줘. 이 한 줄도 AI로 가니까 이름이나 연락처는 쓰지 마. 우리 쪽에는 따로 저장하지 않아.</p><button type="button" class="btn ink" data-act="deep" style="margin-top:12px">깊은 풀이 받기</button></div>';
 }
 function deepPaint(o){ if(reading&&reading.id===o.id){ if(o.deep) reading.deep=o.deep; var e=document.getElementById('deep'); if(e){ e.innerHTML=deepHtml(reading); glueIn(e); } } }
 async function deepRun(o){
   if(deeps[o.id]&&deeps[o.id].on) return;
-  var st=deeps[o.id]={on:true, text:''}, raf=0, fail=function(k){ deeps[o.id]={err:k}; }; deepPaint(o);
+  var wi=document.getElementById('worry'), worry=wi?wi.value.trim():'', st=deeps[o.id]={on:true, text:''}, raf=0, fail=function(k){ deeps[o.id]={err:k, worry:worry}; }; deepPaint(o);
   try{
     var x=conf.items.find(function(i){ return i.id===o.item; })||{};
-    var r=await fetch('/api/pay/deep',{method:'POST',credentials:'same-origin',headers:{'content-type':'text/plain'},body:JSON.stringify({o:o.id, prompt:JujuQuick.deepPrompt(chart(o.person),{title:x.name||o.item_name, letter:letterText(o).replace(/^(\||근거:).*\n?/gm,''), name:o.person.name, now:new Date(o.now||o.paid_at)})})});
+    var r=await fetch('/api/pay/deep',{method:'POST',credentials:'same-origin',headers:{'content-type':'text/plain'},body:JSON.stringify({o:o.id, prompt:JujuQuick.deepPrompt(chart(o.person),{title:x.name||o.item_name, letter:letterText(o).replace(/^(\||근거:).*\n?/gm,''), name:o.person.name, worry:worry, now:new Date(o.now||o.paid_at)})})});
     if(/json/.test(r.headers.get('content-type')||'')){ var j=await r.json(); j.status_=r.status; if(j.text){ o.deep=j.text; delete deeps[o.id]; } else { fail(j.error); if(lost(j)) return; } }
     else {
       var rd=r.body.getReader(), dec=new TextDecoder(), buf='', stop='';

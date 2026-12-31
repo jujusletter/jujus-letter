@@ -169,6 +169,6 @@ var ART='../art/', $app=document.getElementById('app');
 '''
 os.makedirs(os.path.join(ROOT, 'my'), exist_ok=True)
 # 파는 긴 편지(7,000자 안팎)의 글 틀. core가 먼저, 나머지는 순서 상관없음
-open(os.path.join(ROOT, 'my/letter.js'), 'w', encoding='utf-8').write('\n'.join(rd('src/long/%s.js' % n) for n in ('core', 'love', 'marry', 'money', 'year', 'self', 'weave')))
+open(os.path.join(ROOT, 'my/letter.js'), 'w', encoding='utf-8').write('\n'.join(rd('src/long/%s.js' % n) for n in ('core', 'love', 'marry', 'money', 'year', 'self', 'hit', 'weave')))
 open(os.path.join(ROOT, 'my/index.html'), 'w', encoding='utf-8').write(my)
 print('my/index.html', len(my))
