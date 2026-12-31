@@ -827,6 +827,11 @@ body{background-color:#FFFBFC!important;background-image:url("data:image/svg+xml
 .first-end{height:52px;margin:30px 0 6px;background:url(art/st/dots_rose.svg) center/auto 46px no-repeat}
 .res-top{height:112px;padding-top:24px;margin-bottom:26px}.res-top::before,.res-top::after{top:36px;width:76px;height:100px}.res-top .flap-h{top:74px}
 @media (max-width:359px){.first-top::before,.first-top::after{width:92px}.first h1{font-size:28px}.res-top::before,.res-top::after{width:66px}}
+/* ===== 편지 서체 (12/31 영은: 프리텐다드 미디엄이 기본, 강조는 볼드, 자간 80) =====
+   편지 안에서만 변수를 바꾼다. 화면 제목(첫 화면·메뉴)은 그대로 부크크 명조 볼드. 자간 75가 -.055em이었으니 80은 -.045em */
+.paper,.memo,.msg.ai,.gift-msg,.add-h,.add-wait,.qk-deep{--point:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Serif KR",sans-serif;--title:var(--point);--myeongjo:var(--point);--ls:-.045em;--lsb:-.045em;font-weight:500;letter-spacing:var(--ls)}
+.paper p,.paper li,.paper blockquote,.paper .sq,.paper .memo,.paper td{font-weight:500}
+.paper strong,.paper b,.paper h2,.paper h3,.paper details.tg summary,.paper .sq .sq-h,.paper .sq .sq-t,.paper .sq-big,.memo strong,.msg.ai strong,.mrow-k,.add-h b,.add-wait b,.qk-deep b{font-weight:700}
 </style>
 <script src="track.js"></script>
 <script src="hooks.js"></script>

@@ -63,12 +63,12 @@ my_css = '''
 .my-ord{border:1.5px solid #161616;border-radius:var(--r);background:#fff;padding:14px;margin-bottom:10px}.my-ord.now{background:#FFE1EB}
 .my-ord-t{display:flex;align-items:center;gap:12px;margin-bottom:12px}.my-ord-t .t{flex:1;min-width:0}.my-ord-t .t b{display:block;font-family:var(--title);font-weight:400;font-size:18px}.my-ord-t .t span{font-size:13px;color:#595959}
 .my-ord .note{margin:9px 0 0}
-.my-toc{margin:0 0 22px;padding:14px 0;border-top:1.5px solid #161616;border-bottom:1.5px solid #161616}.my-toc b{display:block;margin-bottom:6px;font-family:var(--title);font-weight:400;font-size:18px}.my-toc ol{margin:0;padding:0;list-style:none}
+.my-toc{margin:0 0 22px;padding:14px 0;border-top:1.5px solid #161616;border-bottom:1.5px solid #161616}.my-toc b{display:block;margin-bottom:6px;font-family:var(--title);font-weight:700;font-size:18px}.my-toc ol{margin:0;padding:0;list-style:none}
 .my-toc a{display:flex;gap:10px;padding:6px 0;font-size:15px;line-height:1.4;color:inherit;text-decoration:none}.my-toc a span{flex:none;width:22px;color:#595959}.paper .tg{scroll-margin-top:12px}
 .flow{font-size:14.5px;line-height:1.72}.flow .tg-b>p{margin:0 0 15px}.flow .tg-b>p:not(.why){font-size:14.5px;line-height:1.72;text-align:left}.flow li{font-size:14.5px;line-height:1.6}
 .paper.flow details.tg summary{font-size:18.5px;padding:14px 0 10px}.paper.flow details.tg summary::after{display:none}.paper.flow .tg-i{width:30px}
 .paper.flow blockquote{font-size:14.5px;line-height:1.55}.flow .tg-b>.why{font-size:12px;line-height:1.5}.flow .tldr-l,.flow .tldr-sc{font-size:14px}.flow .memo{font-size:14.5px}
-.flow .jm{font-family:'Pretendard Variable',Pretendard,sans-serif;font-size:.94em;font-weight:500;letter-spacing:-.06em}.flow .kp{white-space:nowrap;font-weight:600;color:#AD2459;font-family:'Pretendard Variable',Pretendard,sans-serif;font-size:.94em}
+.flow .jm{font-weight:inherit}.flow .kp{white-space:nowrap;font-weight:700;color:#AD2459}
 .flow .mrow-k{font-size:19px}.flow .mrow-t b{font-size:15.5px}.flow .mrow-l p{font-size:14px!important}.paper.flow table{font-size:13.5px}
 .flow .my-toc a{font-size:14px;padding:5px 0}.flow .my-toc b{font-size:16px}
 .my-pay{display:flex;justify-content:space-between;gap:12px;font-family:var(--title);font-size:21px}.my-pay b{font-weight:400}
