@@ -58,7 +58,7 @@ try {
   await p.waitForFunction(() => /그만\s받기/.test(document.querySelector("#addOut").textContent), null, { timeout: 20000, polling: 200 });
   console.log("첫 글자", firstText, "ms / 끝", Date.now() - t0, "ms (가짜 AI 속도라 실제 시간과 무관)");
   assert.equal(calls, 1);
-  assert.equal(lastBody.model, "claude-sonnet-5-5"); assert.deepEqual(lastBody.thinking, { type: "between_tools" }); assert.equal(lastBody.max_tokens, 2200);
+  assert.equal(lastBody.model, "claude-sonnet-5-5"); assert.deepEqual(lastBody.thinking, { type: "between_tools" }); assert.equal(lastBody.max_tokens, 2800);
   assert.deepEqual(lastBody.output_config, { effort: "low" }); assert.equal(lastBody.fallbacks, "default"); assert.equal(lastBody.stream, true);
   const prompt = lastBody.messages[0].content;
   assert.ok(!prompt.includes("하린"), "이름을 보내지 않는다"); assert.ok(!/2000[.\-년 ]*11[.\-월 ]*0?3|20001103|22:00|생년월일시|이름:/.test(prompt), "생년월일시를 보내지 않는다");

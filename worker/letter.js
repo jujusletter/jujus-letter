@@ -10,9 +10,9 @@ const TIERS = {
   quick:   { model: "claude-haiku-5-5",  max_tokens: 3000,  effort: "low" },
   default: { model: "claude-sonnet-5-5", max_tokens: 8000,  effort: "low" },
   complex: { model: "claude-sonnet-5-5", max_tokens: 16000, effort: "medium" },
-  // 바로 편지 아래에 붙는 '더 깊은 풀이'(앱 runAdd). 기다림을 30초 안에 두려고 1,000자쯤으로 짧게,
+  // 바로 편지 아래에 붙는 '더 깊은 풀이'(앱 runAdd). 기다림을 30초 안에 두려고 1,300자쯤으로 짧게,
   // 첫 글자가 바로 나오게 생각 단계 없이 쓴다(Sonnet 5.5는 disabled 대신 between_tools로 끈다).
-  add:     { model: "claude-sonnet-5-5", max_tokens: 2200,  effort: "low", thinking: "between_tools" },
+  add:     { model: "claude-sonnet-5-5", max_tokens: 2800,  effort: "low", thinking: "between_tools" },
 };
 const MAX_CHARS = 60000;   // 프롬프트 전체 글자 수 상한
 const MAX_TURNS = 13;      // 상담 대화 최대 메시지 수

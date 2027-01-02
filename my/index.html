@@ -811,6 +811,11 @@ body{background-color:#FFFBFC!important;background-image:url("data:image/svg+xml
 .first-end{height:52px;margin:30px 0 6px;background:url(../art/st/dots_rose.svg) center/auto 46px no-repeat}
 .res-top{height:112px;padding-top:24px;margin-bottom:26px}.res-top::before,.res-top::after{top:36px;width:76px;height:100px}.res-top .flap-h{top:74px}
 @media (max-width:359px){.first-top::before,.first-top::after{width:92px}.first h1{font-size:28px}.res-top::before,.res-top::after{width:66px}}
+/* ===== 편지 서체 (12/31 영은: 프리텐다드 미디엄이 기본, 강조는 볼드, 자간 80) =====
+   편지 안에서만 변수를 바꾼다. 화면 제목(첫 화면·메뉴)은 그대로 부크크 명조 볼드. 자간 75가 -.055em이었으니 80은 -.045em */
+.paper,.memo,.msg.ai,.gift-msg,.add-h,.add-wait,.qk-deep{--point:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Serif KR",sans-serif;--title:var(--point);--myeongjo:var(--point);--ls:-.045em;--lsb:-.045em;font-weight:500;letter-spacing:var(--ls)}
+.paper p,.paper li,.paper blockquote,.paper .sq,.paper .memo,.paper td{font-weight:500}
+.paper strong,.paper b,.paper h2,.paper h3,.paper details.tg summary,.paper .sq .sq-h,.paper .sq .sq-t,.paper .sq-big,.memo strong,.msg.ai strong,.mrow-k,.add-h b,.add-wait b,.qk-deep b{font-weight:700}
 
 a.iconbtn{color:inherit}
 .ch .k{font-size:10px}
@@ -854,12 +859,16 @@ button.row{width:100%;font:inherit;text-align:left;cursor:pointer}
 .my-ord{border:1.5px solid #161616;border-radius:var(--r);background:#fff;padding:14px;margin-bottom:10px}.my-ord.now{background:#FFE1EB}
 .my-ord-t{display:flex;align-items:center;gap:12px;margin-bottom:12px}.my-ord-t .t{flex:1;min-width:0}.my-ord-t .t b{display:block;font-family:var(--title);font-weight:400;font-size:18px}.my-ord-t .t span{font-size:13px;color:#595959}
 .my-ord .note{margin:9px 0 0}
-.my-toc{margin:0 0 22px;padding:14px 0;border-top:1.5px solid #161616;border-bottom:1.5px solid #161616}.my-toc b{display:block;margin-bottom:6px;font-family:var(--title);font-weight:400;font-size:18px}.my-toc ol{margin:0;padding:0;list-style:none}
+.my-toc{margin:0 0 22px;padding:14px 0;border-top:1.5px solid #161616;border-bottom:1.5px solid #161616}.my-toc b{display:block;margin-bottom:6px;font-family:var(--title);font-weight:700;font-size:18px}.my-toc ol{margin:0;padding:0;list-style:none}
 .my-toc a{display:flex;gap:10px;padding:6px 0;font-size:15px;line-height:1.4;color:inherit;text-decoration:none}.my-toc a span{flex:none;width:22px;color:#595959}.paper .tg{scroll-margin-top:12px}
 .flow{font-size:14.5px;line-height:1.72}.flow .tg-b>p{margin:0 0 15px}.flow .tg-b>p:not(.why){font-size:14.5px;line-height:1.72;text-align:left}.flow li{font-size:14.5px;line-height:1.6}
 .paper.flow details.tg summary{font-size:18.5px;padding:14px 0 10px}.paper.flow details.tg summary::after{display:none}.paper.flow .tg-i{width:30px}
 .paper.flow blockquote{font-size:14.5px;line-height:1.55}.flow .tg-b>.why{font-size:12px;line-height:1.5}.flow .tldr-l,.flow .tldr-sc{font-size:14px}.flow .memo{font-size:14.5px}
-.flow .jm{font-family:'Pretendard Variable',Pretendard,sans-serif;font-size:.94em;font-weight:500;letter-spacing:-.06em}.flow .kp{white-space:nowrap;font-weight:600;color:#AD2459;font-family:'Pretendard Variable',Pretendard,sans-serif;font-size:.94em}
+.fx{margin:4px 0 20px;border:1px solid #161616;border-radius:3px;background:#fff;padding:0 14px 14px;font-size:14px;line-height:1.45;letter-spacing:-.045em}.fx-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 -14px 12px;padding:8px 14px;background:#161616;color:#fff}.fx-h b{font-size:13.5px}.fx-h small{font-size:12px;color:#FFD6E8;text-align:right}
+.fx-1,.fx-2,.fx-0{display:flex;margin-top:6px}.fx-1{justify-content:flex-end}.fx-1 span,.fx-2 span{max-width:78%;padding:7px 11px;border-radius:3px;background:#FFE1EB}.fx-2 span{background:#F1F1F1}.fx-0{justify-content:center;margin:11px 0 5px}.fx-0 span{font-size:12.5px;color:#595959}
+.fx-q{padding:9px 0;border-bottom:1px solid #E6E6E6}.fx-q:last-child{border:0;padding-bottom:0;font-weight:700}
+.fx-r{display:flex;justify-content:space-between;gap:14px;padding:6px 0}.fx-r b{text-align:right;flex:none;max-width:55%}.fx-sum{border-top:1px dashed #161616;margin-top:7px;padding-top:11px;font-weight:700}.fx-sum b{color:#AD2459;max-width:78%}
+.flow .jm{font-weight:inherit}.flow .kp{white-space:nowrap;font-weight:700;color:#AD2459}
 .flow .mrow-k{font-size:19px}.flow .mrow-t b{font-size:15.5px}.flow .mrow-l p{font-size:14px!important}.paper.flow table{font-size:13.5px}
 .flow .my-toc a{font-size:14px;padding:5px 0}.flow .my-toc b{font-size:16px}
 .my-pay{display:flex;justify-content:space-between;gap:12px;font-family:var(--title);font-size:21px}.my-pay b{font-weight:400}
@@ -943,7 +952,7 @@ new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(
 
 
 function joinBroken(L){
-  var out=[], plain=function(x){ return x && x.trim() && !/^\s*(#|[-*•]\s|\d+[.)]\s|&gt;|@@|!!|\||(-{3,}|\*{3,})\s*$|\(?근거\s*[:：])/.test(x); };
+  var out=[], plain=function(x){ return x && x.trim() && !/^\s*(#|~|[-*•]\s|\d+[.)]\s|&gt;|@@|!!|\||(-{3,}|\*{3,})\s*$|\(?근거\s*[:：])/.test(x); };
   for(var i=0;i<L.length;i++){
     var l=L[i];
     if(out.length && plain(l) && plain(out[out.length-1]) && /([,，]|[은는이가을를의에와과고며서도만랑]|\S\s*(그리고|그래서|근데|하지만))\s*$/.test(out[out.length-1])) out[out.length-1]=out[out.length-1].replace(/\s+$/,'')+' '+l.trim();
@@ -972,6 +981,7 @@ function md(src){
     else if((m=l.match(/^(#{3,4})\s+(.*)/))){ closeList(); endCard(); if(!openGrid){ out.push('<div class="sqgrid">'); openGrid=true; } sqN++; var hasIco=/\[\[\w+\]\]/.test(m[2]); sqStart=out.length; out.push('<div class="sq"><div class="sq-h">'+(hasIco?'':'<span class="sq-i">'+topicIc(m[2],32,sqN-1)+'</span>')+'<span class="sq-t">'+inline(m[2])+'</span></div>'); openSq=true; }
     else if((m=l.match(/^@@\s?(.*)/))){ closeList(); var sumItems=[]; while(i<lines.length && /^@@/.test(lines[i])){ sumItems.push(lines[i].replace(/^@@\s?/,'')); i++; } out.push('<div class="tldr"><div class="tldr-h">한눈에 보기</div>'+sumItems.map(function(x){ var mm=x.match(/^(.+?)\s*[:：]\s*([0-5](?:\.5)?)\s*\/\s*5\s*$/); if(mm){ var n=parseFloat(mm[2]); return '<div class="tldr-sc"><b>'+inline(mm[1])+'</b><span class="dots">'+[1,2,3,4,5].map(function(k){return '<i class="'+(k<=n?'on':(k-0.5===n?'half':''))+'"></i>';}).join('')+'</span><em>'+mm[2]+'</em></div>'; } return '<div class="tldr-l">'+inline(x)+'</div>'; }).join('')+'</div>'); continue; }
     else if((m=l.match(/^!!\s?(.*)/))){ closeList(); closeSq(); if(openTg){ out.push('</div></details>'); openTg=false; } out.push('<div class="memo"><span class="memo-t">한 줄 쪽지</span>'+inline(m[1])+'</div>'); }
+    else if((m=l.match(/^~~(톡|검색|영수증)\|([^|]*)\|?(.*)/))){ closeList(); closeSq(); var fk={'톡':'talk','검색':'find','영수증':'bill'}[m[1]], fb=''; while(i+1<lines.length && /^~[^~]/.test(lines[i+1])){ var fl=lines[++i], fx=fl.slice(3).split('|'); fb+= fk==='bill' ? '<div class="fx-r'+(fl.charAt(1)==='='?' fx-sum':'')+'"><span>'+inline(fx[0])+'</span><b>'+inline(fx[1]||'')+'</b></div>' : '<div class="'+(fk==='find'?'fx-q':'fx-'+fl.charAt(1))+'"><span>'+inline(fl.slice(3))+'</span></div>'; } out.push('<div class="fx fx-'+fk+'"><div class="fx-h"><b>'+inline(m[2])+'</b><small>'+inline(m[3])+'</small></div>'+fb+'</div>'); }
     else if(/^\s*(-{3,}|\*{3,})\s*$/.test(l)){ closeList(); out.push('<hr>'); }
     else if((m=l.match(/^\s*[-*•]\s+(.*)/))){ if(list!=='ul'){ closeList(); out.push('<ul>'); list='ul'; } out.push('<li>'+inline(m[1])+'</li>'); }
     else if((m=l.match(/^\s*\d+[.)]\s+(.*)/))){ if(list!=='ol'){ closeList(); out.push('<ol>'); list='ol'; } out.push('<li>'+inline(m[1])+'</li>'); }
@@ -1065,15 +1075,15 @@ function deepHtml(o){
   if(o.deep) return head+paper(o.deep)+'<p class="note" style="text-align:right">네 사주 계산 결과를 보고 AI가 쓴 풀이야</p>';
   if(st.on) return st.text.length<20?'<div class="add-wait"><b>주주가 네 사주를 더 깊게 읽는 중<span class="loading-dots"></span></b><span>위 편지 먼저 읽고 있어. 쓰는 대로 여기에 붙여 줄게.</span></div>':head+paper(st.text);
   if(!conf.deep) return '';
-  return '<div class="add-wait"><b>AI 깊은 풀이도 들어 있어</b><span>'+(st.err?(DEEP_ERR[st.err]||'깊은 풀이를 못 받았어. 1분 뒤에 다시 눌러 줘.'):'이 편지에 없는 얘기를 네 사주에서 1,000자쯤 더 써 줘. 돈은 더 안 들어.')+' 누르면 성별, 사주 계산 결과, 이 편지 내용이 AI(미국 Anthropic)로 전송돼. 이름과 생일 숫자는 안 보내. <a href="../privacy.html#deep" target="_blank">개인정보 안내</a></span><button type="button" class="btn ink" data-act="deep" style="margin-top:12px">깊은 풀이 받기</button></div>';
+  return '<div class="add-wait"><b>AI 깊은 풀이도 들어 있어</b><span>'+(st.err?(DEEP_ERR[st.err]||'깊은 풀이를 못 받았어. 1분 뒤에 다시 눌러 줘.'):'이 편지에 없는 얘기를 네 사주에서 1,300자쯤 더 써 줘. 돈은 더 안 들어.')+' 누르면 성별, 사주 계산 결과, 이 편지 내용이 AI(미국 Anthropic)로 전송돼. 이름과 생일 숫자는 안 보내. <a href="../privacy.html#deep" target="_blank">개인정보 안내</a></span><label class="l" for="worry" style="margin-top:14px">지금 제일 답답한 거 하나 <span class="muted">(안 써도 돼)</span></label><input class="inp" id="worry" maxlength="100" autocomplete="off" placeholder="예: 연락이 왜 뜸해졌는지 모르겠어" value="'+esc(st.worry||'')+'"><p class="note">쓰면 풀이가 이것부터 답해 줘. 이 한 줄도 AI로 가니까 이름이나 연락처는 쓰지 마. 우리 쪽에는 따로 저장하지 않아.</p><button type="button" class="btn ink" data-act="deep" style="margin-top:12px">깊은 풀이 받기</button></div>';
 }
 function deepPaint(o){ if(reading&&reading.id===o.id){ if(o.deep) reading.deep=o.deep; var e=document.getElementById('deep'); if(e){ e.innerHTML=deepHtml(reading); glueIn(e); } } }
 async function deepRun(o){
   if(deeps[o.id]&&deeps[o.id].on) return;
-  var st=deeps[o.id]={on:true, text:''}, raf=0, fail=function(k){ deeps[o.id]={err:k}; }; deepPaint(o);
+  var wi=document.getElementById('worry'), worry=wi?wi.value.trim():'', st=deeps[o.id]={on:true, text:''}, raf=0, fail=function(k){ deeps[o.id]={err:k, worry:worry}; }; deepPaint(o);
   try{
     var x=conf.items.find(function(i){ return i.id===o.item; })||{};
-    var r=await fetch('/api/pay/deep',{method:'POST',credentials:'same-origin',headers:{'content-type':'text/plain'},body:JSON.stringify({o:o.id, prompt:JujuQuick.deepPrompt(chart(o.person),{title:x.name||o.item_name, letter:letterText(o).replace(/^(\||근거:).*\n?/gm,''), name:o.person.name, now:new Date(o.now||o.paid_at)})})});
+    var r=await fetch('/api/pay/deep',{method:'POST',credentials:'same-origin',headers:{'content-type':'text/plain'},body:JSON.stringify({o:o.id, prompt:JujuQuick.deepPrompt(chart(o.person),{kind:x.kind, title:x.name||o.item_name, letter:letterText(o).replace(/^(\||근거:).*\n?/gm,''), name:o.person.name, worry:worry, now:new Date(o.now||o.paid_at)})})});
     if(/json/.test(r.headers.get('content-type')||'')){ var j=await r.json(); j.status_=r.status; if(j.text){ o.deep=j.text; delete deeps[o.id]; } else { fail(j.error); if(lost(j)) return; } }
     else {
       var rd=r.body.getReader(), dec=new TextDecoder(), buf='', stop='';
