@@ -2468,6 +2468,7 @@ body{background-color:#FFFBFC!important;background-image:url("data:image/svg+xml
   STEP.c3 = STEP.money; STEP.left = STEP.month = STEP.c10 = STEP['new']; STEP.love = STEP.c5;
   /* 긴 편지를 통째로 보내면 느리고 비싸서 제목과 문단 앞부분만 남긴다. 되풀이하지 않게 하는 데는 이걸로 충분하다 */
   function gist(t, max) {
+    t = t.split('\n').filter(function (l) { return l.charAt(0) !== '~'; }).join('\n'); // 웃긴 칸(카톡·검색 기록·영수증)은 근거가 아니라 안 보낸다
     if (t.length <= max) return t;
     function keep(l) { return /^(#|@@|!!)/.test(l); }
     var ls = t.split('\n').filter(function (l) { return l && !/^(\||근거:|> )/.test(l); }), body = ls.filter(function (l) { return !keep(l); });
@@ -2663,7 +2664,7 @@ function curDaeun(c){ var y=new Date().getFullYear(); return c.daeun.find(functi
 /* markdown → html (간단) */
 
 function joinBroken(L){
-  var out=[], plain=function(x){ return x && x.trim() && !/^\s*(#|[-*•]\s|\d+[.)]\s|&gt;|@@|!!|\||(-{3,}|\*{3,})\s*$|\(?근거\s*[:：])/.test(x); };
+  var out=[], plain=function(x){ return x && x.trim() && !/^\s*(#|~|[-*•]\s|\d+[.)]\s|&gt;|@@|!!|\||(-{3,}|\*{3,})\s*$|\(?근거\s*[:：])/.test(x); };
   for(var i=0;i<L.length;i++){
     var l=L[i];
     if(out.length && plain(l) && plain(out[out.length-1]) && /([,，]|[은는이가을를의에와과고며서도만랑]|\S\s*(그리고|그래서|근데|하지만))\s*$/.test(out[out.length-1])) out[out.length-1]=out[out.length-1].replace(/\s+$/,'')+' '+l.trim();
@@ -2692,6 +2693,7 @@ function md(src){
     else if((m=l.match(/^(#{3,4})\s+(.*)/))){ closeList(); endCard(); if(!openGrid){ out.push('<div class="sqgrid">'); openGrid=true; } sqN++; var hasIco=/\[\[\w+\]\]/.test(m[2]); sqStart=out.length; out.push('<div class="sq"><div class="sq-h">'+(hasIco?'':'<span class="sq-i">'+topicIc(m[2],32,sqN-1)+'</span>')+'<span class="sq-t">'+inline(m[2])+'</span></div>'); openSq=true; }
     else if((m=l.match(/^@@\s?(.*)/))){ closeList(); var sumItems=[]; while(i<lines.length && /^@@/.test(lines[i])){ sumItems.push(lines[i].replace(/^@@\s?/,'')); i++; } out.push('<div class="tldr"><div class="tldr-h">한눈에 보기</div>'+sumItems.map(function(x){ var mm=x.match(/^(.+?)\s*[:：]\s*([0-5](?:\.5)?)\s*\/\s*5\s*$/); if(mm){ var n=parseFloat(mm[2]); return '<div class="tldr-sc"><b>'+inline(mm[1])+'</b><span class="dots">'+[1,2,3,4,5].map(function(k){return '<i class="'+(k<=n?'on':(k-0.5===n?'half':''))+'"></i>';}).join('')+'</span><em>'+mm[2]+'</em></div>'; } return '<div class="tldr-l">'+inline(x)+'</div>'; }).join('')+'</div>'); continue; }
     else if((m=l.match(/^!!\s?(.*)/))){ closeList(); closeSq(); if(openTg){ out.push('</div></details>'); openTg=false; } out.push('<div class="memo"><span class="memo-t">한 줄 쪽지</span>'+inline(m[1])+'</div>'); }
+    else if((m=l.match(/^~~(톡|검색|영수증)\|([^|]*)\|?(.*)/))){ closeList(); closeSq(); var fk={'톡':'talk','검색':'find','영수증':'bill'}[m[1]], fb=''; while(i+1<lines.length && /^~[^~]/.test(lines[i+1])){ var fl=lines[++i], fx=fl.slice(3).split('|'); fb+= fk==='bill' ? '<div class="fx-r'+(fl.charAt(1)==='='?' fx-sum':'')+'"><span>'+inline(fx[0])+'</span><b>'+inline(fx[1]||'')+'</b></div>' : '<div class="'+(fk==='find'?'fx-q':'fx-'+fl.charAt(1))+'"><span>'+inline(fl.slice(3))+'</span></div>'; } out.push('<div class="fx fx-'+fk+'"><div class="fx-h"><b>'+inline(m[2])+'</b><small>'+inline(m[3])+'</small></div>'+fb+'</div>'); }
     else if(/^\s*(-{3,}|\*{3,})\s*$/.test(l)){ closeList(); out.push('<hr>'); }
     else if((m=l.match(/^\s*[-*•]\s+(.*)/))){ if(list!=='ul'){ closeList(); out.push('<ul>'); list='ul'; } out.push('<li>'+inline(m[1])+'</li>'); }
     else if((m=l.match(/^\s*\d+[.)]\s+(.*)/))){ if(list!=='ol'){ closeList(); out.push('<ol>'); list='ol'; } out.push('<li>'+inline(m[1])+'</li>'); }

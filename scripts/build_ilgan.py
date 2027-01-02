@@ -68,6 +68,10 @@ my_css = '''
 .flow{font-size:14.5px;line-height:1.72}.flow .tg-b>p{margin:0 0 15px}.flow .tg-b>p:not(.why){font-size:14.5px;line-height:1.72;text-align:left}.flow li{font-size:14.5px;line-height:1.6}
 .paper.flow details.tg summary{font-size:18.5px;padding:14px 0 10px}.paper.flow details.tg summary::after{display:none}.paper.flow .tg-i{width:30px}
 .paper.flow blockquote{font-size:14.5px;line-height:1.55}.flow .tg-b>.why{font-size:12px;line-height:1.5}.flow .tldr-l,.flow .tldr-sc{font-size:14px}.flow .memo{font-size:14.5px}
+.fx{margin:4px 0 20px;border:1px solid #161616;border-radius:3px;background:#fff;padding:0 14px 14px;font-size:14px;line-height:1.45;letter-spacing:-.045em}.fx-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 -14px 12px;padding:8px 14px;background:#161616;color:#fff}.fx-h b{font-size:13.5px}.fx-h small{font-size:12px;color:#FFD6E8;text-align:right}
+.fx-1,.fx-2,.fx-0{display:flex;margin-top:6px}.fx-1{justify-content:flex-end}.fx-1 span,.fx-2 span{max-width:78%;padding:7px 11px;border-radius:3px;background:#FFE1EB}.fx-2 span{background:#F1F1F1}.fx-0{justify-content:center;margin:11px 0 5px}.fx-0 span{font-size:12.5px;color:#595959}
+.fx-q{padding:9px 0;border-bottom:1px solid #E6E6E6}.fx-q:last-child{border:0;padding-bottom:0;font-weight:700}
+.fx-r{display:flex;justify-content:space-between;gap:14px;padding:6px 0}.fx-r b{text-align:right;flex:none;max-width:55%}.fx-sum{border-top:1px dashed #161616;margin-top:7px;padding-top:11px;font-weight:700}.fx-sum b{color:#AD2459;max-width:78%}
 .flow .jm{font-weight:inherit}.flow .kp{white-space:nowrap;font-weight:700;color:#AD2459}
 .flow .mrow-k{font-size:19px}.flow .mrow-t b{font-size:15.5px}.flow .mrow-l p{font-size:14px!important}.paper.flow table{font-size:13.5px}
 .flow .my-toc a{font-size:14px;padding:5px 0}.flow .my-toc b{font-size:16px}
@@ -169,6 +173,6 @@ var ART='../art/', $app=document.getElementById('app');
 '''
 os.makedirs(os.path.join(ROOT, 'my'), exist_ok=True)
 # 파는 긴 편지(7,000자 안팎)의 글 틀. core가 먼저, 나머지는 순서 상관없음
-open(os.path.join(ROOT, 'my/letter.js'), 'w', encoding='utf-8').write('\n'.join(rd('src/long/%s.js' % n) for n in ('core', 'love', 'marry', 'money', 'year', 'self', 'hit', 'meet', 'whole', 'weave')))
+open(os.path.join(ROOT, 'my/letter.js'), 'w', encoding='utf-8').write('\n'.join(rd('src/long/%s.js' % n) for n in ('core', 'love', 'marry', 'money', 'year', 'self', 'hit', 'meet', 'whole', 'fun', 'weave')))
 open(os.path.join(ROOT, 'my/index.html'), 'w', encoding='utf-8').write(my)
 print('my/index.html', len(my))

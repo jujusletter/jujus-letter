@@ -1618,6 +1618,7 @@
   STEP.c3 = STEP.money; STEP.left = STEP.month = STEP.c10 = STEP['new']; STEP.love = STEP.c5;
   /* 긴 편지를 통째로 보내면 느리고 비싸서 제목과 문단 앞부분만 남긴다. 되풀이하지 않게 하는 데는 이걸로 충분하다 */
   function gist(t, max) {
+    t = t.split('\n').filter(function (l) { return l.charAt(0) !== '~'; }).join('\n'); // 웃긴 칸(카톡·검색 기록·영수증)은 근거가 아니라 안 보낸다
     if (t.length <= max) return t;
     function keep(l) { return /^(#|@@|!!)/.test(l); }
     var ls = t.split('\n').filter(function (l) { return l && !/^(\||근거:|> )/.test(l); }), body = ls.filter(function (l) { return !keep(l); });

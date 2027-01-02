@@ -1,7 +1,7 @@
 /* 800원 긴 편지(12/28 영은 "800원 유료버전 내용은 길어야지", "7000자 정도").
    전역 JujuQuick.long(kind, chart, opts). 바로 편지(quick.js)를 뼈대로 두고, 첫 버전 앱 프롬프트(커밋 9612b4d의 index.html, 'steps' 항목)에 있던
    항목을 하나씩 채워 7,000자 안팎으로 쓴다. AI를 안 쓰고 만세력 계산만으로 나온다. 산 편지(/my/)에서만 쓴다.
-   파일 순서: core → love → marry → money → year → self → hit → meet → whole → weave(카드를 400자 문단으로 엮기) (scripts/build_ilgan.py가 my/letter.js로 합친다)
+   파일 순서: core → love → marry → money → year → self → hit → meet → whole → fun(카톡·검색 기록·영수증) → weave(카드를 400자 문단으로 엮기) (scripts/build_ilgan.py가 my/letter.js로 합친다)
    글을 고치면 node scripts/long_check.cjs */
 (function (root) {
   var Q = root.JujuQuick, K = Q.kit, L = Q.longKinds = {};
